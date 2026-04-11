@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ user_profil.username }} — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-page { padding: 40px 0 70px; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+  .info-row { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text-muted); min-width: 130px; font-size: 13px; }
+  .info-value { color: var(--primary); word-break: break-word; }
+  .info-empty { color: #bbb; font-style: italic; font-size: 13px; }
+  .avatar-xl { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-actif { background: #d1fae5; color: #065f46; }
+  .badge-inactif { background: #fee2e2; color: #991b1b; }
+  .badge-cv { background: #d1fae5; color: #065f46; }
+  .badge-nocv { background: #fef3c7; color: #92400e; }
+  .action-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none; border: 1.5px solid var(--border); color: var(--primary); background: #fff; transition: all 0.15s; }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+  <div class="container">
+
+    <div style="margin-bottom:28px;">
+      <a href="{% url 'adminpanel:tableau_de_bord' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">← Retour au panel admin</a>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Infos principales -->
+      <div class="col-lg-5">
+        <div class="card p-4 mb-4 text-center">
+          {% if profile and profile.has_photo %}
+            <img src="{{ profile.photo.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;margin:0 auto;display:block;"/>
+          {% else %}
+            <div class="avatar-xl" style="margin:0 auto;">{{ user_profil.username|slice:":2"|upper }}</div>
+          {% endif %}
+
+          <div style="font-size:18px;font-weight:600;">{{ user_profil.username }}</div>
+          {% if profile and profile.poste %}
+            <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">{{ profile.poste }}</div>
+          {% endif %}
+          {% if profile and profile.localisation %}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">📍 {{ profile.localisation }}</div>
+          {% endif %}
+
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+            {% if user_profil.is_active %}
+              <span class="status-badge badge-actif">✓ Actif</span>
+            {% else %}
+              <span class="status-badge badge-inactif">✗ Inactif</span>
+            {% endif %}
+            {% if profile and profile.has_cv %}
+              <span class="status-badge badge-cv">📄 CV uploadé</span>
+            {% else %}
+              <span class="status-badge badge-nocv">Sans CV</span>
+            {% endif %}
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+            <a href="/u/{{ user_profil.username }}/" target="_blank" class="action-btn">👁 Voir profil</a>
+            {% if profile and profile.has_cv %}
+              <a href="{% url 'profiles:telecharger_cv' user_profil.username %}" class="action-btn">📄 CV</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Détails -->
+      <div class="col-lg-7">
+        <div class="card p-4 mb-4">
+          <div class="section-label">Informations du compte</div>
+          <div class="info-row">
+            <span class="info-label">Nom d'utilisateur</span>
+            <span class="info-value">{{ user_profil.username }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ user_profil.email|default:"—" }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Date d'inscription</span>
+            <span class="info-value">{{ user_profil.date_joined|date:"d/m/Y à H:i" }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Dernière connexion</span>
+            <span class="info-value">{{ user_profil.last_login|date:"d/m/Y à H:i"|default:"Jamais" }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Superutilisateur</span>
+            <span class="info-value">{% if user_profil.is_superuser %}Oui{% else %}Non{% endif %}</span>
+          </div>
+        </div>
+
+        <div class="card p-4 mb-4">
+          <div class="section-label">Informations du profil</div>
+          <div class="info-row">
+            <span class="info-label">Nom complet</span>
+            {% if profile and profile.full_name %}
+              <span class="info-value">{{ profile.full_name }}</span>
+            {% else %}
+              <span class="info-empty">Non renseigné</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">Bio</span>
+            {% if profile and profile.bio %}
+              <span class="info-value">{{ profile.bio|truncatechars:120 }}</span>
+            {% else %}
+              <span class="info-empty">Non renseignée</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email contact</span>
+            {% if profile and profile.email_contact %}
+              <span class="info-value">{{ profile.email_contact }}</span>
+            {% else %}
+              <span class="info-empty">Non renseigné</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">LinkedIn</span>
+            {% if profile and profile.linkedin %}
+              <a href="{{ profile.linkedin }}" target="_blank" class="info-value" style="color:var(--accent);">{{ profile.linkedin|truncatechars:40 }}</a>
+            {% else %}
+              <span class="info-empty">Non renseigné</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">GitHub</span>
+            {% if profile and profile.github %}
+              <a href="{{ profile.github }}" target="_blank" class="info-value" style="color:var(--accent);">{{ profile.github|truncatechars:40 }}</a>
+            {% else %}
+              <span class="info-empty">Non renseigné</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

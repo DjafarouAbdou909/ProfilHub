@@ -44,3 +44,14 @@ def tableau_de_bord(request):
         'derniers_inscrits': derniers_inscrits,
         'inscriptions_par_jour': inscriptions_par_jour,
     })
+
+@login_required
+@user_passes_test(is_superuser)
+def detail_user(request, user_id):
+    from django.shortcuts import get_object_or_404
+    user = get_object_or_404(User, id=user_id)
+    profile = Profile.objects.filter(user=user).first()
+    return render(request, 'adminpanel/detail_user.html', {
+        'user_profil': user,
+        'profile': profile,
+    })
