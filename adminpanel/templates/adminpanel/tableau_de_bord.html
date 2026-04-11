@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin — CVnumerique{% endblock %}
+
+{% block extra_css %}
+<style>
+  .admin-page { padding: 40px 0 70px; }
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .page-header p { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px; }
+  .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+  .kpi-num { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .kpi-lbl { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .kpi-sub { font-size: 11px; color: #10b981; margin-top: 4px; font-weight: 500; }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+
+  .user-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .user-row:last-child { border-bottom: none; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .user-info { flex: 1; }
+  .user-name { font-size: 14px; font-weight: 500; color: var(--primary); }
+  .user-date { font-size: 12px; color: var(--text-muted); }
+  .user-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .badge-cv { background: #d1fae5; color: #065f46; }
+  .badge-nocv { background: #fef3c7; color: #92400e; }
+
+  .top-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .top-row:last-child { border-bottom: none; }
+  .top-rank { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--accent); min-width: 24px; }
+  .top-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .top-scans { font-size: 13px; color: var(--text-muted); }
+
+  .chart-wrap { height: 160px; position: relative; }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+
+    <div class="page-header">
+      <h2>👑 Panel Admin</h2>
+      <p>Vue d'ensemble de la plateforme — visible uniquement par vous.</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-num">{{ total_users }}</div>
+        <div class="kpi-lbl">Utilisateurs total</div>
+        <div class="kpi-sub">+{{ nouveaux_semaine }} cette semaine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">📄</div>
+        <div class="kpi-num">{{ users_avec_cv }}</div>
+        <div class="kpi-lbl">Profils avec CV</div>
+        <div class="kpi-sub">sur {{ total_users }} inscrits</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">👁</div>
+        <div class="kpi-num">{{ total_visites }}</div>
+        <div class="kpi-lbl">Visites totales</div>
+        <div class="kpi-sub">+{{ visites_semaine }} cette semaine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">📅</div>
+        <div class="kpi-num">{{ visites_aujourd_hui }}</div>
+        <div class="kpi-lbl">Visites aujourd'hui</div>
+        <div class="kpi-sub">+{{ nouveaux_mois }} inscrits ce mois</div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Graphique inscriptions -->
+      <div class="col-lg-7">
+        <div class="card p-4 mb-4">
+          <div class="section-label">Inscriptions sur 14 jours</div>
+          <div class="chart-wrap">
+            <canvas id="chartInscriptions"></canvas>
+          </div>
+        </div>
+
+        <!-- Top profils -->
+        <div class="card p-4">
+          <div class="section-label">Top profils les plus visités</div>
+          {% for user in top_profils %}
+            <div class="top-row">
+              <div class="top-rank">#{{ forloop.counter }}</div>
+              <div class="top-name">{{ user.username }}</div>
+              <div class="top-scans">{{ user.nb_scans }} visite{{ user.nb_scans|pluralize }}</div>
+              <a href="/u/{{ user.username }}/" target="_blank" style="font-size:12px;color:var(--accent);text-decoration:none;">Voir ↗</a>
+            </div>
+          {% empty %}
+            <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Aucune visite enregistrée.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Derniers inscrits -->
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <div class="section-label">Derniers inscrits</div>
+          {% for user in derniers_inscrits %}
+            <div class="user-row">
+              <div class="user-avatar">{{ user.username|slice:":2"|upper }}</div>
+              <div class="user-info">
+                <div class="user-name">{{ user.username }}</div>
+                <div class="user-date">{{ user.date_joined|date:"d/m/Y à H:i" }}</div>
+              </div>
+              {% if user.profile.has_cv %}
+                <span class="user-badge badge-cv">CV ✓</span>
+              {% else %}
+                <span class="user-badge badge-nocv">Sans CV</span>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Aucun utilisateur.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const labels = [{% for d in inscriptions_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const data   = [{% for d in inscriptions_par_jour %}{{ d.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+new Chart(document.getElementById('chartInscriptions'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Inscriptions',
+      data: data,
+      backgroundColor: 'rgba(79,70,229,0.15)',
+      borderColor: 'rgba(79,70,229,0.8)',
+      borderWidth: 1.5,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+    }
+  }
+});
+</script>
+{% endblock %}

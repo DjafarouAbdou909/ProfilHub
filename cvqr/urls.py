@@ -9,4 +9,5 @@ urlpatterns = [
     path('auth/', include('users.urls', namespace='users')),
     path('', include('profiles.urls', namespace='profiles')),
     path('dashboard/qrcode/', include('qr.urls', namespace='qr')),
+    path('mypanel/', include('adminpanel.urls', namespace='adminpanel')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
