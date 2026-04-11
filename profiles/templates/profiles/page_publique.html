@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.get_display_name }} — CVnumerique{% endblock %}
+
+{% block extra_css %}
+<style>
+  .public-page { min-height: calc(100vh - 70px); display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px 80px; }
+  .profile-card { width: 100%; max-width: 480px; }
+
+  .profile-top { text-align: center; margin-bottom: 28px; }
+  .pub-avatar { width: 96px; height: 96px; font-size: 32px; margin: 0 auto 16px; }
+  .pub-name { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+  .pub-poste { color: var(--text-muted); font-size: 15px; }
+  .pub-location { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+  .bio-section { background: var(--surface); border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; font-size: 14px; line-height: 1.7; color: #374151; }
+
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .action-link { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 20px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; transition: all 0.15s; }
+  .action-primary { background: var(--accent); color: #fff; }
+  .action-primary:hover { background: #4338ca; color: #fff; }
+  .action-secondary { border: 1.5px solid var(--border); color: var(--primary); background: #fff; }
+  .action-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .links-section { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+  .ext-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: 20px; font-size: 13px; font-weight: 500; text-decoration: none; border: 1.5px solid var(--border); color: var(--primary); background: #fff; transition: all 0.15s; }
+  .ext-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .footer-info { text-align: center; padding-top: 20px; border-top: 1px solid var(--border); }
+  .footer-info p { font-size: 12px; color: #bbb; margin: 0; }
+  .footer-info a { color: var(--accent); text-decoration: none; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="public-page">
+  <div class="profile-card">
+
+    <!-- En-tête profil -->
+    <div class="card p-4 mb-4">
+      <div class="profile-top">
+        {% if profile.has_photo %}
+          <img src="{{ profile.photo.url }}" alt="{{ profile.get_display_name }}" class="rounded-circle mb-3" style="width:96px;height:96px;object-fit:cover;"/>
+        {% else %}
+          <div class="avatar-circle pub-avatar">{{ profile.get_initiales }}</div>
+        {% endif %}
+        <div class="pub-name">{{ profile.get_display_name }}</div>
+        {% if profile.poste %}
+          <div class="pub-poste">{{ profile.poste }}</div>
+        {% endif %}
+        {% if profile.localisation %}
+          <div class="pub-location">📍 {{ profile.localisation }}</div>
+        {% endif %}
+      </div>
+
+      {% if profile.bio %}
+        <div class="bio-section">{{ profile.bio }}</div>
+      {% endif %}
+
+      <!-- Actions principales -->
+      <div class="actions">
+        {% if profile.has_cv %}
+          <a href="{% url 'profiles:telecharger_cv' user_profil.username %}" class="action-link action-primary">
+            📄 Télécharger le CV (PDF)
+          </a>
+        {% endif %}
+        {% if profile.email_contact %}
+          <a href="mailto:{{ profile.email_contact }}" class="action-link action-secondary">
+            ✉️ Envoyer un email
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Liens externes -->
+      {% if profile.linkedin or profile.github or profile.portfolio %}
+        <div class="links-section">
+          {% if profile.linkedin %}
+            <a href="{{ profile.linkedin }}" class="ext-link" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              LinkedIn
+            </a>
+          {% endif %}
+          {% if profile.github %}
+            <a href="{{ profile.github }}" class="ext-link" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              GitHub
+            </a>
+          {% endif %}
+          {% if profile.portfolio %}
+            <a href="{{ profile.portfolio }}" class="ext-link" target="_blank" rel="noopener">
+              🌐 Portfolio
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="footer-info">
+        <p>Profil partagé via <a href="{% url 'profiles:accueil' %}">CVnumerique</a></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

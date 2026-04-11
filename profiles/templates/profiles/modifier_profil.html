@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Modifier mon profil — CVnumerique{% endblock %}
+
+{% block extra_css %}
+<style>
+  .edit-page { padding: 40px 0 60px; }
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .page-header p { color: var(--text-muted); font-size: 14px; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .current-file { display: flex; align-items: center; gap: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 14px; font-size: 13px; color: #166534; margin-bottom: 8px; }
+  .current-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <div class="page-header">
+          <a href="{% url 'profiles:dashboard' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">← Retour au dashboard</a>
+          <h2 class="mt-2">Modifier mon profil</h2>
+          <p>Ces informations seront visibles sur votre page publique.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- Identité -->
+          <div class="card p-4 mb-4">
+            <div class="section-label">Identité</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="text-danger mt-1" style="font-size:12px;">{{ form.full_name.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.poste.id_for_label }}">{{ form.poste.label }}</label>
+                {{ form.poste }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.localisation.id_for_label }}">{{ form.localisation.label }}</label>
+                {{ form.localisation }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.email_contact.id_for_label }}">{{ form.email_contact.label }}</label>
+                {{ form.email_contact }}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+                {{ form.bio }}
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Max. 500 caractères</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo de profil -->
+          <div class="card p-4 mb-4">
+            <div class="section-label">Photo de profil</div>
+            {% if profile.has_photo %}
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="{{ profile.photo.url }}" alt="Photo actuelle" class="current-photo"/>
+                <span style="font-size:13px;color:var(--text-muted);">Photo actuelle — uploadez une nouvelle pour remplacer</span>
+              </div>
+            {% endif %}
+            <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+            {{ form.photo }}
+            {% if form.photo.errors %}<div class="text-danger mt-1" style="font-size:12px;">{{ form.photo.errors.0 }}</div>{% endif %}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">JPG, PNG ou WEBP — max. 2 Mo</div>
+          </div>
+
+          <!-- CV -->
+          <div class="card p-4 mb-4">
+            <div class="section-label">CV (PDF)</div>
+            {% if profile.has_cv %}
+              <div class="current-file">
+                ✓ CV uploadé —
+                <a href="{% url 'profiles:telecharger_cv' request.user.username %}" style="color:#166534;">télécharger</a>
+                · uploadez un nouveau fichier pour remplacer
+              </div>
+            {% endif %}
+            <label class="form-label" for="{{ form.cv.id_for_label }}">{{ form.cv.label }}</label>
+            {{ form.cv }}
+            {% if form.cv.errors %}<div class="text-danger mt-1" style="font-size:12px;">{{ form.cv.errors.0 }}</div>{% endif %}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">PDF uniquement — max. 5 Mo</div>
+          </div>
+
+          <!-- Liens -->
+          <div class="card p-4 mb-4">
+            <div class="section-label">Liens externes</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="{{ form.linkedin.id_for_label }}">{{ form.linkedin.label }}</label>
+                {{ form.linkedin }}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.github.id_for_label }}">{{ form.github.label }}</label>
+                {{ form.github }}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.portfolio.id_for_label }}">{{ form.portfolio.label }}</label>
+                {{ form.portfolio }}
+              </div>
+            </div>
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="d-flex gap-3 justify-content-end">
+            <a href="{% url 'profiles:dashboard' %}" class="btn btn-outline-accent">Annuler</a>
+            <button type="submit" class="btn btn-accent px-5">Enregistrer</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

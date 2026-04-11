@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CVnumerique{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dashboard { padding: 40px 0 60px; }
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .page-header p { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+  .profile-hero { display: flex; align-items: center; gap: 20px; }
+  .avatar-lg { width: 72px; height: 72px; font-size: 26px; }
+  .profile-hero-info h4 { font-weight: 600; font-size: 1.1rem; margin-bottom: 4px; }
+  .profile-hero-info p { color: var(--text-muted); font-size: 13px; margin: 0; }
+
+  .public-url { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; margin-top: 12px; }
+  .public-url code { font-size: 13px; color: var(--accent); flex: 1; }
+  .copy-btn { font-size: 12px; color: var(--text-muted); cursor: pointer; background: none; border: none; padding: 0; }
+  .copy-btn:hover { color: var(--accent); }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+
+  .info-row { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text-muted); min-width: 110px; font-size: 13px; }
+  .info-value { color: var(--primary); font-weight: 400; word-break: break-word; }
+  .info-empty { color: #bbb; font-style: italic; font-size: 13px; }
+
+  .link-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--accent); background: var(--accent-light); border-radius: 20px; padding: 4px 12px; text-decoration: none; margin: 2px; }
+  .link-chip:hover { background: #ddd6fe; color: var(--accent); }
+
+  .cv-badge { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
+  .cv-missing { display: inline-flex; align-items: center; gap: 6px; background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 14px; font-size: 13px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-box { background: var(--surface); border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .stat-box .num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+  .stat-box .lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .action-btn { display: block; width: 100%; text-align: center; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 500; margin-bottom: 8px; text-decoration: none; border: 1.5px solid var(--border); color: var(--primary); background: #fff; transition: all 0.15s; }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .action-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .action-btn.primary:hover { background: #4338ca; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <div class="container">
+    <div class="page-header">
+      <h2>Mon Dashboard</h2>
+      <p>Gérez votre profil et votre QR code</p>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Colonne principale -->
+      <div class="col-lg-8">
+
+        <!-- Carte profil -->
+        <div class="card p-4 mb-4">
+          <div class="profile-hero">
+            {% if profile.has_photo %}
+              <img src="{{ profile.photo.url }}" alt="Photo de profil" class="rounded-circle" style="width:72px;height:72px;object-fit:cover;"/>
+            {% else %}
+              <div class="avatar-circle avatar-lg">{{ profile.get_initiales }}</div>
+            {% endif %}
+            <div class="profile-hero-info">
+              <h4>{{ profile.get_display_name }}</h4>
+              <p>{{ profile.poste|default:"Poste non renseigné" }}{% if profile.localisation %} · {{ profile.localisation }}{% endif %}</p>
+            </div>
+          </div>
+
+          <div class="public-url">
+            <code>{{ request.get_host }}/u/{{ request.user.username }}/</code>
+            <button class="copy-btn" onclick="copyUrl(this)">Copier</button>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'profiles:modifier_profil' %}" class="btn btn-accent btn-sm">Modifier le profil</a>
+            <a href="{% url 'profiles:page_publique' request.user.username %}" class="btn btn-sm btn-outline-accent" target="_blank">Voir ma page publique ↗</a>
+          </div>
+        </div>
+
+        <!-- Informations -->
+        <div class="card p-4 mb-4">
+          <div class="section-label">Informations</div>
+          <div class="info-row">
+            <span class="info-label">Bio</span>
+            {% if profile.bio %}
+              <span class="info-value">{{ profile.bio|truncatechars:150 }}</span>
+            {% else %}
+              <span class="info-empty">Non renseignée</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            {% if profile.email_contact %}
+              <span class="info-value">{{ profile.email_contact }}</span>
+            {% else %}
+              <span class="info-empty">Non renseigné</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <span class="info-label">CV</span>
+            <span>
+              {% if profile.has_cv %}
+                <span class="cv-badge">✓ CV uploadé</span>
+                <a href="{% url 'profiles:telecharger_cv' request.user.username %}" class="ms-2" style="font-size:13px;color:var(--accent);">Télécharger</a>
+              {% else %}
+                <span class="cv-missing">⚠ Aucun CV uploadé</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Liens</span>
+            <span>
+              {% if profile.linkedin %}
+                <a href="{{ profile.linkedin }}" class="link-chip" target="_blank">LinkedIn</a>
+              {% endif %}
+              {% if profile.github %}
+                <a href="{{ profile.github }}" class="link-chip" target="_blank">GitHub</a>
+              {% endif %}
+              {% if profile.portfolio %}
+                <a href="{{ profile.portfolio }}" class="link-chip" target="_blank">Portfolio</a>
+              {% endif %}
+              {% if not profile.linkedin and not profile.github and not profile.portfolio %}
+                <span class="info-empty">Aucun lien ajouté</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Colonne latérale -->
+      <div class="col-lg-4">
+
+        <!-- QR Code -->
+        <div class="card p-4 mb-4 text-center">
+          <div class="section-label">Mon QR Code</div>
+          {% if request.user.qrcode.image %}
+            <div style="display:flex;justify-content:center;margin-bottom:14px;">
+              <div style="background:#fff;border:4px solid var(--primary);border-radius:12px;padding:12px;display:inline-block;">
+                <img src="{{ request.user.qrcode.image.url }}" alt="QR Code" style="width:140px;height:140px;display:block;"/>
+              </div>
+            </div>
+          {% else %}
+            <div style="background:var(--surface);border-radius:12px;padding:20px;margin-bottom:14px;">
+              <p style="color:var(--text-muted);font-size:13px;margin:0;">QR Code en cours de génération...</p>
+            </div>
+          {% endif %}
+          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn primary">📱 Gérer mon QR Code</a>
+          <a href="{% url 'qr:dl_png' %}" class="action-btn">⬇ Télécharger PNG</a>
+        </div>
+
+        <!-- Stats (Phase 3) -->
+        <div class="card p-4 mb-4">
+          <div class="section-label">Statistiques</div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="num">—</div><div class="lbl">Scans total</div></div>
+            <div class="stat-box"><div class="num">—</div><div class="lbl">Ce mois</div></div>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:10px;margin-bottom:0;text-align:center;">Disponible en Phase 3</p>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="card p-4">
+          <div class="section-label">Actions rapides</div>
+          <a href="{% url 'profiles:modifier_profil' %}" class="action-btn primary">✏️ Modifier mon profil</a>
+          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn">📱 Mon QR Code</a>
+          {% if profile.has_cv %}
+            <a href="{% url 'profiles:telecharger_cv' request.user.username %}" class="action-btn">📄 Télécharger mon CV</a>
+          {% endif %}
+          <a href="{% url 'profiles:page_publique' request.user.username %}" class="action-btn" target="_blank">👁 Voir ma page publique</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyUrl(btn) {
+  const url = window.location.origin + '/u/{{ request.user.username }}/';
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = 'Copié !';
+    setTimeout(() => btn.textContent = 'Copier', 2000);
+  });
+}
+</script>
+{% endblock %}
