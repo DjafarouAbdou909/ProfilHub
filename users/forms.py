@@ -6,14 +6,14 @@ from django.contrib.auth.models import User
 class InscriptionForm(UserCreationForm):
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={'placeholder': 'votre@email.com'})
+        widget=forms.EmailInput(attrs={'placeholder': 'votreemail@gmail.com'})
     )
 
     class Meta:
         model = User
         fields = ('username', 'email', 'password1', 'password2')
         widgets = {
-            'username': forms.TextInput(attrs={'placeholder': 'Djafarou12'}),
+            'username': forms.TextInput(attrs={'placeholder': 'Votre nom d\'utilisateur'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -40,3 +40,5 @@ class ConnexionForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control'})
+        self.fields['username'].widget.attrs['placeholder'] = 'Votre nom d\'utilisateur'
+        self.fields['password'].widget.attrs['placeholder'] = 'Votre mot de passe'
