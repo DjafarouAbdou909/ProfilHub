@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -17,16 +17,13 @@ def tableau_de_bord(request):
     debut_mois = now - timedelta(days=30)
     debut_semaine = now - timedelta(days=7)
 
-    # Utilisateurs
     total_users = User.objects.count()
     nouveaux_semaine = User.objects.filter(date_joined__gte=debut_semaine).count()
     nouveaux_mois = User.objects.filter(date_joined__gte=debut_mois).count()
     users_avec_cv = Profile.objects.exclude(cv='').exclude(cv=None).count()
 
-    # Derniers inscrits
     derniers_inscrits = User.objects.order_by('-date_joined')[:8]
 
-    # Inscriptions par jour sur 14 jours
     inscriptions_par_jour = []
     for i in range(13, -1, -1):
         jour = (now - timedelta(days=i)).date()
@@ -45,10 +42,10 @@ def tableau_de_bord(request):
         'inscriptions_par_jour': inscriptions_par_jour,
     })
 
+
 @login_required
 @user_passes_test(is_superuser)
 def detail_user(request, user_id):
-    from django.shortcuts import get_object_or_404
     user = get_object_or_404(User, id=user_id)
     profile = Profile.objects.filter(user=user).first()
     return render(request, 'adminpanel/detail_user.html', {
