@@ -14,7 +14,7 @@ class ProfileForm(forms.ModelForm):
         widgets = {
             'full_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Djafarou Abdou',
+                'placeholder': 'Votre nom complet',
             }),
             'poste': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -22,7 +22,7 @@ class ProfileForm(forms.ModelForm):
             }),
             'localisation': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Abidjan, côte d"ivoire',
+                'placeholder': 'Abidjan, côte d\'ivoire',
             }),
             'bio': forms.Textarea(attrs={
                 'class': 'form-control',
