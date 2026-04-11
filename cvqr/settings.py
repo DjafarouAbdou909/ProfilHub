@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     # Apps locales
     'users',
     'profiles',
+    #'adminpanel'
     'qr',
 ]
 
