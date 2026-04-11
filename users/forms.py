@@ -13,7 +13,7 @@ class InscriptionForm(UserCreationForm):
         model = User
         fields = ('username', 'email', 'password1', 'password2')
         widgets = {
-            'username': forms.TextInput(attrs={'placeholder': 'nom_utilisateur'}),
+            'username': forms.TextInput(attrs={'placeholder': 'Djafarou12'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -23,6 +23,9 @@ class InscriptionForm(UserCreationForm):
         self.fields['username'].help_text = None
         self.fields['password1'].help_text = None
         self.fields['password2'].help_text = None
+
+        self.fields['password1'].widget.attrs['placeholder'] = 'Votre mot de passe'
+        self.fields['password2'].widget.attrs['placeholder'] = 'Confirmez le mot de passe'
 
     def save(self, commit=True):
         user = super().save(commit=False)

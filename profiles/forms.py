@@ -14,7 +14,7 @@ class ProfileForm(forms.ModelForm):
         widgets = {
             'full_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Jean Dupont',
+                'placeholder': 'Djafarou Abdou',
             }),
             'poste': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -22,7 +22,7 @@ class ProfileForm(forms.ModelForm):
             }),
             'localisation': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Paris, France',
+                'placeholder': 'Abidjan, côte d"ivoire',
             }),
             'bio': forms.Textarea(attrs={
                 'class': 'form-control',
@@ -31,7 +31,7 @@ class ProfileForm(forms.ModelForm):
             }),
             'email_contact': forms.EmailInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'contact@example.com',
+                'placeholder': 'exemple@gmail.com',
             }),
             'photo': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'cv': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
@@ -79,3 +79,5 @@ class ProfileForm(forms.ModelForm):
             if photo.size > 2 * 1024 * 1024:
                 raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
         return photo
+    
+    
