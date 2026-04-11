@@ -6,14 +6,14 @@ from django.contrib.auth.models import User
 class InscriptionForm(UserCreationForm):
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={'placeholder': 'votre@email.com'})
+        widget=forms.EmailInput(attrs={'placeholder': 'votreemail@gmail.com'})
     )
 
     class Meta:
         model = User
         fields = ('username', 'email', 'password1', 'password2')
         widgets = {
-            'username': forms.TextInput(attrs={'placeholder': 'nom_utilisateur'}),
+            'username': forms.TextInput(attrs={'placeholder': 'Votre nom d\'utilisateur'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -23,6 +23,9 @@ class InscriptionForm(UserCreationForm):
         self.fields['username'].help_text = None
         self.fields['password1'].help_text = None
         self.fields['password2'].help_text = None
+
+        self.fields['password1'].widget.attrs['placeholder'] = 'Votre mot de passe'
+        self.fields['password2'].widget.attrs['placeholder'] = 'Confirmez le mot de passe'
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -37,3 +40,5 @@ class ConnexionForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control'})
+        self.fields['username'].widget.attrs['placeholder'] = 'Votre nom d\'utilisateur'
+        self.fields['password'].widget.attrs['placeholder'] = 'Votre mot de passe'

@@ -1,30 +1,43 @@
 {% extends "base.html" %}
-{% block title %}CVnumerique — Votre CV en QR Code{% endblock %}
+{% block title %}ProfilHub — Votre CV en QR Code{% endblock %}
 
 {% block extra_css %}
 <style>
+  :root {
+    --blue-primary: #1558A8;
+    --blue-light: #1976D2;
+  }
+
   .hero { padding: 90px 0 70px; text-align: center; }
-  .hero-badge { display: inline-block; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 0.04em; }
+  .hero-badge { display: inline-block; background: #E8F0FB; color: var(--blue-primary); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 0.04em; }
   .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.1; color: var(--primary); margin-bottom: 20px; }
-  .hero h1 span { color: var(--accent); }
+  .hero h1 span { color: var(--blue-primary); }
   .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 520px; margin: 0 auto 36px; line-height: 1.7; }
+
   .features { padding: 70px 0; }
   .feature-card { text-align: center; padding: 32px 24px; border-radius: 14px; border: 1px solid var(--border); background: #fff; height: 100%; }
-  .feature-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 22px; }
-  .feature-card h5 { font-weight: 600; margin-bottom: 10px; font-size: 16px; }
+  .feature-icon { display: none; }
+  .feature-card h5 { font-weight: 600; margin-bottom: 10px; font-size: 16px; color: var(--blue-primary); }
   .feature-card p { font-size: 14px; color: var(--text-muted); margin: 0; }
-  .cta-section { background: var(--accent); color: #fff; border-radius: 20px; padding: 56px 40px; text-align: center; margin-bottom: 80px; }
+
+  .cta-section { background: var(--blue-primary); color: #fff; border-radius: 20px; padding: 56px 40px; text-align: center; margin-bottom: 80px; }
   .cta-section h2 { font-family: 'Syne', sans-serif; font-size: 2rem; margin-bottom: 12px; }
   .cta-section p { opacity: 0.85; margin-bottom: 28px; }
-  .btn-white { background: #fff; color: var(--accent); border: none; border-radius: 8px; padding: 12px 30px; font-weight: 600; }
-  .btn-white:hover { background: #f0f0ff; color: var(--accent); }
+
+  .btn-white { background: #fff; color: var(--blue-primary); border: none; border-radius: 8px; padding: 12px 30px; font-weight: 600; }
+  .btn-white:hover { background: #E8F0FB; color: var(--blue-primary); }
+
+  .btn-accent { background: var(--blue-primary); color: #fff; }
+  .btn-accent:hover { background: var(--blue-light); color: #fff; }
+  .btn-outline-accent { border: 2px solid var(--blue-primary); color: var(--blue-primary); background: transparent; }
+  .btn-outline-accent:hover { background: var(--blue-primary); color: #fff; }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container">
-    <span class="hero-badge">✦ CV numérique nouvelle génération</span>
+    
     <h1>Votre CV en un<br/><span>scan de QR Code</span></h1>
     <p>Remplacez le CV papier par une page web moderne. Partagez votre profil instantanément dans les conférences, hackathons et salons.</p>
     <div class="d-flex gap-3 justify-content-center flex-wrap">
@@ -39,21 +52,21 @@
     <div class="row g-4">
       <div class="col-md-4">
         <div class="feature-card">
-          <div class="feature-icon">📱</div>
+          <div class="feature-icon"></div>
           <h5>QR Code instantané</h5>
           <p>Généré automatiquement. Imprimez-le sur votre badge ou carte de visite.</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="feature-card">
-          <div class="feature-icon">📄</div>
+          <div class="feature-icon"></div>
           <h5>CV téléchargeable</h5>
           <p>Les recruteurs téléchargent votre PDF directement depuis votre page publique.</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="feature-card">
-          <div class="feature-icon">📊</div>
+          <div class="feature-icon"></div>
           <h5>Statistiques de scans</h5>
           <p>Suivez combien de fois votre QR code a été scanné et depuis quand.</p>
         </div>
@@ -65,8 +78,8 @@
 <div class="container">
   <div class="cta-section">
     <h2>Prêt à moderniser votre CV ?</h2>
-    <p>Créez votre profil en 2 minutes. Aucune carte de crédit requise.</p>
-    <a href="{% url 'users:inscription' %}" class="btn btn-white btn-lg">Commencer maintenant →</a>
+    <p>Créez votre profil en 2 minutes. C'est gratuit</p>
+    <a href="{% url 'users:inscription' %}" class="btn btn-white btn-lg">Commencer maintenant</a>
   </div>
 </div>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Mon QR Code — CVnumerique{% endblock %}
+{% block title %}Mon QR Code — ProfilHUb{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -18,18 +18,21 @@
   .dl-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1.5px solid var(--border); color: var(--primary); background: #fff; transition: all 0.15s; cursor: pointer; }
   .dl-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
   .dl-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .dl-btn.primary:hover { background: #4338ca; color: #fff; }
+  .dl-btn.primary:hover { background: var(--accent-hover); color: #fff; }
 
   .regen-btn { margin-top: 18px; background: none; border: none; font-size: 13px; color: var(--text-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .regen-btn:hover { color: var(--primary); }
 
   .tips { margin-top: 32px; }
   .tip-card { display: flex; gap: 14px; padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; margin-bottom: 10px; }
-  .tip-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
   .tip-card h6 { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
   .tip-card p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.5; }
 
   .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+
+  .page-publique-card { background: var(--accent-light); border-color: #a8c8ee; }
+  .page-publique-card .label { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .page-publique-card .sublabel { font-size: 12px; color: var(--accent-hover); margin-top: 2px; }
 </style>
 {% endblock %}
 
@@ -37,7 +40,7 @@
 <div class="qr-page">
   <div class="container">
     <div class="page-header">
-      <a href="{% url 'profiles:dashboard' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">← Retour au dashboard</a>
+      <a href="{% url 'profiles:dashboard' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">Retour au dashboard</a>
       <h2 class="mt-2">Mon QR Code</h2>
       <p>Partagez-le sur votre badge, carte de visite ou écran de téléphone.</p>
     </div>
@@ -63,17 +66,17 @@
             <!-- Téléchargements -->
             <div class="dl-grid">
               <a href="{% url 'qr:dl_png' %}" class="dl-btn primary">
-                ⬇ PNG
+                Télécharger PNG
               </a>
               <a href="{% url 'qr:dl_svg' %}" class="dl-btn">
-                ⬇ SVG
+                Télécharger SVG
               </a>
             </div>
 
             <!-- Régénérer -->
             <form method="post" action="{% url 'qr:regenerer' %}">
               {% csrf_token %}
-              <button type="submit" class="regen-btn">🔄 Régénérer le QR code</button>
+              <button type="submit" class="regen-btn">Régénérer le QR code</button>
             </form>
           </div>
         </div>
@@ -87,7 +90,6 @@
           <div class="section-label">Comment l'utiliser</div>
 
           <div class="tip-card">
-            <div class="tip-icon">🖨️</div>
             <div>
               <h6>Badge de conférence</h6>
               <p>Téléchargez en PNG et imprimez-le sur votre badge. Les recruteurs n'auront qu'à scanner.</p>
@@ -95,7 +97,6 @@
           </div>
 
           <div class="tip-card">
-            <div class="tip-icon">💳</div>
             <div>
               <h6>Carte de visite</h6>
               <p>Intégrez le QR en SVG dans votre carte de visite pour un rendu net à toute taille.</p>
@@ -103,7 +104,6 @@
           </div>
 
           <div class="tip-card">
-            <div class="tip-icon">📱</div>
             <div>
               <h6>Fond d'écran de téléphone</h6>
               <p>Affichez le QR code sur votre téléphone verrouillé pour le partager instantanément.</p>
@@ -111,7 +111,6 @@
           </div>
 
           <div class="tip-card">
-            <div class="tip-icon">🔗</div>
             <div>
               <h6>URL dynamique</h6>
               <p>Si vous mettez à jour votre profil, le QR code reste valide — il pointe toujours vers votre page.</p>
@@ -120,15 +119,15 @@
         </div>
 
         <!-- Lien vers page publique -->
-        <div class="card p-3 mt-2" style="background:var(--accent-light);border-color:#c4b5fd;">
+        <div class="card p-3 mt-2 page-publique-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <div style="font-size:13px;font-weight:600;color:var(--accent);">Votre page publique</div>
-              <div style="font-size:12px;color:#6d28d9;margin-top:2px;">Vérifiez que tout est bien rempli</div>
+              <div class="label">Votre page publique</div>
+              <div class="sublabel">Vérifiez que tout est bien rempli</div>
             </div>
             <a href="{% url 'profiles:page_publique' request.user.username %}" target="_blank"
                style="font-size:13px;font-weight:500;color:var(--accent);text-decoration:none;white-space:nowrap;">
-              Voir ↗
+              Voir
             </a>
           </div>
         </div>

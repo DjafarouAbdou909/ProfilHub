@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard — CVnumerique{% endblock %}
+{% block title %}Dashboard — ProfilHub{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -27,7 +27,7 @@
   .info-empty { color: #bbb; font-style: italic; font-size: 13px; }
 
   .link-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--accent); background: var(--accent-light); border-radius: 20px; padding: 4px 12px; text-decoration: none; margin: 2px; }
-  .link-chip:hover { background: #ddd6fe; color: var(--accent); }
+  .link-chip:hover { background: #c7d9f5; color: var(--accent); }
 
   .cv-badge { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
   .cv-missing { display: inline-flex; align-items: center; gap: 6px; background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 14px; font-size: 13px; }
@@ -40,7 +40,7 @@
   .action-btn { display: block; width: 100%; text-align: center; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 500; margin-bottom: 8px; text-decoration: none; border: 1.5px solid var(--border); color: var(--primary); background: #fff; transition: all 0.15s; }
   .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
   .action-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .action-btn.primary:hover { background: #4338ca; color: #fff; }
+  .action-btn.primary:hover { background: var(--accent-hover); color: #fff; }
 </style>
 {% endblock %}
 
@@ -78,7 +78,7 @@
 
           <div class="d-flex gap-2 mt-3">
             <a href="{% url 'profiles:modifier_profil' %}" class="btn btn-accent btn-sm">Modifier le profil</a>
-            <a href="{% url 'profiles:page_publique' request.user.username %}" class="btn btn-sm btn-outline-accent" target="_blank">Voir ma page publique ↗</a>
+            <a href="{% url 'profiles:page_publique' request.user.username %}" class="btn btn-sm btn-outline-accent" target="_blank">Voir ma page publique</a>
           </div>
         </div>
 
@@ -105,10 +105,10 @@
             <span class="info-label">CV</span>
             <span>
               {% if profile.has_cv %}
-                <span class="cv-badge">✓ CV uploadé</span>
+                <span class="cv-badge">CV uploadé</span>
                 <a href="{% url 'profiles:telecharger_cv' request.user.username %}" class="ms-2" style="font-size:13px;color:var(--accent);">Télécharger</a>
               {% else %}
-                <span class="cv-missing">⚠ Aucun CV uploadé</span>
+                <span class="cv-missing">Aucun CV uploadé</span>
               {% endif %}
             </span>
           </div>
@@ -150,11 +150,11 @@
               <p style="color:var(--text-muted);font-size:13px;margin:0;">QR Code en cours de génération...</p>
             </div>
           {% endif %}
-          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn primary">📱 Gérer mon QR Code</a>
-          <a href="{% url 'qr:dl_png' %}" class="action-btn">⬇ Télécharger PNG</a>
+          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn primary">Gérer mon QR Code</a>
+          <a href="{% url 'qr:dl_png' %}" class="action-btn">Télécharger PNG</a>
         </div>
 
-        <!-- Stats (Phase 3) -->
+        <!-- Stats -->
         <div class="card p-4 mb-4">
           <div class="section-label">Statistiques</div>
           <div class="stat-grid">
@@ -167,12 +167,12 @@
         <!-- Actions rapides -->
         <div class="card p-4">
           <div class="section-label">Actions rapides</div>
-          <a href="{% url 'profiles:modifier_profil' %}" class="action-btn primary">✏️ Modifier mon profil</a>
-          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn">📱 Mon QR Code</a>
+          <a href="{% url 'profiles:modifier_profil' %}" class="action-btn primary">Modifier mon profil</a>
+          <a href="{% url 'qr:mon_qrcode' %}" class="action-btn">Mon QR Code</a>
           {% if profile.has_cv %}
-            <a href="{% url 'profiles:telecharger_cv' request.user.username %}" class="action-btn">📄 Télécharger mon CV</a>
+            <a href="{% url 'profiles:telecharger_cv' request.user.username %}" class="action-btn">Télécharger mon CV</a>
           {% endif %}
-          <a href="{% url 'profiles:page_publique' request.user.username %}" class="action-btn" target="_blank">👁 Voir ma page publique</a>
+          <a href="{% url 'profiles:page_publique' request.user.username %}" class="action-btn" target="_blank">Voir ma page publique</a>
         </div>
 
       </div>
