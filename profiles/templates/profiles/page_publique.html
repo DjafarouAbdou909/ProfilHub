@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ profile.get_display_name }} — CVnumerique{% endblock %}
+{% block title %}{{ profile.get_display_name }} — ProfilHub{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -17,7 +17,7 @@
   .actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
   .action-link { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 20px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; transition: all 0.15s; }
   .action-primary { background: var(--accent); color: #fff; }
-  .action-primary:hover { background: #4338ca; color: #fff; }
+  .action-primary:hover { background: var(--accent-hover); color: #fff; }
   .action-secondary { border: 1.5px solid var(--border); color: var(--primary); background: #fff; }
   .action-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
 
@@ -48,7 +48,7 @@
           <div class="pub-poste">{{ profile.poste }}</div>
         {% endif %}
         {% if profile.localisation %}
-          <div class="pub-location">📍 {{ profile.localisation }}</div>
+          <div class="pub-location">{{ profile.localisation }}</div>
         {% endif %}
       </div>
 
@@ -60,12 +60,12 @@
       <div class="actions">
         {% if profile.has_cv %}
           <a href="{% url 'profiles:telecharger_cv' user_profil.username %}" class="action-link action-primary">
-            📄 Télécharger le CV (PDF)
+            Télécharger le CV (PDF)
           </a>
         {% endif %}
         {% if profile.email_contact %}
           <a href="mailto:{{ profile.email_contact }}" class="action-link action-secondary">
-            ✉️ Envoyer un email
+            Envoyer un email
           </a>
         {% endif %}
       </div>
@@ -87,7 +87,7 @@
           {% endif %}
           {% if profile.portfolio %}
             <a href="{{ profile.portfolio }}" class="ext-link" target="_blank" rel="noopener">
-              🌐 Portfolio
+              Portfolio
             </a>
           {% endif %}
         </div>
