@@ -22,7 +22,7 @@ def tableau_de_bord(request):
     nouveaux_mois = User.objects.filter(date_joined__gte=debut_mois).count()
     users_avec_cv = Profile.objects.exclude(cv='').exclude(cv=None).count()
 
-    derniers_inscrits = User.objects.order_by('-date_joined')
+    derniers_inscrits = User.objects.order_by('-date_joined')[:8]
 
     inscriptions_par_jour = []
     for i in range(13, -1, -1):
