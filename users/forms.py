@@ -16,6 +16,13 @@ class InscriptionForm(UserCreationForm):
             'username': forms.TextInput(attrs={'placeholder': 'Votre nom d\'utilisateur'}),
         }
 
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        from django.contrib.auth.models import User
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError('Cet email est déjà utilisé par un autre compte.')
+        return email
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():

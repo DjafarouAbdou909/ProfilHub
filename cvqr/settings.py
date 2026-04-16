@@ -2,6 +2,14 @@ from pathlib import Path
 from decouple import config
 import os
 
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'  
+EMAIL_USE_TLS = True
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_HOST_USER = "djafarouabdoou@gmail.com"
+EMAIL_HOST_PASSWORD = "wdcusxpfufjgmqld"
+EMAIL_PORT = 587
+DEFAULT_FROM_EMAIL = "djafarouabdoou@gmail.com"  
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-changeme-in-production')
@@ -14,11 +22,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
     # Apps locales
     'users',
     'profiles',
     'qr',
     'adminpanel',
+    'analytics',
 ]
 
 MIDDLEWARE = [
@@ -66,8 +76,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+
 LANGUAGE_CODE = 'fr-fr'
-TIME_ZONE = 'Europe/Paris'
+TIME_ZONE = 'Africa/Abidjan'
 USE_I18N = True
 USE_TZ = True
 
@@ -84,9 +95,12 @@ LOGIN_URL = '/auth/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
+
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://tonuser.pythonanywhere.com').split(',')
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+

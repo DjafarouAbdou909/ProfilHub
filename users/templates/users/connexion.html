@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Connexion — CVnumerique{% endblock %}
+{% block title %}Connexion — ProfilHub{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -23,7 +23,8 @@
         <p>Connectez-vous pour accéder à votre dashboard</p>
       </div>
 
-      <div class="card p-4">
+  
+
         <form method="post" novalidate>
           {% csrf_token %}
           {% for field in form %}
@@ -42,11 +43,18 @@
           {% endif %}
           <button type="submit" class="btn btn-accent w-100 mt-2">Se connecter</button>
         </form>
-        <div class="divider">ou</div>
+
+        <div class="divider"></div>
         <p class="text-center mb-0" style="font-size:14px;">
-          Pas encore de compte ? <a href="{% url 'users:inscription' %}" class="text-decoration-none" style="color:var(--accent);font-weight:500;">S'inscrire gratuitement</a>
+          Pas encore de compte ? 
+          <a href="{% url 'users:inscription' %}" class="text-decoration-none" style="color:var(--accent);font-weight:500;">
+            S'inscrire gratuitement
+          </a>
         </p>
       </div>
+      <div style="text-align:center;margin-top:12px;">
+  <a href="{% url 'password_reset' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">Mot de passe oublié ?</a>
+</div>
     </div>
   </div>
 </div>

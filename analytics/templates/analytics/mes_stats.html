@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Mes statistiques — CVnumerique{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stats-page { padding: 40px 0 70px; }
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; }
+  .page-header p { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+  .stat-box .num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat-box .lbl { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+
+  .chart-wrap { position: relative; height: 180px; width: 100%; }
+
+  .source-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .source-row:last-child { border-bottom: none; }
+  .source-badge { padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; min-width: 80px; text-align: center; }
+  .badge-qr { background: #ede9fe; color: #5b21b6; }
+  .badge-direct { background: #dbeafe; color: #1e40af; }
+  .badge-event { background: #d1fae5; color: #065f46; }
+  .source-bar-wrap { flex: 1; height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+  .source-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .bar-qr { background: #7c3aed; }
+  .bar-direct { background: #3b82f6; }
+  .bar-event { background: #10b981; }
+  .source-count { font-size: 13px; font-weight: 600; color: var(--primary); min-width: 30px; text-align: right; }
+
+  .scan-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .scan-row:last-child { border-bottom: none; }
+  .scan-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-qr { background: #7c3aed; }
+  .dot-direct { background: #3b82f6; }
+  .dot-event { background: #10b981; }
+  .scan-date { color: var(--text-muted); min-width: 130px; }
+  .scan-source { color: var(--primary); }
+  .scan-event { color: var(--accent); font-size: 12px; }
+  .empty-state { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+
+  @media (max-width: 768px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-page">
+  <div class="container">
+    <div class="page-header">
+      <a href="{% url 'profiles:dashboard' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">← Retour au dashboard</a>
+      <h2 class="mt-2">Mes statistiques</h2>
+      <p>Suivez qui consulte votre profil et depuis où.</p>
+    </div>
+
+    <!-- Chiffres clés -->
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="num">{{ stats.total }}</div>
+        <div class="lbl">Total visites</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">{{ stats.mois }}</div>
+        <div class="lbl">Ce mois</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">{{ stats.semaine }}</div>
+        <div class="lbl">7 derniers jours</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">{{ stats.aujourd_hui }}</div>
+        <div class="lbl">Aujourd'hui</div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Graphique 30 jours -->
+      <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+          <div class="section-label">Visites sur 30 jours</div>
+          {% if stats.total > 0 %}
+            <div class="chart-wrap">
+              <canvas id="chartVisites"></canvas>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              Aucune visite enregistrée pour l'instant.<br/>
+              Partagez votre QR code pour commencer !
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Dernières visites -->
+        <div class="card p-4">
+          <div class="section-label">Dernières visites</div>
+          {% if stats.derniers %}
+            {% for scan in stats.derniers %}
+              <div class="scan-row">
+                <div class="scan-dot dot-{{ scan.source }}"></div>
+                <div class="scan-date">{{ scan.created_at|date:"d/m/Y H:i" }}</div>
+                <div class="scan-source">
+                  {% if scan.source == 'qr' %}QR Code
+                  {% elif scan.source == 'event' %}Événement
+                  {% else %}Lien direct{% endif %}
+                </div>
+                {% if scan.event %}
+                  <div class="scan-event">· {{ scan.event }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state">Aucune visite pour l'instant.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Répartition par source -->
+      <div class="col-lg-4">
+        <div class="card p-4 mb-4">
+          <div class="section-label">Sources de trafic</div>
+          {% with total=stats.total %}
+            <div class="source-row">
+              <span class="source-badge badge-qr">QR Code</span>
+              <div class="source-bar-wrap">
+                <div class="source-bar bar-qr" style="width:{% if total > 0 %}{% widthratio stats.par_source.qr total 100 %}{% else %}0{% endif %}%"></div>
+              </div>
+              <span class="source-count">{{ stats.par_source.qr }}</span>
+            </div>
+            <div class="source-row">
+              <span class="source-badge badge-direct">Direct</span>
+              <div class="source-bar-wrap">
+                <div class="source-bar bar-direct" style="width:{% if total > 0 %}{% widthratio stats.par_source.direct total 100 %}{% else %}0{% endif %}%"></div>
+              </div>
+              <span class="source-count">{{ stats.par_source.direct }}</span>
+            </div>
+            <div class="source-row">
+              <span class="source-badge badge-event">Événement</span>
+              <div class="source-bar-wrap">
+                <div class="source-bar bar-event" style="width:{% if total > 0 %}{% widthratio stats.par_source.event total 100 %}{% else %}0{% endif %}%"></div>
+              </div>
+              <span class="source-count">{{ stats.par_source.event }}</span>
+            </div>
+          {% endwith %}
+        </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+{% if stats.total > 0 %}
+const labels = [{% for d in stats.scans_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const data   = [{% for d in stats.scans_par_jour %}{{ d.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+new Chart(document.getElementById('chartVisites'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Visites',
+      data: data,
+      backgroundColor: 'rgba(79,70,229,0.15)',
+      borderColor: 'rgba(79,70,229,0.8)',
+      borderWidth: 1.5,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 10 } },
+      y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+    }
+  }
+});
+{% endif %}
+</script>
+{% endblock %}
