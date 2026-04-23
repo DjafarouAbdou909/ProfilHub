@@ -8,7 +8,7 @@ from .forms import ProfileForm
 from analytics.models import Scan
 from analytics.utils import enregistrer_scan
 from users.models import EmailVerificationToken
-
+from notifications.utils import envoyer_notification_scan
 
 
 def accueil(request):
@@ -27,6 +27,7 @@ def page_publique(request, username):
         if event:
             source = Scan.SOURCE_EVENT
         enregistrer_scan(request, user, source=source, event=event)
+        envoyer_notification_scan(user, source=source, event=event)
 
     stats = {'total': Scan.objects.filter(user=user).count()}
 
@@ -40,8 +41,10 @@ def page_publique(request, username):
 @login_required
 def dashboard(request):
     from analytics.utils import get_stats
+    from notifications.models import Notification
     profile, _ = Profile.objects.get_or_create(user=request.user)
     stats = get_stats(request.user)
+    notifs_non_lues = Notification.objects.filter(user=request.user, lu=False).count()
     try:
         email_verifie = request.user.email_token.verified
     except EmailVerificationToken.DoesNotExist:
@@ -49,8 +52,8 @@ def dashboard(request):
     return render(request, 'profiles/dashboard.html', {
         'profile': profile,
         'stats': stats,
-        'email_verifie': email_verifie
-
+        'notifs_non_lues': notifs_non_lues,
+        'email_verifie': email_verifie,
     })
 
 
@@ -70,7 +73,6 @@ def modifier_profil(request):
     return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
 
 
-@login_required
 def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
@@ -83,11 +85,9 @@ def telecharger_cv(request, username):
 def telecharger_vcard(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
-
     nom_parts = profile.get_display_name().split(' ', 1)
     prenom = nom_parts[0]
     nom = nom_parts[1] if len(nom_parts) > 1 else ''
-
     lines = [
         'BEGIN:VCARD', 'VERSION:3.0',
         f'FN:{profile.get_display_name()}',
@@ -107,7 +107,6 @@ def telecharger_vcard(request, username):
         lines.append(f'URL;type=Portfolio:{profile.portfolio}')
     lines.append(f'URL:{request.build_absolute_uri(f"/u/{username}/")}')
     lines.append('END:VCARD')
-
     vcf = '\r\n'.join(lines) + '\r\n'
     response = HttpResponse(vcf, content_type='text/vcard; charset=utf-8')
     response['Content-Disposition'] = f'attachment; filename="{username}.vcf"'

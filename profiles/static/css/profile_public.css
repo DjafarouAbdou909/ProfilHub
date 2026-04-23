@@ -1,0 +1,220 @@
+body { background: #F7F9FC !important; }
+
+.public-page {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 16px 100px;
+  background: #F7F9FC;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 500px;
+}
+
+.main-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06), 0 12px 40px rgba(21,88,168,.07);
+  overflow: hidden;
+}
+
+.card-hero {
+  background: linear-gradient(135deg, #1558A8 0%, #1976D2 100%);
+  padding: 40px 32px 64px;
+  text-align: center;
+  position: relative;
+}
+
+.card-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: -5%; right: -5%;
+  height: 40px;
+  background: #fff;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.pub-avatar-wrap {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  padding: 3px;
+  background: rgba(255,255,255,.35);
+  box-shadow: 0 4px 20px rgba(0,0,0,.2);
+}
+
+.pub-avatar-wrap img,
+.pub-avatar-wrap .avatar-circle {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+}
+
+.pub-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: .01em;
+  margin-bottom: 6px;
+}
+
+.pub-poste {
+  color: rgba(255,255,255,.82);
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.pub-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255,255,255,.65);
+  font-size: 13px;
+}
+
+.card-body {
+  padding: 28px 28px 32px;
+}
+
+.bio-section {
+  background: #F7F9FC;
+  border: 1px solid #e4e8f5;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #1a1a2e;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.action-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all .18s;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.action-primary {
+  background: linear-gradient(135deg, #1558A8 0%, #1976D2 100%);
+  color: #fff;
+  border: none;
+  box-shadow: 0 3px 10px rgba(21,88,168,.28);
+  width: 100%;
+}
+
+.action-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(21,88,168,.36);
+  color: #fff;
+}
+
+.action-secondary {
+  border: 1.5px solid #e4e8f5;
+  color: #1a1a2e;
+  background: #fff;
+}
+
+.action-secondary:hover {
+  border-color: #1558A8;
+  color: #1558A8;
+  background: #E8F0FB;
+  transform: translateY(-1px);
+}
+
+.links-section {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1.5px solid #e4e8f5;
+  color: #1a1a2e;
+  background: #fff;
+  transition: all .15s;
+}
+
+.ext-link:hover {
+  border-color: #1558A8;
+  color: #1558A8;
+  background: #E8F0FB;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(21,88,168,.12);
+}
+
+.footer-info {
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid #e4e8f5;
+}
+
+.footer-info p {
+  font-size: 12px;
+  color: #b0bcd4;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.footer-info a {
+  color: #1558A8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-info a:hover {
+  text-decoration: underline;
+}
+
+.stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #E8F0FB;
+  border: 1px solid #e4e8f5;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1558A8;
+  margin-bottom: 10px;
+}

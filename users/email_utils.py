@@ -34,7 +34,7 @@ Ce lien expire dans 1 heure.
 
 Si vous n'avez pas créé de compte, ignorez cet email.
 
-L'équipe ProfilLink"""
+L'équipe ProfilHub"""
 
     try:
         send_mail(

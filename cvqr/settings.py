@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'qr',
     'adminpanel',
     'analytics',
+    'notifications'
 ]
 
 MIDDLEWARE = [

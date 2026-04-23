@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Notifications — ProfilHub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="notif-page">
+  <div class="container">
+    <div style="margin-bottom:20px;">
+      <a href="{% url 'profiles:dashboard' %}" style="font-size:13px;color:var(--text-muted);text-decoration:none;">← Retour au dashboard</a>
+    </div>
+
+    <div class="page-header">
+      <h2>🔔 Mes notifications</h2>
+      <p>Toutes vos alertes de visites et activités.</p>
+    </div>
+
+    {% if notifications %}
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+        <form method="post" action="{% url 'notifications:marquer_lu' %}">
+          {% csrf_token %}
+          <button type="submit" style="font-size:13px;color:var(--accent);background:none;border:none;cursor:pointer;font-weight:600;text-decoration:underline;">Tout marquer comme lu</button>
+        </form>
+      </div>
+
+      {% for notif in notifications %}
+        <div class="notif-item {% if not notif.lu %}non-lue{% endif %}">
+          <div class="notif-icon {% if notif.type == 'scan' %}icon-scan{% elif notif.type == 'inscription' %}icon-inscription{% else %}icon-cv{% endif %}">
+            {% if notif.type == 'scan' %}👁
+            {% elif notif.type == 'inscription' %}✅
+            {% else %}📄{% endif %}
+          </div>
+          <div class="notif-content">
+            <div class="notif-msg">{{ notif.message }}</div>
+            <div class="notif-date">{{ notif.created_at|date:"d/m/Y à H:i" }}</div>
+          </div>
+          {% if not notif.lu %}
+            <div class="notif-dot"></div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="empty-state">
+        <div>🔕</div>
+        <p>Aucune notification pour l'instant.<br/>Partagez votre QR code pour recevoir vos premières alertes !</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

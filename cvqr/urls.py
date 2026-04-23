@@ -13,6 +13,7 @@ urlpatterns = [
     path('dashboard/qrcode/', include('qr.urls', namespace='qr')),
     path('dashboard/stats/', include('analytics.urls', namespace='analytics')),
     path('mypanel/', include('adminpanel.urls', namespace='adminpanel')),
+    path('notifications/', include('notifications.urls', namespace='notifications')),
 
     path('auth/password-reset/', auth_views.PasswordResetView.as_view(
         template_name='users/password_reset.html',

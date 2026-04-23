@@ -1,53 +1,85 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Inscription — ProfilHub{% endblock %}
 
 {% block extra_css %}
-<style>
-  .auth-wrapper { min-height: calc(100vh - 70px); display: flex; align-items: center; padding: 40px 0; }
-  .auth-card { max-width: 460px; width: 100%; margin: 0 auto; }
-  .auth-header { text-align: center; margin-bottom: 32px; }
-  .auth-header h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; }
-  .auth-header p { color: var(--text-muted); font-size: 14px; }
-  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-muted); font-size: 13px; }
-  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-</style>
+<link rel="stylesheet" href="{% static 'css/signup.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 {% endblock %}
 
 {% block content %}
 <div class="auth-wrapper">
-  <div class="container">
-    <div class="auth-card">
-      <div class="auth-header">
-        <span class="brand" style="font-size:1.3rem;">ProfilHub</span>
-        <h1 class="mt-2">Créer un compte</h1>
-        <p>Rejoignez des milliers de professionnels</p>
-      </div>
+  <div class="auth-card">
 
-      <div class="card p-4">
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% for field in form %}
-            <div class="mb-3">
-              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-              {{ field }}
-              {% if field.errors %}
-                {% for error in field.errors %}
-                  <div class="text-danger mt-1" style="font-size:12px;">{{ error }}</div>
-                {% endfor %}
-              {% endif %}
-            </div>
-          {% endfor %}
-          {% if form.non_field_errors %}
-            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-          {% endif %}
-          <button type="submit" class="btn btn-accent w-100 mt-2" style="background:var(--accent);color:#fff;">Créer mon compte</button>
-        </form>
-        <div class="divider">ou</div>
-        <p class="text-center mb-0" style="font-size:14px;">
-          Déjà un compte ? <a href="{% url 'users:connexion' %}" class="text-decoration-none fw-500" style="color:var(--accent);">Se connecter</a>
-        </p>
-      </div>
+    <div class="auth-header">
+      <div class="auth-logo">ProfilHub</div>
+      <h1>Créer un compte</h1>
+      <p>Rejoignez des milliers de professionnels.</p>
     </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% for field in form %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="input-field">
+
+      <span class="icon-left">
+        {% if field.name == "email" %}
+          <i class="fa-solid fa-envelope"></i>
+        {% elif field.name == "password1" or field.name == "password2" %}
+          <i class="fas fa-lock"></i>
+        {% else %}
+          <i class="fas fa-user"></i>
+        {% endif %}
+      </span>
+
+      {{ field }}
+
+      {% if field.field.widget.input_type == "password" %}
+        <span class="toggle-password">
+          <i class="fas fa-eye"></i>
+        </span>
+      {% endif %}
+
+    </div>
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <div class="field-error">{{ error }}</div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endfor %}
+
+      <div class="btn-main" style="margin-top:20px;">
+        <button type="submit">Créer mon compte</button>
+      </div>
+    </form>
+
+    <div class="divider">ou</div>
+
+    <p class="auth-footer">Déjà un compte ? <a href="{% url 'users:connexion' %}">Se connecter</a></p>
+
   </div>
 </div>
+
+<script>
+  document.querySelectorAll(".toggle-password").forEach(toggle => {
+  toggle.addEventListener("click", () => {
+    const inputField = toggle.closest(".input-field");
+    const input = inputField.querySelector("input");
+    if (input) {
+      input.type = input.type === "password" ? "text" : "password";
+      const icon = toggle.querySelector("i");
+      icon.classList.toggle("fa-eye");
+      icon.classList.toggle("fa-eye-slash");
+    }
+  });
+});
+</script>
 {% endblock %}

@@ -1,85 +1,172 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}ProfilHub — Votre CV en QR Code{% endblock %}
 
 {% block extra_css %}
-<style>
-  :root {
-    --blue-primary: #1558A8;
-    --blue-light: #1976D2;
-  }
-
-  .hero { padding: 90px 0 70px; text-align: center; }
-  .hero-badge { display: inline-block; background: #E8F0FB; color: var(--blue-primary); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 0.04em; }
-  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.1; color: var(--primary); margin-bottom: 20px; }
-  .hero h1 span { color: var(--blue-primary); }
-  .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 520px; margin: 0 auto 36px; line-height: 1.7; }
-
-  .features { padding: 70px 0; }
-  .feature-card { text-align: center; padding: 32px 24px; border-radius: 14px; border: 1px solid var(--border); background: #fff; height: 100%; }
-  .feature-icon { display: none; }
-  .feature-card h5 { font-weight: 600; margin-bottom: 10px; font-size: 16px; color: var(--blue-primary); }
-  .feature-card p { font-size: 14px; color: var(--text-muted); margin: 0; }
-
-  .cta-section { background: var(--blue-primary); color: #fff; border-radius: 20px; padding: 56px 40px; text-align: center; margin-bottom: 80px; }
-  .cta-section h2 { font-family: 'Syne', sans-serif; font-size: 2rem; margin-bottom: 12px; }
-  .cta-section p { opacity: 0.85; margin-bottom: 28px; }
-
-  .btn-white { background: #fff; color: var(--blue-primary); border: none; border-radius: 8px; padding: 12px 30px; font-weight: 600; }
-  .btn-white:hover { background: #E8F0FB; color: var(--blue-primary); }
-
-  .btn-accent { background: var(--blue-primary); color: #fff; }
-  .btn-accent:hover { background: var(--blue-light); color: #fff; }
-  .btn-outline-accent { border: 2px solid var(--blue-primary); color: var(--blue-primary); background: transparent; }
-  .btn-outline-accent:hover { background: var(--blue-primary); color: #fff; }
-</style>
+<link rel="stylesheet" href="{% static 'css/accueil.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="container">
-    
-    <h1>Votre CV en un<br/><span>scan de QR Code</span></h1>
-    <p>Remplacez le CV papier par une page web moderne. Partagez votre profil instantanément dans les conférences, hackathons et salons.</p>
-    <div class="d-flex gap-3 justify-content-center flex-wrap">
-      <a href="{% url 'users:inscription' %}" class="btn btn-accent btn-lg px-5">Créer mon profil gratuit</a>
-      <a href="{% url 'users:connexion' %}" class="btn btn-outline-accent btn-lg px-5">Se connecter</a>
-    </div>
-  </div>
-</section>
 
-<section class="features">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="feature-card">
-          <div class="feature-icon"></div>
-          <h5>QR Code instantané</h5>
-          <p>Généré automatiquement. Imprimez-le sur votre badge ou carte de visite.</p>
+<!-- HERO -->
+<section class="ph-hero">
+  <div class="ph-hero-left">
+    <h1>Votre CV en un <br><span>scan de QR Code</span></h1>
+    <p>
+      Remplacez votre CV papier par une page web professionnelle.<br>
+      Partagez votre profil en un instant lors de conférences, hackathons et salons.<br>
+      Un simple scan, et les recruteurs accèdent à tout votre parcours.
+    </p>
+    <ul>
+      <li>QR Code généré automatiquement</li>
+      <li>CV PDF téléchargeable en un clic</li>
+      <li>Statistiques de scans en temps réel</li>
+      <li>Page publique personnalisée</li>
+    </ul>
+    <a href="{% url 'users:inscription' %}" class="ph-btn-cta">Créer mon profil gratuit →</a>
+  </div>
+
+  <div class="ph-hero-right">
+    <div class="ph-card">
+      <img src="{% static 'image.png' %}" alt="CV numérique avec QR Code">
+      <div class="ph-card-footer">
+        <div>
+          <p class="ph-name">Kouassi Konan</p>
+          <p class="ph-role">Développeur Full Stack</p>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="feature-card">
-          <div class="feature-icon"></div>
-          <h5>CV téléchargeable</h5>
-          <p>Les recruteurs téléchargent votre PDF directement depuis votre page publique.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="feature-card">
-          <div class="feature-icon"></div>
-          <h5>Statistiques de scans</h5>
-          <p>Suivez combien de fois votre QR code a été scanné et depuis quand.</p>
-        </div>
+        <span>CV ✓</span>
       </div>
     </div>
   </div>
 </section>
 
-<div class="container">
-  <div class="cta-section">
-    <h2>Prêt à moderniser votre CV ?</h2>
-    <p>Créez votre profil en 2 minutes. C'est gratuit</p>
-    <a href="{% url 'users:inscription' %}" class="btn btn-white btn-lg">Commencer maintenant</a>
+<!-- FONCTIONNALITÉS -->
+<section class="ph-section-fonctions">
+  <div class="ph-fonctions-header">
+    <h3>Fonctionnalités</h3>
+    <p class="ph-fonctions-titre">Tout ce dont vous avez besoin</p>
+    <p class="ph-fonctions-sous-titre">Un outil complet pour présenter votre profil professionnel</p>
   </div>
-</div>
+</section>
+
+<!-- CARDS -->
+<section class="ph-cards-wrap">
+  <div class="ph-cards-grid">
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">QR Code instantané</span>
+      <p>Généré automatiquement dès votre inscription. Téléchargez-le en PNG ou SVG et imprimez-le sur votre badge.</p>
+    </div>
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">CV téléchargeable</span>
+      <p>Uploadez votre CV en PDF. Les recruteurs le prévisualisent et le téléchargent directement.</p>
+    </div>
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">Statistiques de visites</span>
+      <p>Suivez en temps réel combien de personnes ont consulté votre profil.</p>
+    </div>
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">Vérification email</span>
+      <p>Votre compte est sécurisé par une vérification email à l'inscription.</p>
+    </div>
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">Notifications en temps réel</span>
+      <p>Recevez une alerte chaque fois que quelqu'un visite votre profil.</p>
+    </div>
+
+    <div class="ph-feature-card">
+      <span class="ph-feat-title">Partage en un clic</span>
+      <p>Partagez votre profil sur WhatsApp ou LinkedIn en un clic.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="ph-section-faq">
+  <div class="ph-faq-header">
+    <h3>FAQ</h3>
+    <p class="ph-faq-titre">Questions fréquentes</p>
+    <p class="ph-faq-sous-titre">Tout ce que vous devez savoir sur ProfilHub</p>
+  </div>
+
+  <div class="ph-faq-container">
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">C'est quoi ProfilHub exactement ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>ProfilHub est une plateforme qui vous permet de créer une page web professionnelle avec votre CV et un QR Code unique. Les recruteurs scannent votre QR Code et accèdent directement à votre profil.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Est-ce que c'est gratuit ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Oui, la création de votre profil est entièrement gratuite. Vous obtenez un QR Code, une page publique et la possibilité d'uploader votre CV sans payer quoi que ce soit.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Comment fonctionne le QR Code ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Dès votre inscription, un QR Code unique est généré automatiquement. Il pointe vers votre page publique. Vous pouvez le télécharger en PNG ou SVG et l'imprimer sur vos badges, cartes de visite ou CV papier.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Quels formats de CV sont acceptés ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Nous acceptons uniquement les fichiers PDF. C'est le format le plus universel et le mieux adapté pour que les recruteurs puissent le prévisualiser et le télécharger directement depuis votre profil.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Qui peut voir mon profil ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Votre page est publique par défaut. N'importe qui avec votre lien ou votre QR Code peut y accéder. Vous pouvez à tout moment la rendre privée depuis vos paramètres.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Comment je sais si quelqu'un a visité mon profil ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Vous recevez une notification en temps réel à chaque visite. Votre tableau de bord affiche aussi des statistiques détaillées : visites, scans et téléchargements de CV.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Puis-je partager mon profil sur les réseaux sociaux ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Oui, en un seul clic vous pouvez partager votre profil sur WhatsApp ou LinkedIn. Vous pouvez aussi copier le lien et le partager où vous voulez.</p></div>
+    </div>
+
+    <div class="ph-faq-item">
+      <button class="ph-faq-question">Mes données sont-elles sécurisées ? <span class="ph-faq-icone">+</span></button>
+      <div class="ph-faq-reponse"><p>Oui. Votre compte est protégé par une vérification email. Vos données ne sont jamais vendues ni partagées avec des tiers. Vous pouvez supprimer votre compte à tout moment.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="ph-footer">
+  <p>Fait avec ❤️ par <a href="https://www.linkedin.com/in/djafarou" target="_blank">Djafarou</a></p>
+</footer>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.ph-faq-question').forEach(function(question) {
+    question.addEventListener('click', function() {
+      const item = this.parentElement;
+      const reponse = item.querySelector('.ph-faq-reponse');
+      const icone = item.querySelector('.ph-faq-icone');
+      const estOuvert = item.classList.contains('actif');
+
+      document.querySelectorAll('.ph-faq-item').forEach(function(el) {
+        el.classList.remove('actif');
+        el.querySelector('.ph-faq-reponse').style.maxHeight = null;
+        el.querySelector('.ph-faq-icone').textContent = '+';
+      });
+
+      if (!estOuvert) {
+        item.classList.add('actif');
+        reponse.style.maxHeight = reponse.scrollHeight + 'px';
+        icone.textContent = '×';
+      }
+    });
+  });
+</script>
 {% endblock %}
