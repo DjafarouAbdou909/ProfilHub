@@ -14,8 +14,16 @@
 
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="{% url 'profiles:accueil' %}" class="brand">ProfilHub</a>
-      <div class="navbar-right">
+      <div class="navbar-left">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <a href="{% url 'profiles:accueil' %}" class="brand">ProfilHub</a>
+      </div>
+
+      <div class="navbar-right" id="navbarMenu">
         {% if user.is_authenticated %}
           <a href="{% url 'profiles:dashboard' %}" class="btn btn-outline-accent">Dashboard</a>
           <a href="{% url 'notifications:mes_notifications' %}" class="notif-btn" title="Notifications">
@@ -29,7 +37,33 @@
         {% endif %}
       </div>
     </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="mobile-menu-inner">
+        {% if user.is_authenticated %}
+          <a href="{% url 'profiles:dashboard' %}" class="mobile-link">
+            <i class="fas fa-th-large"></i> Dashboard
+          </a>
+          <a href="{% url 'notifications:mes_notifications' %}" class="mobile-link">
+            <i class="fas fa-bell"></i> Notifications
+            <span id="notif-badge-mobile"></span>
+          </a>
+          <a href="{% url 'users:deconnexion' %}" class="mobile-link mobile-link-danger">
+            <i class="fas fa-sign-out-alt"></i> Déconnexion
+          </a>
+        {% else %}
+          <a href="{% url 'users:connexion' %}" class="mobile-link">
+            <i class="fas fa-sign-in-alt"></i> Connexion
+          </a>
+          <a href="{% url 'users:inscription' %}" class="mobile-link mobile-link-accent">
+            <i class="fas fa-user-plus"></i> S'inscrire
+          </a>
+        {% endif %}
+      </div>
+    </div>
   </nav>
+
+  <div class="overlay" id="overlay"></div>
 
   <div class="container">
     <div class="messages-wrapper">
@@ -49,16 +83,48 @@
   {% block extra_js %}{% endblock %}
 
   <script>
+  const hamburger = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const overlay = document.getElementById('overlay');
+
+  function openMenu() {
+    mobileMenu.classList.add('open');
+    overlay.classList.add('show');
+    hamburger.classList.add('active');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    mobileMenu.classList.remove('open');
+    overlay.classList.remove('show');
+    hamburger.classList.remove('active');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+  });
+
+  overlay.addEventListener('click', closeMenu);
+
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+
   {% if user.is_authenticated %}
   fetch('/notifications/count/')
     .then(r => r.json())
     .then(data => {
       const badge = document.getElementById('notif-badge');
-      if (badge && data.count > 0) {
-        badge.textContent = data.count;
-        badge.style.display = 'flex';
-      } else if (badge) {
-        badge.style.display = 'none';
+      const badgeMobile = document.getElementById('notif-badge-mobile');
+      if (data.count > 0) {
+        if (badge) { badge.textContent = data.count; badge.style.display = 'flex'; }
+        if (badgeMobile) { badgeMobile.textContent = data.count; badgeMobile.style.display = 'inline-flex'; }
+      } else {
+        if (badge) badge.style.display = 'none';
+        if (badgeMobile) badgeMobile.style.display = 'none';
       }
     }).catch(() => {});
   {% endif %}
