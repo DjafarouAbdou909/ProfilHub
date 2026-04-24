@@ -95,9 +95,7 @@
 
         <div class="footer-info">
           {% if stats.total > 0 %}
-            <div class="stat-badge">
-              {{ stats.total }} consultation{{ stats.total|pluralize }}
-            </div>
+            
           {% endif %}
           <p>Profil partagé via <a href="{% url 'profiles:accueil' %}">ProfilHub</a></p>
         </div>
