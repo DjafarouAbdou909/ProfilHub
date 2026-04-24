@@ -4,17 +4,27 @@ from datetime import timedelta
 
 
 def enregistrer_scan(request, user, source=Scan.SOURCE_DIRECT, event=''):
-    """Enregistre un scan/visite en base de données."""
     ip = get_client_ip(request)
     user_agent = request.META.get('HTTP_USER_AGENT', '')
+    depuis_24h = timezone.now() - timedelta(hours=24)
 
-    Scan.objects.create(
+    # Ne compter qu'une fois par IP toutes les 24h
+    deja_compte = Scan.objects.filter(
         user=user,
-        source=source,
         ip_address=ip,
-        user_agent=user_agent[:500],
-        event=event[:100],
-    )
+        created_at__gte=depuis_24h,
+    ).exists()
+
+    if not deja_compte:
+        Scan.objects.create(
+            user=user,
+            source=source,
+            ip_address=ip,
+            user_agent=user_agent[:500],
+            event=event[:100],
+        )
+        return True
+    return False
 
 
 def get_client_ip(request):
