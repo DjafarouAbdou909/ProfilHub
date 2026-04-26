@@ -14,7 +14,7 @@ def cv_upload_path(instance, filename):
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     full_name = models.CharField('Nom complet', max_length=100, blank=True)
-    bio = models.TextField('Bio', max_length=500, blank=True)
+    bio = models.TextField('Bio', blank=True)
     email_contact = models.EmailField('Email de contact', blank=True)
     poste = models.CharField('Poste / Titre', max_length=100, blank=True)
     localisation = models.CharField('Localisation', max_length=100, blank=True)
