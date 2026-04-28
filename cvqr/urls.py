@@ -7,7 +7,7 @@ from django.contrib.auth import views as auth_views
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('petit@/', admin.site.urls),
     path('auth/', include('users.urls', namespace='users')),
     path('', include('profiles.urls', namespace='profiles')),
     path('dashboard/qrcode/', include('qr.urls', namespace='qr')),
