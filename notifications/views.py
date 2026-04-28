@@ -23,6 +23,6 @@ def marquer_lu(request):
 
 @login_required
 def count_non_lues(request):
-    """API JSON pour le badge de notifications."""
     count = Notification.objects.filter(user=request.user, lu=False).count()
     return JsonResponse({'count': count})
+

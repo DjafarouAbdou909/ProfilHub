@@ -28,3 +28,10 @@ class Scan(models.Model):
 
     def __str__(self):
         return f'Scan de {self.user.username} — {self.created_at.strftime("%d/%m/%Y %H:%M")}'
+
+class EmailRappel(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='emails_rappel')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Email de rappel'
