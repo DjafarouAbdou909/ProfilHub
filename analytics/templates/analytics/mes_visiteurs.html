@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Mes visiteurs — ProfilHub{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #1558A8;
+  --ink-2: #555;
+  --ink-3: #999;
+  --line: #e8e8e8;
+  --bg: #f9f9f7;
+  --surface: #fff;
+  --blue: #1976D2;
+  --blue-pale: #eef4fd;
+  --green: #16a34a;
+  --green-pale: #f0faf4;
+  --r: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+
+.topbar { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--line); height: 56px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-size: 17px; font-weight: 600; letter-spacing: -0.4px; color: var(--ink); }
+.logo span { color: var(--blue); }
+.btn-ghost { background: none; color: var(--ink-2); border: 1px solid var(--line); padding: 7px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s; font-family: inherit; }
+.btn-ghost:hover { border-color: #bbb; color: var(--ink); }
+
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 24px 12px; }
+.nav-section { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 12px 10px 5px; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--ink-2); text-decoration: none; margin-bottom: 1px; transition: all 0.1s; }
+.nav-item:hover { background: #f2f2f0; color: var(--ink); }
+.nav-item.active { background: var(--ink); color: #fff; font-weight: 500; }
+svg.icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.main { padding: 28px 36px; }
+.breadcrumb { font-size: 12px; color: var(--ink-3); margin-bottom: 20px; display: flex; align-items: center; gap: 6px; }
+.breadcrumb a { color: var(--ink-3); text-decoration: none; }
+.breadcrumb-sep { opacity: 0.4; }
+.breadcrumb-current { color: var(--ink-2); font-weight: 500; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.greeting { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+.greeting-sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+
+.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin-bottom: 24px; }
+.stat-cell { background: var(--surface); padding: 16px 20px; }
+.stat-label { font-size: 11px; color: var(--ink-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.stat-num { font-size: 28px; font-weight: 300; letter-spacing: -1px; color: var(--ink); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.card-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); }
+
+.visiteur-row { display: grid; grid-template-columns: 44px 1fr 1fr 1fr 120px; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); transition: background 0.1s; }
+.visiteur-row:last-child { border-bottom: none; }
+.visiteur-row:hover { background: #fafafa; }
+.visiteur-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.visiteur-nom { font-size: 14px; font-weight: 500; color: var(--ink); }
+.visiteur-tel { font-size: 13px; color: var(--ink-2); }
+.visiteur-email { font-size: 12px; color: var(--blue); }
+.visiteur-email-empty { font-size: 12px; color: #ccc; font-style: italic; }
+.visiteur-date { font-size: 11px; color: var(--ink-3); text-align: right; }
+
+.contact-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--green); background: var(--green-pale); border-radius: 4px; padding: 3px 9px; text-decoration: none; transition: opacity 0.12s; }
+.contact-btn:hover { opacity: 0.7; }
+
+.table-header { display: grid; grid-template-columns: 44px 1fr 1fr 1fr 120px; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: #fafafa; }
+.th { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--ink-3); }
+.empty-state p { font-size: 14px; margin-top: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="logo">Profil<span>Hub</span></div>
+  <div style="display:flex;gap:8px;">
+    <a href="{% url 'users:deconnexion' %}" class="btn-ghost">Déconnexion</a>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="nav-section">Menu</div>
+    <a href="{% url 'profiles:dashboard' %}" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="{% url 'profiles:modifier_profil' %}" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Mon profil
+    </a>
+    <a href="{% url 'qr:mon_qrcode' %}" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/></svg>
+      Mon QR Code
+    </a>
+    <a href="{% url 'analytics:mes_visiteurs' %}" class="nav-item active">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Visiteurs
+    </a>
+    <a href="{% url 'analytics:mes_stats' %}" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Statistiques
+    </a>
+    <a href="{% url 'profiles:page_publique' request.user.username %}" class="nav-item" target="_blank">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Page publique
+    </a>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="{% url 'profiles:dashboard' %}">Dashboard</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Visiteurs identifiés</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <div class="greeting">Visiteurs identifiés</div>
+        <div class="greeting-sub">Personnes qui ont laissé leurs coordonnées sur votre profil.</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-label">Total visiteurs</div>
+        <div class="stat-num">{{ total }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Avec email</div>
+        <div class="stat-num">{{ visiteurs|length }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Cette semaine</div>
+        <div class="stat-num">
+          {% with count=0 %}
+            {% for v in visiteurs %}
+              {% now "Y-m-d" as today %}
+            {% endfor %}
+            {{ visiteurs.count }}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Liste des visiteurs</div>
+        <span style="font-size:12px;color:var(--ink-3);">{{ total }} personne{{ total|pluralize }}</span>
+      </div>
+
+      {% if visiteurs %}
+        <div class="table-header">
+          <div class="th"></div>
+          <div class="th">Nom</div>
+          <div class="th">Téléphone</div>
+          <div class="th">Email</div>
+          <div class="th" style="text-align:right;">Date</div>
+        </div>
+
+        {% for v in visiteurs %}
+          <div class="visiteur-row">
+            <div class="visiteur-avatar">{{ v.nom|slice:":2"|upper }}</div>
+            <div>
+              <div class="visiteur-nom">{{ v.nom }}</div>
+              {% if v.message %}
+                <div style="font-size:11px;color:var(--ink-3);margin-top:2px;font-style:italic;">"{{ v.message|truncatechars:50 }}"</div>
+              {% endif %}
+            </div>
+            <div>
+              <div class="visiteur-tel">{{ v.telephone }}</div>
+              <a href="https://wa.me/{{ v.telephone }}" target="_blank" class="contact-btn" style="margin-top:4px;">
+                WhatsApp
+              </a>
+            </div>
+            <div>
+              {% if v.email %}
+                <div class="visiteur-email">{{ v.email }}</div>
+                <a href="mailto:{{ v.email }}" class="contact-btn" style="margin-top:4px;">
+                  Envoyer email
+                </a>
+              {% else %}
+                <div class="visiteur-email-empty">Non fourni</div>
+              {% endif %}
+            </div>
+            <div class="visiteur-date">{{ v.created_at|date:"d/m/Y" }}<br/>{{ v.created_at|date:"H:i" }}</div>
+          </div>
+        {% endfor %}
+
+      {% else %}
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <p>Aucun visiteur identifié pour l'instant.</p>
+          <p style="font-size:12px;margin-top:6px;">Partagez votre QR code pour commencer à collecter des contacts.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </main>
+</div>
+{% endblock %}

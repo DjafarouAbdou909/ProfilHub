@@ -5,9 +5,6 @@ main > .container {
   margin: 0 !important;
 }
 
-/* ════════════════════════════════
-   HERO
-════════════════════════════════ */
 .ph-hero {
   display: flex;
   justify-content: space-between;
@@ -68,7 +65,6 @@ main > .container {
   flex-shrink: 0;
 }
 
-/* ── Bouton CTA ── */
 .ph-btn-cta {
   display: inline-block;
   background-color: #1558A8;
@@ -90,10 +86,6 @@ main > .container {
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(21, 88, 168, 0.35);
 }
-
-/* ════════════════════════════════
-   CARD HERO
-════════════════════════════════ */
 .ph-card {
   background-color: white;
   border-radius: 20px !important;
@@ -122,9 +114,6 @@ main > .container {
 .ph-card-footer .ph-role { font-size: 12px; color: #6b7280; margin: 0; }
 .ph-card-footer span { margin-left: auto; color: #1558A8; font-weight: 600; font-size: 14px; }
 
-/* ════════════════════════════════
-   FONCTIONNALITÉS
-════════════════════════════════ */
 .ph-section-fonctions {
   padding: 60px 60px 30px;
   background-color: #F7F9FC;
@@ -152,9 +141,6 @@ main > .container {
 
 .ph-fonctions-sous-titre { font-size: 15px; color: #6B7A92; margin: 0; }
 
-/* ════════════════════════════════
-   CARDS GRILLE
-════════════════════════════════ */
 .ph-cards-wrap {
   padding: 30px 60px 80px;
   background-color: #F7F9FC;
@@ -193,9 +179,6 @@ main > .container {
 
 .ph-feature-card p { font-size: 14px; line-height: 1.6; color: #555; margin: 0; }
 
-/* ════════════════════════════════
-   FAQ
-════════════════════════════════ */
 .ph-section-faq {
   padding: 80px 60px;
   background-color: #ffffff;
@@ -249,11 +232,6 @@ main > .container {
 
 .ph-faq-reponse { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
 
-.ph-faq-reponse p { padding-bottom: 22px; color: #6B7A92; font-size: 14px; line-height: 1.75; margin: 0; }
-
-/* ════════════════════════════════
-   FOOTER
-════════════════════════════════ */
 .ph-footer {
   background-color: #fff;
   padding: 30px 60px;
@@ -265,9 +243,6 @@ main > .container {
 .ph-footer a { color: #1558A8; font-weight: 600; text-decoration: none; transition: color 0.2s; }
 .ph-footer a:hover { color: #4A90D9; }
 
-/* ════════════════════════════════
-   RESPONSIVE
-════════════════════════════════ */
 @media (max-width: 900px) {
   .ph-hero { flex-direction: column; padding: 50px 24px; min-height: auto; gap: 40px; }
   .ph-hero-left, .ph-hero-right { width: 100%; }

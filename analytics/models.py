@@ -3,31 +3,29 @@ from django.contrib.auth.models import User
 
 
 class Scan(models.Model):
-    """Enregistre chaque scan du QR code ou visite de la page publique."""
-
     SOURCE_QR = 'qr'
     SOURCE_DIRECT = 'direct'
     SOURCE_EVENT = 'event'
     SOURCE_CHOICES = [
         (SOURCE_QR, 'QR Code'),
         (SOURCE_DIRECT, 'Lien direct'),
-        (SOURCE_EVENT, 'Événement'),
+        (SOURCE_EVENT, 'Evenement'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='scans')
     source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_DIRECT)
-    ip_address = models.GenericIPAddressField('Adresse IP', blank=True, null=True)
-    user_agent = models.TextField('User Agent', blank=True)
-    event = models.CharField('Événement', max_length=100, blank=True)
-    created_at = models.DateTimeField('Date du scan', auto_now_add=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    user_agent = models.TextField(blank=True)
+    event = models.CharField(max_length=100, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = 'Scan'
-        verbose_name_plural = 'Scans'
         ordering = ['-created_at']
 
     def __str__(self):
-        return f'Scan de {self.user.username} — {self.created_at.strftime("%d/%m/%Y %H:%M")}'
+        return f'Scan de {self.user.username}'
+
 
 class EmailRappel(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='emails_rappel')
@@ -35,3 +33,19 @@ class EmailRappel(models.Model):
 
     class Meta:
         verbose_name = 'Email de rappel'
+
+
+class Visiteur(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='visiteurs')
+    nom = models.CharField('Nom complet', max_length=100)
+    telephone = models.CharField('Telephone', max_length=20)
+    email = models.EmailField('Email', blank=True, null=True)
+    message = models.TextField('Message', blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Visiteur identifie'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.nom} a visite {self.user.username}'
