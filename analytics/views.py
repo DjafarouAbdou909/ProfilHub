@@ -58,7 +58,7 @@ def enregistrer_visiteur(request, username):
                 if user.email and getattr(settings, 'EMAIL_HOST_USER', None):
                     send_mail(
                         subject='ProfilHub - Nouveau visiteur identifie',
-                        message=f"Bonjour {user.username},\n\n{nom} a consulte votre profil.\n\nTelephone : {telephone}\nEmail : {email or 'Non fourni'}\n\nVoir vos visiteurs :\nhttps://cvqrcodec1.pythonanywhere.com/dashboard/visiteurs/\n\nL'equipe ProfilHub",
+                        message=f"Bonjour {user.username},\n\n{nom} a consulte votre profil.\n\nTelephone : {telephone}\nEmail : {email or 'Non fourni'}\n\nVoir vos visiteurs :\nhttps://profilhub.onrender.com/dashboard/visiteurs/\n\nL'equipe ProfilHub",
                         from_email=settings.DEFAULT_FROM_EMAIL,
                         recipient_list=[user.email],
                         fail_silently=True,

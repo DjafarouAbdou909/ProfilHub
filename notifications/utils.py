@@ -36,7 +36,7 @@ def envoyer_notification_scan(user, source='direct', event=''):
 {msg}
 
 Connectez-vous pour voir vos statistiques :
-{settings.SITE_URL if hasattr(settings, 'SITE_URL') else 'https://cvqrcodec1.pythonanywhere.com'}/dashboard/
+{settings.SITE_URL if hasattr(settings, 'SITE_URL') else 'https://profilhub.onrender.com'}/dashboard/
 
 L'équipe ProfilHub
 """,
