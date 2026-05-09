@@ -15,10 +15,11 @@ class ResendEmailBackend(BaseEmailBackend):
                              alt="ProfilHub" height="60"/>
                         <h1 style="color: white; margin: 10px 0;">ProfilHub</h1>
                     </div>
-                    <div style="padding: 30px; background-color: #1976D2;">
+                    <div style="padding: 30px; background-color: #f9f9f9;">
                         {message.body.replace(chr(10), '<br>')}
                     </div>
-                    <div style="padding: 10px; text-align: center; color: #888; font-size: 12px;">
+ 
+                    <div style="padding: 10px; text-align: center; color: #1976D2; font-size: 12px;">
                         © 2026 ProfilHub
                     </div>
                 </div>
