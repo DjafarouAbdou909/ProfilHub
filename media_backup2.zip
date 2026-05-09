@@ -1,0 +1,27 @@
+import os
+import django
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'cvqr.settings')
+os.environ['DATABASE_URL'] = 'postgresql://cvqr_db_qzij_user:iRIm4AZGGI8K7UQStlVbhPCmAXl4vASf@dpg-d7vi52jrjlhs73dpcta0-a.oregon-postgres.render.com/cvqr_db_qzij'
+os.environ['RESEND_API_KEY'] = 're_5sZjdcpN_HYP7SWT4RcaZ2CsGHroVZbi7'
+os.environ['SECRET_KEY'] = 'x#9$kL2@mP5vQ8nR3wT6yU1iO4eA7sD0fG!hJ&bN*cX%zV^'
+os.environ['CLOUDINARY_CLOUD_NAME'] = 'dkmtizipc'
+os.environ['CLOUDINARY_API_KEY'] = '745487293638122'
+os.environ['CLOUDINARY_API_SECRET'] = 'barO4O_5OVCG4wkhdADyXoKtoMg'
+
+django.setup()
+
+from django.contrib.auth.models import User
+
+# Liste des vrais usernames dans ta nouvelle BDD
+vrais_users = set(User.objects.values_list('username', flat=True))
+print(f"✅ {len(vrais_users)} vrais utilisateurs trouvés")
+
+# Dossier media extrait
+media_path = '/chemin/vers/media_backup2/media/profiles'
+
+for username in os.listdir(media_path):
+    if username in vrais_users:
+        print(f"✅ {username} — à uploader")
+    else:
+        print(f"❌ {username} — pas dans la BDD, ignoré")
