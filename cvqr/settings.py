@@ -2,7 +2,7 @@ from pathlib import Path
 from decouple import config
 import os
 
-EMAIL_BACKEND = config('EMAIL_BACKEND', default='cvqr.email_backend.ResendEmailBackend')
+EMAIL_BACKEND = 'cvqr.email_backend.ResendEmailBackend'
 RESEND_API_KEY = config('RESEND_API_KEY')
 EMAIL_HOST = 'smtp.resend.com'
 EMAIL_PORT = 587
