@@ -8,11 +8,26 @@ class ResendEmailBackend(BaseEmailBackend):
         count = 0
         for message in email_messages:
             try:
+                html_body = f"""
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                    <div style="background-color: #1a1a2e; padding: 20px; text-align: center;">
+                        <img src="https://profilhub.onrender.com/static/image.png" 
+                             alt="ProfilHub" height="60"/>
+                        <h1 style="color: white; margin: 10px 0;">ProfilHub</h1>
+                    </div>
+                    <div style="padding: 30px; background-color: #f9f9f9;">
+                        {message.body.replace(chr(10), '<br>')}
+                    </div>
+                    <div style="padding: 10px; text-align: center; color: #888; font-size: 12px;">
+                        © 2026 ProfilHub
+                    </div>
+                </div>
+                """
                 resend.Emails.send({
                     "from": "ProfilHub <onboarding@resend.dev>",
                     "to": message.to,
                     "subject": message.subject,
-                    "text": message.body,
+                    "html": html_body,
                 })
                 count += 1
             except Exception as e:
