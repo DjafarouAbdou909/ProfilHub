@@ -73,13 +73,23 @@ def modifier_profil(request):
     return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
 
 
+import requests
+from django.http import HttpResponse
+
 def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
     if not profile.cv:
         raise Http404("Aucun CV disponible.")
-    return FileResponse(profile.cv.open('rb'), as_attachment=True,
-                        filename=f'cv-{username}.pdf', content_type='application/pdf')
+    
+    # Récupérer l'URL du CV
+    cv_url = profile.cv.url if hasattr(profile.cv, 'url') else str(profile.cv)
+    
+    # Télécharger depuis Cloudinary et renvoyer
+    response = requests.get(cv_url)
+    http_response = HttpResponse(response.content, content_type='application/pdf')
+    http_response['Content-Disposition'] = f'attachment; filename="cv-{username}.pdf"'
+    return http_response
 
 
 def telecharger_vcard(request, username):
