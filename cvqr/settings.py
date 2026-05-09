@@ -1,6 +1,8 @@
 from pathlib import Path
 from decouple import config
 import os
+import cloudinary
+
 
 EMAIL_BACKEND = 'cvqr.email_backend.ResendEmailBackend'
 RESEND_API_KEY = config('RESEND_API_KEY')
@@ -31,7 +33,9 @@ INSTALLED_APPS = [
     'qr',
     'adminpanel',
     'analytics',
-    'notifications'
+    'notifications',
+    'cloudinary_storage',
+    'cloudinary',
 ]
 
 MIDDLEWARE = [
@@ -91,7 +95,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -109,4 +112,10 @@ if not DEBUG:
 
 SITE_ID = 1
 
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': config('CLOUDINARY_API_KEY'),
+    'API_SECRET': config('CLOUDINARY_API_SECRET'),
+}
 
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'

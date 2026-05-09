@@ -13,3 +13,5 @@ whitenoise==6.12.0
 psycopg2-binary
 dj-database-url
 resend
+cloudinary
+django-cloudinary-storage
