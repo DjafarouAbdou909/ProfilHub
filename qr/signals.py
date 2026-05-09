@@ -10,7 +10,7 @@ from .utils import generer_qr_png
 def creer_ou_maj_qrcode(sender, instance, created, **kwargs):
     """Crée ou met à jour le QR code après création/modification d'un utilisateur."""
     # On construit l'URL absolue manuellement (pas de request disponible dans signal)
-    url_profil = url_profil = f'https://cvqrcodec1.pythonanywhere.com/u/{instance.username}/'
+    url_profil = url_profil = f'https://https://profilhub.onrender.com/u/{instance.username}/'
 
     if created:
         qr_obj = QRCode.objects.create(user=instance, url_cible=url_profil)
