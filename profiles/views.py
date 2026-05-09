@@ -82,11 +82,13 @@ def telecharger_cv(request, username):
     if not profile.cv:
         raise Http404("Aucun CV disponible.")
     
-    # Récupérer l'URL du CV
-    cv_url = profile.cv.url if hasattr(profile.cv, 'url') else str(profile.cv)
+    import requests as req
+    cv_url = str(profile.cv)
+    if not cv_url.startswith('http'):
+        raise Http404("CV non disponible.")
     
-    # Télécharger depuis Cloudinary et renvoyer
-    response = requests.get(cv_url)
+    response = req.get(cv_url)
+    from django.http import HttpResponse
     http_response = HttpResponse(response.content, content_type='application/pdf')
     http_response['Content-Disposition'] = f'attachment; filename="cv-{username}.pdf"'
     return http_response
