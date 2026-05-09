@@ -9,7 +9,7 @@ class ResendEmailBackend(BaseEmailBackend):
         for message in email_messages:
             try:
                 resend.Emails.send({
-                    "from": message.from_email,
+                    "from": "ProfilHub <onboarding@resend.dev>",
                     "to": message.to,
                     "subject": message.subject,
                     "text": message.body,
