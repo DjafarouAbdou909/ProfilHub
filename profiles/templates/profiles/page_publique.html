@@ -53,7 +53,7 @@
                 <span>CV · {{ profile.get_display_name }}</span>
                 <a href="{% url 'profiles:telecharger_cv' user_profil.username %}">Télécharger</a>
               </div>
-              <iframe src="{{ profile.cv.url }}" style="width:100%;height:500px;border:none;" type="application/pdf">
+              <iframe src="https://docs.google.com/viewer?url={{ profile.cv }}&embedded=true" style="width:100%;height:500px;border:none;"></iframe>
                 <p style="padding:20px;text-align:center;font-size:13px;color:#888;">
                   Votre navigateur ne supporte pas l'aperçu PDF.
                   <a href="{% url 'profiles:telecharger_cv' user_profil.username %}">Télécharger le CV</a>
