@@ -10,7 +10,7 @@ class ResendEmailBackend(BaseEmailBackend):
             try:
                 html_body = f"""
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <div style="background-color: #1a1a2e; padding: 20px; text-align: center;">
+                    <div style="background-color: #1976D2; padding: 20px; text-align: center;">
                         <img src="https://profilhub.onrender.com/static/image.png" 
                              alt="ProfilHub" height="60"/>
                         <h1 style="color: white; margin: 10px 0;">ProfilHub</h1>
