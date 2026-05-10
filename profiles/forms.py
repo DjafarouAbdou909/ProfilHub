@@ -62,22 +62,21 @@ class ProfileForm(forms.ModelForm):
         }
 
     def clean_cv(self):
-        cv = self.cleaned_data.get('cv')
-        if cv:
-            if not cv.name.lower().endswith('.pdf'):
-                raise forms.ValidationError('Seuls les fichiers PDF sont acceptés.')
-            if cv.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Le fichier ne doit pas dépasser 5 Mo.')
-        return cv
+    cv = self.cleaned_data.get('cv')
+    if cv and hasattr(cv, 'name'):  # Seulement si c'est un nouveau fichier
+        if not cv.name.lower().endswith('.pdf'):
+            raise forms.ValidationError('Seuls les fichiers PDF sont acceptés.')
+        if cv.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('Le fichier ne doit pas dépasser 5 Mo.')
+    return cv
 
-    def clean_photo(self):
-        photo = self.cleaned_data.get('photo')
-        if photo:
-            allowed = ['image/jpeg', 'image/png', 'image/webp']
-            if hasattr(photo, 'content_type') and photo.content_type not in allowed:
-                raise forms.ValidationError('Formats acceptés : JPG, PNG, WEBP.')
-            if photo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
-        return photo
-    
+def clean_photo(self):
+    photo = self.cleaned_data.get('photo')
+    if photo and hasattr(photo, 'name'):  # Seulement si c'est un nouveau fichier
+        allowed = ['image/jpeg', 'image/png', 'image/webp']
+        if hasattr(photo, 'content_type') and photo.content_type not in allowed:
+            raise forms.ValidationError('Formats acceptés : JPG, PNG, WEBP.')
+        if photo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
+    return photo
     
