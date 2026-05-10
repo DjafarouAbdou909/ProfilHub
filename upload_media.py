@@ -63,11 +63,13 @@ for username in os.listdir(MEDIA_PATH):
             cv_file = os.path.join(cv_path, cvs[-1])
             try:
                 result_cv = cloudinary.uploader.upload(
-                    cv_file,
-                    public_id=f"profiles/{username}/cv",
-                    overwrite=True,
-                    resource_type='raw'
-                )
+    cv_file,
+    public_id=f"profiles/{username}/cv",
+    overwrite=True,
+    resource_type='auto',
+    type='upload',
+    access_mode='public'
+)
                 profile.cv = result_cv['secure_url']
                 print(f"✅ CV uploadé pour {username}")
             except Exception as e:

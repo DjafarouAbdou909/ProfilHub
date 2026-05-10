@@ -63,7 +63,13 @@ def modifier_profil(request):
     if request.method == 'POST':
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            form.save()
+            instance = form.save(commit=False)
+            # Si pas de nouveau fichier uploadé, garder l'ancien
+            if not request.FILES.get('photo'):
+                instance.photo = profile.photo
+            if not request.FILES.get('cv'):
+                instance.cv = profile.cv
+            instance.save()
             messages.success(request, 'Profil mis à jour avec succès !')
             return redirect('profiles:dashboard')
         else:
@@ -71,7 +77,6 @@ def modifier_profil(request):
     else:
         form = ProfileForm(instance=profile)
     return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
-
 
 import requests
 from django.http import HttpResponse
