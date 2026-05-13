@@ -78,10 +78,9 @@ def modifier_profil(request):
         form = ProfileForm(instance=profile)
     return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
 
-import requests
-from django.http import HttpResponse
-
+import cloudinary
 from django.shortcuts import redirect
+from django.conf import settings
 
 def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username)
@@ -92,10 +91,58 @@ def telecharger_cv(request, username):
     cv_url = str(profile.cv)
     if not cv_url.startswith('http'):
         raise Http404("CV non disponible.")
+
+    # Générer URL signée
+    cloudinary.config(
+        cloud_name=settings.CLOUDINARY_STORAGE['CLOUD_NAME'],
+        api_key=settings.CLOUDINARY_STORAGE['API_KEY'],
+        api_secret=settings.CLOUDINARY_STORAGE['API_SECRET']
+    )
     
-    # Transformer l'URL pour forcer le téléchargement
-    cv_url = cv_url.replace('/upload/', '/upload/fl_attachment/')
-    return redirect(cv_url)
+    # Extraire le public_id
+    public_id = cv_url.split('/upload/')[-1].split('.')[0]
+    
+    signed_url = cloudinary.utils.cloudinary_url(
+        public_id,
+        resource_type='raw',
+        sign_url=True,
+        attachment=True
+    )[0]
+    
+    return redirect(signed_url)
+
+import cloudinary
+from django.shortcuts import redirect
+from django.conf import settings
+
+def telecharger_cv(request, username):
+    user = get_object_or_404(User, username=username)
+    profile = get_object_or_404(Profile, user=user)
+    if not profile.cv:
+        raise Http404("Aucun CV disponible.")
+    
+    cv_url = str(profile.cv)
+    if not cv_url.startswith('http'):
+        raise Http404("CV non disponible.")
+
+    # Générer URL signée
+    cloudinary.config(
+        cloud_name=settings.CLOUDINARY_STORAGE['CLOUD_NAME'],
+        api_key=settings.CLOUDINARY_STORAGE['API_KEY'],
+        api_secret=settings.CLOUDINARY_STORAGE['API_SECRET']
+    )
+    
+    # Extraire le public_id
+    public_id = cv_url.split('/upload/')[-1].split('.')[0]
+    
+    signed_url = cloudinary.utils.cloudinary_url(
+        public_id,
+        resource_type='raw',
+        sign_url=True,
+        attachment=True
+    )[0]
+    
+    return redirect(signed_url)
 
 def telecharger_vcard(request, username):
     user = get_object_or_404(User, username=username)
