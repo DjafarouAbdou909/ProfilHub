@@ -139,7 +139,7 @@ def modifier_profil(request):
             if request.FILES.get('cv'):
                 result_cv = cloudinary.uploader.upload(
                     request.FILES['cv'],
-                    public_id=f"profiles/{request.user.username}/cv",
+                    public_id=f"profiles/{request.user.username}/cv.pdf",
                     overwrite=True,
                     resource_type='raw',
                     access_mode='public'
