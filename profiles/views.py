@@ -114,7 +114,6 @@ def telecharger_cv(request, username):
 import cloudinary
 from django.shortcuts import redirect
 from django.conf import settings
-
 def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
@@ -125,15 +124,17 @@ def telecharger_cv(request, username):
     if not cv_url.startswith('http'):
         raise Http404("CV non disponible.")
 
-    # Générer URL signée
     cloudinary.config(
         cloud_name=settings.CLOUDINARY_STORAGE['CLOUD_NAME'],
         api_key=settings.CLOUDINARY_STORAGE['API_KEY'],
         api_secret=settings.CLOUDINARY_STORAGE['API_SECRET']
     )
     
-    # Extraire le public_id
-    public_id = cv_url.split('/upload/')[-1].split('.')[0]
+    # Extraire le public_id avec extension
+    public_id = cv_url.split('/upload/')[-1]
+    # Supprimer la version (v1234567/)
+    if public_id.startswith('v') and '/' in public_id:
+        public_id = '/'.join(public_id.split('/')[1:])
     
     signed_url = cloudinary.utils.cloudinary_url(
         public_id,
