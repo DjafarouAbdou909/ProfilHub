@@ -81,23 +81,21 @@ def modifier_profil(request):
 import requests
 from django.http import HttpResponse
 
+from django.shortcuts import redirect
+
 def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
     if not profile.cv:
         raise Http404("Aucun CV disponible.")
     
-    import requests as req
     cv_url = str(profile.cv)
     if not cv_url.startswith('http'):
         raise Http404("CV non disponible.")
     
-    response = req.get(cv_url)
-    from django.http import HttpResponse
-    http_response = HttpResponse(response.content, content_type='application/pdf')
-    http_response['Content-Disposition'] = f'attachment; filename="cv-{username}.pdf"'
-    return http_response
-
+    # Transformer l'URL pour forcer le téléchargement
+    cv_url = cv_url.replace('/upload/', '/upload/fl_attachment/')
+    return redirect(cv_url)
 
 def telecharger_vcard(request, username):
     user = get_object_or_404(User, username=username)
