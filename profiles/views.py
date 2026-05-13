@@ -111,39 +111,51 @@ def telecharger_cv(request, username):
     
     return redirect(signed_url)
 
-import cloudinary
-from django.shortcuts import redirect
-from django.conf import settings
-def telecharger_cv(request, username):
-    user = get_object_or_404(User, username=username)
-    profile = get_object_or_404(Profile, user=user)
-    if not profile.cv:
-        raise Http404("Aucun CV disponible.")
-    
-    cv_url = str(profile.cv)
-    if not cv_url.startswith('http'):
-        raise Http404("CV non disponible.")
+import cloudinary.uploader
 
-    cloudinary.config(
-        cloud_name=settings.CLOUDINARY_STORAGE['CLOUD_NAME'],
-        api_key=settings.CLOUDINARY_STORAGE['API_KEY'],
-        api_secret=settings.CLOUDINARY_STORAGE['API_SECRET']
-    )
-    
-    # Extraire le public_id avec extension
-    public_id = cv_url.split('/upload/')[-1]
-    # Supprimer la version (v1234567/)
-    if public_id.startswith('v') and '/' in public_id:
-        public_id = '/'.join(public_id.split('/')[1:])
-    
-    signed_url = cloudinary.utils.cloudinary_url(
-        public_id,
-        resource_type='raw',
-        sign_url=True,
-        attachment=True
-    )[0]
-    
-    return redirect(signed_url)
+def modifier_profil(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    old_photo = str(profile.photo) if profile.photo else None
+    old_cv = str(profile.cv) if profile.cv else None
+
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            instance = form.save(commit=False)
+
+            # Upload photo sur Cloudinary
+            if request.FILES.get('photo'):
+                result = cloudinary.uploader.upload(
+                    request.FILES['photo'],
+                    public_id=f"profiles/{request.user.username}/avatar",
+                    overwrite=True,
+                    access_mode='public'
+                )
+                instance.photo = result['secure_url']
+            else:
+                instance.photo = old_photo
+
+            # Upload CV sur Cloudinary
+            if request.FILES.get('cv'):
+                result_cv = cloudinary.uploader.upload(
+                    request.FILES['cv'],
+                    public_id=f"profiles/{request.user.username}/cv",
+                    overwrite=True,
+                    resource_type='raw',
+                    access_mode='public'
+                )
+                instance.cv = result_cv['secure_url']
+            else:
+                instance.cv = old_cv
+
+            instance.save()
+            messages.success(request, 'Profil mis à jour avec succès !')
+            return redirect('profiles:dashboard')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs ci-dessous.')
+    else:
+        form = ProfileForm(instance=profile)
+    return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
 
 def telecharger_vcard(request, username):
     user = get_object_or_404(User, username=username)

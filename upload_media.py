@@ -66,10 +66,10 @@ for username in os.listdir(MEDIA_PATH):
     cv_file,
     public_id=f"profiles/{username}/cv",
     overwrite=True,
-    resource_type='auto',
-    type='upload',
+    resource_type='raw',
     access_mode='public'
 )
+ 
                 profile.cv = result_cv['secure_url']
                 print(f"✅ CV uploadé pour {username}")
             except Exception as e:
