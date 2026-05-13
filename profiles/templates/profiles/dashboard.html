@@ -13,7 +13,7 @@
   <aside class="sidebar">
     <div class="profile-block">
       {% if profile.has_photo %}
-        <div class="avatar"><img src="{{ profile.photo.url }}" alt=""/></div>
+        <div class="avatar"><img src="{{ profile.photo }}" alt=""/></div>
       {% else %}
         <div class="avatar">{{ profile.get_initiales }}</div>
       {% endif %}
@@ -125,7 +125,7 @@
             <div class="profile-hero">
               <div class="hero-avatar-wrap">
                 {% if profile.has_photo %}
-                  <div class="hero-avatar"><img src="{{ profile.photo.url }}" alt=""/></div>
+                  <div class="hero-avatar"><img src="{{ profile.photo }}" alt=""/></div>
                 {% else %}
                   <div class="hero-avatar">{{ profile.get_initiales }}</div>
                 {% endif %}

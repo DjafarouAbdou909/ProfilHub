@@ -14,7 +14,7 @@
       <div class="card-hero">
         {% if profile.has_photo %}
           <div class="pub-avatar-wrap">
-            <img src="{{ profile.photo.url }}" alt="{{ profile.get_display_name }}"/>
+            <img src="{{ profile.photo }}" alt="{{ profile.get_display_name }}"/>
           </div>
         {% else %}
           <div class="pub-avatar-wrap">

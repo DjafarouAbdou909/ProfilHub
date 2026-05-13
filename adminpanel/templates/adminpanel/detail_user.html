@@ -35,7 +35,7 @@
       <div class="col-lg-5">
         <div class="card p-4 mb-4 text-center">
           {% if profile and profile.has_photo %}
-            <img src="{{ profile.photo.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;margin:0 auto;display:block;"/>
+            <img src="{{ profile.photo }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;margin:0 auto;display:block;"/>
           {% else %}
             <div class="avatar-xl" style="margin:0 auto;">{{ user_profil.username|slice:":2"|upper }}</div>
           {% endif %}
