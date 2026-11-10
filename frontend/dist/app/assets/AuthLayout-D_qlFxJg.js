@@ -1,0 +1,1 @@
+import{_ as e,h as t}from"./main-DSBYN2cq.js";import{t as n}from"./jsx-runtime-DyZJNswf.js";var r=n();function i(){return(0,r.jsxs)(`div`,{className:`auth-page`,children:[(0,r.jsxs)(t,{to:`/`,className:`brand auth-brand`,children:[`Profil`,(0,r.jsx)(`span`,{children:`Hub`})]}),(0,r.jsx)(`main`,{className:`auth-card`,children:(0,r.jsx)(e,{})})]})}export{i as default};

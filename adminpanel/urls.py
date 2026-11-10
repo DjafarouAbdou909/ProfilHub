@@ -1,9 +1,10 @@
 from django.urls import path
-from . import views
+
+from cvqr.spa import spa
 
 app_name = 'adminpanel'
 
 urlpatterns = [
-    path('', views.tableau_de_bord, name='tableau_de_bord'),
-    path('user/<int:user_id>/', views.detail_user, name='detail_user'),
+    path('', spa, name='tableau_de_bord'),
+    path('user/<int:user_id>/', spa, name='detail_user'),
 ]

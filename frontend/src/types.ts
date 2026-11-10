@@ -35,7 +35,6 @@ export interface Me {
     qr_png: string;
     qr_svg: string;
     vcard: string;
-    admin_panel: string | null;
   };
   profile: Profile;
 }
@@ -76,3 +75,30 @@ export interface Notification {
 }
 
 export type FieldErrors = Record<string, { message: string; code: string }[]>;
+
+export interface Session {
+  authenticated: boolean;
+  user: Me | null;
+}
+
+export interface AdminOverview {
+  users: { total: number; week: number; month: number; with_cv: number };
+  visits: { total: number; week: number; today: number };
+  signups_per_day: { date: string; count: number }[];
+  recent_users: { id: number; username: string; date_joined: string; has_cv: boolean }[];
+  top_profiles: { id: number; username: string; visits: number }[];
+}
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  email: string;
+  is_active: boolean;
+  is_superuser: boolean;
+  date_joined: string;
+  last_login: string | null;
+  profile_url: string;
+  visits: number;
+  visitors: number;
+  profile: Profile | null;
+}

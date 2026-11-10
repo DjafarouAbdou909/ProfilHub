@@ -1,4 +1,6 @@
-import type { FieldErrors, Me, Notification, Profile, Stats, VisitorsResponse } from './types';
+import type {
+  AdminOverview, AdminUser, FieldErrors, Me, Notification, Profile, Session, Stats, VisitorsResponse,
+} from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -15,10 +17,11 @@ export function csrfToken(): string {
   return match ? decodeURIComponent(match[1]) : '';
 }
 
-export function redirectToLogin(): void {
-  const next = window.location.pathname + window.location.search;
-  window.location.assign(`/auth/login/?next=${encodeURIComponent(next)}`);
+export function loginUrl(next = window.location.pathname + window.location.search): string {
+  return `/auth/login/?next=${encodeURIComponent(next)}`;
 }
+
+const PROTECTED_PREFIXES = ['/app', '/mypanel'];
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase();
@@ -29,9 +32,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const response = await fetch(`/api/app${path}`, { ...init, headers, credentials: 'same-origin' });
 
-  if (response.status === 403 && method === 'GET') {
+  const onProtectedPage = PROTECTED_PREFIXES.some((prefix) => window.location.pathname.startsWith(prefix));
+  if (response.status === 403 && method === 'GET' && onProtectedPage) {
     // Session expired or logged out in another tab.
-    redirectToLogin();
+    window.location.assign(loginUrl());
     throw new ApiError('Session expirée.', 403);
   }
   if (response.status === 204) return undefined as T;
@@ -44,8 +48,23 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+const post = <T>(path: string, body?: unknown) =>
+  request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+
 export const api = {
+  session: () => request<Session>('/session/'),
   me: () => request<Me>('/me/'),
+
+  login: (body: { username: string; password: string; next?: string }) => post<{ next: string }>('/auth/login/', body),
+  logout: () => post<void>('/auth/logout/'),
+  signup: (body: { username: string; email: string; password1: string; password2: string }) =>
+    post<{ next: string }>('/auth/signup/', body),
+  requestPasswordReset: (email: string) => post<{ detail: string }>('/auth/password-reset/', { email }),
+  validateResetLink: (uid: string, token: string) =>
+    post<{ valid: boolean }>('/auth/password-reset/validate/', { uid, token }),
+  confirmPasswordReset: (body: { uid: string; token: string; new_password1: string; new_password2: string }) =>
+    post<void>('/auth/password-reset/confirm/', body),
+
   updateProfile: (body: FormData | Record<string, string>) =>
     request<Profile>('/profile/', {
       method: 'PATCH',
@@ -54,8 +73,10 @@ export const api = {
   stats: () => request<Stats>('/stats/'),
   visitors: () => request<VisitorsResponse>('/visitors/'),
   notifications: () => request<{ results: Notification[] }>('/notifications/'),
-  markNotificationsRead: () => request<void>('/notifications/read/', { method: 'POST' }),
-  resendVerification: () => request<{ detail: string }>('/account/resend-verification/', { method: 'POST' }),
-  deleteAccount: (password: string) =>
-    request<void>('/account/delete/', { method: 'POST', body: JSON.stringify({ password }) }),
+  markNotificationsRead: () => post<void>('/notifications/read/'),
+  resendVerification: () => post<{ detail: string }>('/account/resend-verification/'),
+  deleteAccount: (password: string) => post<void>('/account/delete/', { password }),
+
+  adminOverview: () => request<AdminOverview>('/admin/overview/'),
+  adminUser: (id: string) => request<AdminUser>(`/admin/users/${encodeURIComponent(id)}/`),
 };

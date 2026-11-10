@@ -53,6 +53,14 @@ class LoginTests(TestCase):
         self.assertIn('Trop de tentatives', response.json()['detail'])
         self.assertNotIn('_auth_user_id', self.client.session)
 
+    def test_targeted_failures_do_not_lock_out_other_ips(self):
+        for _ in range(5):
+            self.client.post(url('login'), {'username': 'alice', 'password': 'wrong'},
+                             content_type='application/json', REMOTE_ADDR='10.0.0.1')
+        response = self.client.post(url('login'), {'username': 'alice', 'password': 's3cret-pass'},
+                                    content_type='application/json', REMOTE_ADDR='10.0.0.2')
+        self.assertEqual(response.status_code, 200)
+
     def test_anonymous_post_requires_csrf(self):
         client = self.client_class(enforce_csrf_checks=True)
         self.assertEqual(self.login(client=client).status_code, 403)

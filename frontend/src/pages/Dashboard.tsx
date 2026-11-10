@@ -32,7 +32,7 @@ export default function Dashboard() {
             <a href={me.profile_url} target="_blank" rel="noopener" className="btn btn-ghost">
               <Icon name="eye" size={16} /> Voir ma page
             </a>
-            <Link to="/profil" className="btn btn-primary">Modifier mon profil</Link>
+            <Link to="/app/profil" className="btn btn-primary">Modifier mon profil</Link>
           </>
         }
       />
@@ -46,7 +46,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid-2">
-        <Card title="Mon profil" action={<Link to="/profil" className="link">Modifier</Link>}>
+        <Card title="Mon profil" action={<Link to="/app/profil" className="link">Modifier</Link>}>
           <div className="profile-summary">
             <Avatar photoUrl={profile.photo_url} initials={profile.initials} size={64} />
             <div>
@@ -63,7 +63,7 @@ export default function Dashboard() {
             <ul className="checklist">
               {missing.map((item) => (
                 <li key={item.key}>
-                  <Link to="/profil"><Icon name="alert" size={14} /> {item.label}</Link>
+                  <Link to="/app/profil"><Icon name="alert" size={14} /> {item.label}</Link>
                 </li>
               ))}
             </ul>
@@ -72,7 +72,7 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title="Mon QR code" action={<Link to="/qrcode" className="link">Gérer</Link>}>
+        <Card title="Mon QR code" action={<Link to="/app/qrcode" className="link">Gérer</Link>}>
           <div className="qr-mini">
             <img src={me.urls.qr_image} alt="Mon QR code" width={148} height={148} />
             <div className="qr-mini-actions">

@@ -11,7 +11,8 @@ interface Toast {
 }
 
 interface AppState {
-  me: Me | null;
+  /** Logged-in user, or null for visitors. Undefined until the session is loaded. */
+  me: Me | null | undefined;
   error: string | null;
   refreshMe: () => Promise<void>;
   setProfile: (profile: Profile) => void;
@@ -26,7 +27,7 @@ const AppContext = createContext<AppState | null>(null);
 let nextToastId = 1;
 
 export function AppProvider({ children, initialMessages }: { children: ReactNode; initialMessages: Toast[] }) {
-  const [me, setMe] = useState<Me | null>(null);
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>(initialMessages);
 
@@ -43,10 +44,10 @@ export function AppProvider({ children, initialMessages }: { children: ReactNode
 
   const refreshMe = useCallback(async () => {
     try {
-      setMe(await api.me());
+      setMe((await api.session()).user);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Impossible de charger votre compte.');
+      setError(err instanceof Error ? err.message : 'Impossible de joindre le serveur.');
     }
   }, []);
 
@@ -83,10 +84,10 @@ export function useApp(): AppState {
   return ctx;
 }
 
-/** Same as useApp, for pages rendered only once `me` is loaded. */
+/** Current user, for pages rendered behind RequireAuth. */
 export function useMe(): Me {
   const { me } = useApp();
-  if (!me) throw new Error('useMe called before the user was loaded');
+  if (!me) throw new Error('useMe used outside of an authenticated route');
   return me;
 }
 

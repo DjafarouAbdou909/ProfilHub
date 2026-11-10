@@ -10,21 +10,6 @@ from django.urls import reverse
 from .forms import InscriptionForm
 
 
-class ConnexionTests(TestCase):
-    def setUp(self):
-        User.objects.create_user('alice', password='s3cret-pass')
-        self.url = reverse('users:connexion')
-
-    def login(self, next_url):
-        return self.client.post(f'{self.url}?next={next_url}', {'username': 'alice', 'password': 's3cret-pass'})
-
-    def test_rejects_external_next(self):
-        self.assertEqual(self.login('https://evil.example/')['Location'], '/app/')
-
-    def test_accepts_local_next(self):
-        self.assertEqual(self.login('/dashboard/stats/')['Location'], '/dashboard/stats/')
-
-
 class InscriptionFormTests(TestCase):
     def test_email_uniqueness_is_case_insensitive(self):
         User.objects.create_user('alice', email='alice@example.com')
@@ -109,26 +94,7 @@ class VerificationFlowTests(TestCase):
         self.assertEqual(messages, [{'level': 'success', 'message': 'Votre compte est maintenant vérifié !'}])
 
 
-class LoginThrottleTests(TestCase):
-    def setUp(self):
-        User.objects.create_user('alice', password='s3cret-pass')
-        self.url = reverse('users:connexion')
-
-    def attempt(self, password, ip='10.0.0.1'):
-        return self.client.post(self.url, {'username': 'alice', 'password': password}, REMOTE_ADDR=ip)
-
-    def test_locks_after_repeated_failures_even_with_right_password(self):
-        for _ in range(5):
-            self.attempt('wrong')
-        response = self.attempt('s3cret-pass')
-        self.assertEqual(response.status_code, 429)
-        self.assertNotIn('_auth_user_id', self.client.session)
-
-    def test_other_ip_is_not_locked_out_by_targeted_failures(self):
-        for _ in range(5):
-            self.attempt('wrong', ip='10.0.0.1')
-        self.assertEqual(self.attempt('s3cret-pass', ip='10.0.0.2').status_code, 302)
-
+class AdminLoginThrottleTests(TestCase):
     def test_admin_login_is_throttled_too(self):
         User.objects.create_superuser('root', 'root@example.com', 'adm1n-pass')
         admin_login = reverse('admin:login')
@@ -139,40 +105,10 @@ class LoginThrottleTests(TestCase):
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
-class AbuseThrottleTests(TestCase):
-    def test_password_reset_is_limited_per_email(self):
-        User.objects.create_user('alice', email='alice@example.com', password='s3cret-pass')
-        for _ in range(6):
-            response = self.client.post(reverse('password_reset'), {'email': 'Alice@example.com'})
-            self.assertRedirects(response, '/auth/password-reset/done/', fetch_redirect_response=False)
-        self.assertEqual(len(mail.outbox), 3)
-
-    def test_signup_is_limited_per_ip(self):
-        url = reverse('users:inscription')
-        for i in range(6):
-            self.client.logout()
-            self.client.post(url, {
-                'username': f'user{i}', 'email': f'user{i}@example.com',
-                'password1': 'Str0ng-pass-123', 'password2': 'Str0ng-pass-123',
-            })
-        self.assertEqual(User.objects.count(), 5)
-
+class ResendVerificationTests(TestCase):
     def test_resend_verification_requires_post(self):
         self.client.force_login(User.objects.create_user('bob', email='bob@example.com'))
         url = reverse('api:app:resend-verification')
         self.assertEqual(self.client.get(url).status_code, 405)
         self.client.post(url)
         self.assertEqual(len(mail.outbox), 1)
-
-
-class SignupEnumerationTests(TestCase):
-    def test_failed_attempts_are_limited_too(self):
-        User.objects.create_user('alice', email='alice@example.com')
-        url = reverse('users:inscription')
-        payload = {'username': 'x', 'password1': 'Str0ng-pass-123', 'password2': 'Str0ng-pass-123'}
-        for i in range(20):
-            response = self.client.post(url, {**payload, 'email': f'probe{i}@example.com', 'username': ''})
-            self.assertNotContains(response, 'Trop de tentatives')
-        response = self.client.post(url, {**payload, 'email': 'alice@example.com'})
-        self.assertContains(response, 'Trop de tentatives')
-        self.assertNotContains(response, 'déjà utilisé')

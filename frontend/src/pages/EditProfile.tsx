@@ -91,7 +91,7 @@ export default function EditProfile() {
     try {
       setProfile(await api.updateProfile(body));
       notify('Profil mis à jour avec succès !');
-      navigate('/');
+      navigate('/app');
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length) {
         setErrors(err.fieldErrors);
@@ -183,7 +183,7 @@ export default function EditProfile() {
         </Card>
 
         <div className="form-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>Annuler</button>
+          <button type="button" className="btn btn-ghost" onClick={() => navigate('/app')}>Annuler</button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>

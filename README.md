@@ -6,9 +6,10 @@ A digital CV platform. Each user gets a public profile page, a QR code that link
 
 | Component | Stack | Path |
 |---|---|---|
-| Backend, public pages, authentication | Django 6, PostgreSQL | `cvqr/`, `users/`, `profiles/`, `qr/`, `analytics/`, `notifications/`, `adminpanel/` |
-| User area (`/app/`) | React 19, TypeScript, Vite | `frontend/` |
-| Internal API (`/api/app/`) | Django REST Framework, session auth | `api/app_views.py` |
+| Web app: landing, authentication, user area, admin panel | React 19, TypeScript, Vite | `frontend/` |
+| Public profile pages (`/u/<username>/`) | Django templates | `profiles/` |
+| Backend | Django 6, PostgreSQL | `cvqr/`, `users/`, `profiles/`, `qr/`, `analytics/`, `notifications/` |
+| Internal API (`/api/app/`) | Django REST Framework, session auth | `api/app_views.py`, `api/auth_views.py`, `api/admin_views.py` |
 | Partner API (`/api/v1/`) | Django REST Framework, API keys | `api/views.py` |
 | File storage / email | Cloudinary / Resend | |
 
@@ -33,7 +34,7 @@ python manage.py runserver
 |---|---|---|
 | `SECRET_KEY` | yes, unless `DEBUG` | |
 | `DATABASE_URL` | no | `sqlite:///db.sqlite3` |
-| `RESEND_API_KEY` | yes, unless `DEBUG` | |
+| `RESEND_API_KEY` | yes, unless `DEBUG` | emails printed to the console when unset |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes, unless `DEBUG` | |
 | `DEBUG` | no | `False` |
 | `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |
@@ -48,7 +49,7 @@ python manage.py runserver
 ```bash
 cd frontend
 npm ci
-npm run dev     # http://localhost:5173/app/
+npm run dev     # http://localhost:5173
 npm run build   # outputs to frontend/dist/
 ```
 

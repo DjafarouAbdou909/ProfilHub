@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="robots" content="noindex"/>
-  <title>ProfilHub</title>
+  {% if not indexable %}<meta name="robots" content="noindex"/>{% endif %}
+  <title>ProfilHub — Votre CV en un scan de QR code</title>
+  <meta name="description" content="Créez une page professionnelle avec votre CV et un QR code unique, et suivez qui consulte votre profil."/>
+  <meta property="og:title" content="ProfilHub — Votre CV en un scan de QR code"/>
+  <meta property="og:description" content="Créez une page professionnelle avec votre CV et un QR code unique."/>
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image.png' %}"/>
+  <meta property="og:type" content="website"/>
+  <link rel="icon" type="image/svg+xml" href="{% static 'app/favicon.svg' %}"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   {% for css in assets.styles %}<link rel="stylesheet" href="{% static css %}"/>

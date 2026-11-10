@@ -1,45 +1,14 @@
-import {
-  BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip,
-} from 'chart.js';
-import { useEffect, useRef } from 'react';
-
 import { api } from '../api';
+import { BarChart } from '../components/BarChart';
 import { Card, EmptyState, ErrorBox, formatDateTime, PageHeader, Spinner, StatTile } from '../components/ui';
-import type { ScanSource, Stats } from '../types';
+import type { ScanSource } from '../types';
 import { useAsync } from '../useAsync';
-
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
 const SOURCES: { key: ScanSource; label: string }[] = [
   { key: 'qr', label: 'QR code' },
   { key: 'direct', label: 'Lien direct' },
   { key: 'event', label: 'Événement' },
 ];
-
-function DailyChart({ days }: { days: Stats['scans_par_jour'] }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!canvas.current) return;
-    const chart = new Chart(canvas.current, {
-      type: 'bar',
-      data: {
-        labels: days.map((d) => d.date),
-        datasets: [{ data: days.map((d) => d.count), backgroundColor: '#1558A8', borderRadius: 4, maxBarThickness: 18 }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-          y: { beginAtZero: true, ticks: { precision: 0 } },
-        },
-      },
-    });
-    return () => chart.destroy();
-  }, [days]);
-  return <div className="chart"><canvas ref={canvas} aria-label="Visites par jour sur 30 jours" role="img" /></div>;
-}
 
 export default function StatsPage() {
   const { data, error, loading, reload } = useAsync(api.stats);
@@ -58,7 +27,7 @@ export default function StatsPage() {
             <StatTile icon="check" label="Aujourd'hui" value={data.aujourd_hui} />
           </div>
           <Card title="Visites sur 30 jours">
-            {data.total > 0 ? <DailyChart days={data.scans_par_jour} /> : (
+            {data.total > 0 ? <BarChart points={data.scans_par_jour} label="Visites par jour sur 30 jours" /> : (
               <EmptyState icon="chart" title="Pas encore de visites"
                 text="Partagez votre lien ou votre QR code pour voir vos premières statistiques." />
             )}

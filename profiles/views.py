@@ -16,12 +16,6 @@ logger = logging.getLogger(__name__)
 EVENT_RE = re.compile(r'[\w -]{1,40}')
 
 
-def accueil(request):
-    if request.user.is_authenticated:
-        return redirect('profiles:dashboard')
-    return render(request, 'profiles/accueil.html')
-
-
 def page_publique(request, username):
     user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
