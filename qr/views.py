@@ -1,8 +1,5 @@
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
 
 from .models import QRCode
 from .utils import build_profile_qr_url, generer_qr_png_bytes, generer_qr_svg_bytes
@@ -16,21 +13,6 @@ def get_qrcode(user):
         qr_obj.url_cible = url
         qr_obj.save(update_fields=['url_cible', 'updated_at'])
     return qr_obj
-
-
-@login_required
-def mon_qrcode(request):
-    """Affiche le QR code de l'utilisateur connecté."""
-    return render(request, 'qr/mon_qrcode.html', {'qr': get_qrcode(request.user)})
-
-
-@login_required
-@require_POST
-def regenerer_qrcode(request):
-    """Resynchronise l'URL encodée dans le QR code."""
-    get_qrcode(request.user)
-    messages.success(request, 'QR Code régénéré avec succès !')
-    return redirect('qr:mon_qrcode')
 
 
 @login_required

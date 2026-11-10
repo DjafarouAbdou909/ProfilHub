@@ -24,10 +24,7 @@ class StrictCspTests(TestCase):
     """Every page must work under a nonce-based CSP without 'unsafe-inline'."""
 
     ANONYMOUS_PAGES = ['/', '/auth/login/', '/auth/inscription/', '/auth/password-reset/', '/u/owner/']
-    USER_PAGES = [
-        '/dashboard/', '/dashboard/modifier/', '/dashboard/stats/', '/dashboard/stats/visiteurs/',
-        '/dashboard/qrcode/', '/notifications/', '/auth/supprimer-compte/', '/u/owner/',
-    ]
+    USER_PAGES = ['/app/', '/app/statistiques', '/u/owner/']
     ADMIN_PAGES = ['/mypanel/']
 
     def setUp(self):
@@ -40,10 +37,13 @@ class StrictCspTests(TestCase):
         self.assertEqual(response.status_code, 200, url)
         policy = response['Content-Security-Policy']
         self.assertNotIn("'unsafe-inline'", policy.split('script-src')[1].split(';')[0], url)
-        nonce = re.search(r"'nonce-([^']+)'", policy).group(1)
+        match = re.search(r"'nonce-([^']+)'", policy)
+        nonce = match.group(1) if match else None
         html = response.content.decode()
         for tag in re.findall(r'<script\b[^>]*>', html):
-            if 'src=' not in tag:
+            # JSON data blocks are never executed, so they need no nonce.
+            if 'src=' not in tag and 'application/json' not in tag:
+                self.assertIsNotNone(nonce, f'{url}: inline script but no nonce in the policy')
                 self.assertIn(f'nonce="{nonce}"', tag, f'{url}: {tag}')
         self.assertIsNone(re.search(r'<[^>]+\son[a-z]+\s*=', html), f'{url}: inline event handler')
 

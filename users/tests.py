@@ -1,3 +1,5 @@
+import json
+import re
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -59,17 +61,25 @@ class SupprimerCompteTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('alice', password='s3cret-pass')
         self.client.force_login(self.user)
-        self.url = reverse('users:supprimer_compte')
+        self.url = reverse('api:app:delete-account')
+
+    def delete(self, password):
+        return self.client.post(self.url, {'password': password}, content_type='application/json')
 
     def test_wrong_password_keeps_account(self):
-        response = self.client.post(self.url, {'password': 'wrong'})
-        self.assertContains(response, 'Mot de passe incorrect.')
+        response = self.delete('wrong')
+        self.assertEqual(response.json()['detail'], 'Mot de passe incorrect.')
+        self.assertTrue(User.objects.filter(username='alice').exists())
+
+    def test_wrong_passwords_are_throttled(self):
+        for _ in range(5):
+            self.delete('wrong')
+        self.assertIn('Trop de tentatives', self.delete('s3cret-pass').json()['detail'])
         self.assertTrue(User.objects.filter(username='alice').exists())
 
     @mock.patch('users.services.cloudinary.uploader.destroy')
     def test_correct_password_deletes_account_and_files(self, destroy):
-        response = self.client.post(self.url, {'password': 's3cret-pass'})
-        self.assertRedirects(response, reverse('profiles:accueil'))
+        self.assertEqual(self.delete('s3cret-pass').status_code, 204)
         self.assertFalse(User.objects.filter(username='alice').exists())
         self.assertEqual(destroy.call_count, 2)
         self.assertNotIn('_auth_user_id', self.client.session)
@@ -77,8 +87,26 @@ class SupprimerCompteTests(TestCase):
     def test_superuser_cannot_self_delete(self):
         admin = User.objects.create_superuser('root', 'root@example.com', 'pw')
         self.client.force_login(admin)
-        self.client.post(self.url, {'password': 'pw'})
+        self.delete('pw')
         self.assertTrue(User.objects.filter(username='root').exists())
+
+    def test_old_page_redirects_to_app(self):
+        self.assertRedirects(self.client.get('/auth/supprimer-compte/'), '/app/compte', fetch_redirect_response=False)
+
+
+class VerificationFlowTests(TestCase):
+    def test_success_message_reaches_the_app(self):
+        from .models import EmailVerificationToken
+
+        user = User.objects.create_user('carol')
+        token = EmailVerificationToken.objects.create(user=user)
+        self.client.force_login(user)
+        response = self.client.get(reverse('users:verifier_email', args=[token.token]), follow=True)
+        self.assertEqual(response.request['PATH_INFO'], '/app/')
+        messages = json.loads(re.search(
+            r'<script id="django-messages" type="application/json">(.*?)</script>', response.content.decode()
+        ).group(1))
+        self.assertEqual(messages, [{'level': 'success', 'message': 'Votre compte est maintenant vérifié !'}])
 
 
 class LoginThrottleTests(TestCase):
@@ -131,7 +159,7 @@ class AbuseThrottleTests(TestCase):
 
     def test_resend_verification_requires_post(self):
         self.client.force_login(User.objects.create_user('bob', email='bob@example.com'))
-        url = reverse('users:renvoyer_verification')
+        url = reverse('api:app:resend-verification')
         self.assertEqual(self.client.get(url).status_code, 405)
         self.client.post(url)
         self.assertEqual(len(mail.outbox), 1)

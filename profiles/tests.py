@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
 from django.urls import reverse
 
 from analytics.models import Scan
@@ -20,10 +21,8 @@ class ModifierProfilTests(TestCase):
         self.user = User.objects.create_user('alice', password='pw')
         self.url = reverse('profiles:modifier_profil')
 
-    def test_requires_login(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 302)
-        self.assertIn('/auth/login/', response['Location'])
+    def test_old_page_redirects_to_app(self):
+        self.assertRedirects(self.client.get(self.url), '/app/profil', fetch_redirect_response=False)
 
     def test_rejects_non_pdf_cv(self):
         fake = SimpleUploadedFile('cv.pdf', b'not a pdf', content_type='application/pdf')
@@ -44,8 +43,12 @@ class ModifierProfilTests(TestCase):
         profile.save()
         self.client.force_login(self.user)
         cv = SimpleUploadedFile('cv.pdf', b'%PDF-1.4 test', content_type='application/pdf')
-        response = self.client.post(self.url, {'full_name': 'Alice', 'cv': cv})
-        self.assertRedirects(response, reverse('profiles:dashboard'))
+        response = self.client.patch(
+            reverse('api:app:profile'),
+            encode_multipart(BOUNDARY, {'full_name': 'Alice', 'cv': cv}),
+            content_type=MULTIPART_CONTENT,
+        )
+        self.assertEqual(response.status_code, 200)
         profile.refresh_from_db()
         self.assertEqual(profile.cv, 'https://res.cloudinary.com/demo/raw/upload/cv.pdf')
         self.assertEqual(profile.photo, 'https://res.cloudinary.com/demo/image/upload/avatar.png')
@@ -152,8 +155,8 @@ class PhotoUploadTests(TestCase):
     def test_oversized_request_is_rejected_early(self):
         user = User.objects.create_user('gina')
         self.client.force_login(user)
-        response = self.client.post(
-            reverse('profiles:modifier_profil'), {'full_name': 'x'},
-            CONTENT_LENGTH=str(20 * 1024 * 1024),
+        response = self.client.patch(
+            reverse('api:app:profile'), encode_multipart(BOUNDARY, {'full_name': 'x'}),
+            content_type=MULTIPART_CONTENT, CONTENT_LENGTH=str(20 * 1024 * 1024),
         )
         self.assertEqual(response.status_code, 413)

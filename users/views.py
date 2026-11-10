@@ -6,7 +6,6 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth import views as auth_views
 from django.http import HttpResponseRedirect
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -18,7 +17,6 @@ from analytics.utils import get_client_ip
 from . import throttle
 from .backends import is_login_locked
 from .email_utils import envoyer_email_verification
-from .services import AccountError, delete_account, resend_verification
 
 logger = logging.getLogger(__name__)
 
@@ -114,35 +112,6 @@ def verifier_email(request, token):
     token_obj.save()
     messages.success(request, 'Votre compte est maintenant vérifié !')
     return redirect('profiles:dashboard')
-
-
-@login_required
-@require_POST
-def renvoyer_verification(request):
-    try:
-        messages.success(request, resend_verification(request))
-    except AccountError as exc:
-        messages.error(request, str(exc))
-    return redirect('profiles:dashboard')
-
-
-@login_required
-def supprimer_compte(request):
-    if request.user.is_superuser:
-        messages.error(request, "Un compte administrateur ne peut pas être supprimé depuis cette page.")
-        return redirect('profiles:dashboard')
-
-    error = None
-    if request.method == 'POST':
-        try:
-            delete_account(request, request.POST.get('password', ''))
-        except AccountError as exc:
-            error = str(exc)
-        else:
-            messages.success(request, 'Votre compte et vos données ont été supprimés.')
-            return redirect('profiles:accueil')
-
-    return render(request, 'users/supprimer_compte.html', {'error': error})
 
 
 class ThrottledPasswordResetView(auth_views.PasswordResetView):

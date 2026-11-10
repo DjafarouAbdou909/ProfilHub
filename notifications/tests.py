@@ -10,12 +10,10 @@ class NotificationTests(TestCase):
         self.user = User.objects.create_user('alice')
         self.client.force_login(self.user)
 
-    def test_unread_items_are_highlighted_then_marked_read(self):
+    def test_unread_count(self):
         Notification.objects.create(user=self.user, message='Hello')
-        response = self.client.get(reverse('notifications:mes_notifications'))
-        self.assertContains(response, 'non-lue')
-        self.assertFalse(Notification.objects.filter(lu=False).exists())
+        Notification.objects.create(user=self.user, message='Read', lu=True)
+        self.assertEqual(self.client.get(reverse('notifications:count')).json(), {'count': 1})
 
-    def test_marquer_lu_ignores_external_referer(self):
-        response = self.client.post(reverse('notifications:marquer_lu'), HTTP_REFERER='https://evil.example/')
-        self.assertEqual(response['Location'], reverse('notifications:mes_notifications'))
+    def test_old_page_redirects_to_app(self):
+        self.assertRedirects(self.client.get('/notifications/'), '/app/notifications', fetch_redirect_response=False)

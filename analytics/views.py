@@ -3,12 +3,9 @@ import logging
 from datetime import timedelta
 
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
-from django.db.models import Count, Q
 from django.http import JsonResponse
-from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -18,34 +15,12 @@ from notifications.utils import creer_notification, peut_recevoir_email
 
 from .forms import VisiteurForm
 from .models import Visiteur
-from .utils import get_client_ip, get_stats
+from .utils import get_client_ip
 
 logger = logging.getLogger(__name__)
 
 VISITOR_RATE_LIMIT = 5
 VISITOR_RATE_WINDOW = timedelta(hours=1)
-
-
-@login_required
-def mes_stats(request):
-    stats = get_stats(request.user)
-    return render(request, 'analytics/mes_stats.html', {'stats': stats})
-
-
-@login_required
-def mes_visiteurs(request):
-    visiteurs = Visiteur.objects.filter(user=request.user)
-    counts = visiteurs.aggregate(
-        total=Count('id'),
-        avec_email=Count('id', filter=Q(email__isnull=False) & ~Q(email='')),
-        semaine=Count('id', filter=Q(created_at__gte=timezone.now() - timedelta(days=7))),
-    )
-    return render(request, 'analytics/mes_visiteurs.html', {
-        'visiteurs': visiteurs,
-        'total': counts['total'],
-        'avec_email': counts['avec_email'],
-        'semaine': counts['semaine'],
-    })
 
 
 def _is_rate_limited(user, ip):
