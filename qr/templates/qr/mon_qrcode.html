@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Mon QR Code — ProfilHUb{% endblock %}
+{% block title %}Mon QR Code — ProfilHub{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/qr_page.css' %}">
@@ -29,15 +29,9 @@
               <span>QR Actif</span>
             </div>
 
-            {% if qr.image %}
-              <div class="qr-frame">
-                <img src="{{ qr.image.url }}" alt="QR Code de {{ request.user.username }}"/>
-              </div>
-            {% else %}
-              <div class="qr-frame" style="width:210px;height:210px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px;border-radius:10px;">
-                QR Code en cours de génération...
-              </div>
-            {% endif %}
+            <div class="qr-frame">
+              <img src="{% url 'qr:image' %}" alt="QR Code de {{ request.user.username }}"/>
+            </div>
 
             <div class="qr-url">{{ qr.url_cible }}</div>
 

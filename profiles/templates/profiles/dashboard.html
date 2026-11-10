@@ -234,11 +234,7 @@
           <div class="card-body">
             <div class="qr-wrap">
               <div class="qr-frame">
-                {% if request.user.qrcode.image %}
-                  <img src="{{ request.user.qrcode.image.url }}" alt="QR Code"/>
-                {% else %}
-                  <div class="qr-placeholder">Pas encore généré</div>
-                {% endif %}
+                <img src="{% url 'qr:image' %}" alt="QR Code"/>
               </div>
               <div style="font-size:11px;color:var(--ink-3);text-align:center;line-height:1.5;">
                 Scannez ce code pour accéder directement à mon profil public.
