@@ -33,8 +33,8 @@ python manage.py runserver
 |---|---|---|
 | `SECRET_KEY` | yes, unless `DEBUG` | |
 | `DATABASE_URL` | no | `sqlite:///db.sqlite3` |
-| `RESEND_API_KEY` | yes | |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes | |
+| `RESEND_API_KEY` | yes, unless `DEBUG` | |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes, unless `DEBUG` | |
 | `DEBUG` | no | `False` |
 | `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |
 | `SITE_URL` | no | `https://profilhub.onrender.com` |

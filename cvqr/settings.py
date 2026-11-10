@@ -10,6 +10,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = config('DEBUG', default=False, cast=bool)
 
+
+def required_in_production(name):
+    """Read a setting that is mandatory in production and optional in DEBUG."""
+    return config(name, default='') if DEBUG else config(name)
+
+
 SECRET_KEY = config('SECRET_KEY', default='')
 if not SECRET_KEY:
     if not DEBUG:
@@ -173,13 +179,13 @@ STORAGES = {
 WHITENOISE_USE_FINDERS = True
 
 CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME'),
-    'API_KEY': config('CLOUDINARY_API_KEY'),
-    'API_SECRET': config('CLOUDINARY_API_SECRET'),
+    'CLOUD_NAME': required_in_production('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': required_in_production('CLOUDINARY_API_KEY'),
+    'API_SECRET': required_in_production('CLOUDINARY_API_SECRET'),
 }
 
 EMAIL_BACKEND = 'cvqr.email_backend.ResendEmailBackend'
-RESEND_API_KEY = config('RESEND_API_KEY')
+RESEND_API_KEY = required_in_production('RESEND_API_KEY')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ProfilHub <onboarding@resend.dev>')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
