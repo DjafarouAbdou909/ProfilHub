@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from notifications.models import Notification
-from notifications.utils import creer_notification
+from notifications.utils import creer_notification, peut_recevoir_email
 
 from .forms import VisiteurForm
 from .models import Visiteur
@@ -99,7 +99,7 @@ def _notifier_proprietaire(user, visiteur):
         msg += f' Email : {visiteur.email}'
     creer_notification(user, Notification.TYPE_SCAN, msg)
 
-    if not user.email:
+    if not peut_recevoir_email(user):
         return
     lien = f"{settings.SITE_URL}{reverse('analytics:mes_visiteurs')}"
     try:

@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from analytics.models import Scan
 from notifications.models import Notification
+from users.models import EmailVerificationToken
 
 from .forms import ProfileForm
 from .views import _vcard_escape
@@ -53,6 +54,7 @@ class ModifierProfilTests(TestCase):
 class PagePubliqueTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user('owner', email='owner@example.com')
+        EmailVerificationToken.objects.create(user=self.owner, verified=True)
         self.url = reverse('profiles:page_publique', args=['owner'])
 
     def test_repeat_visits_notify_once(self):
@@ -65,6 +67,18 @@ class PagePubliqueTests(TestCase):
     def test_qr_source_is_recorded(self):
         self.client.get(self.url, {'src': 'qr'})
         self.assertEqual(Scan.objects.get().source, Scan.SOURCE_QR)
+
+    def test_event_label_cannot_carry_a_link(self):
+        self.client.get(self.url, {'event': 'Compte suspendu https://evil.example/login'})
+        scan = Scan.objects.get()
+        self.assertEqual((scan.source, scan.event), (Scan.SOURCE_DIRECT, ''))
+        self.assertNotIn('evil.example', mail.outbox[0].body)
+
+    def test_owner_emails_are_capped_per_hour(self):
+        for i in range(15):
+            self.client.get(self.url, REMOTE_ADDR=f'10.0.0.{i + 1}')
+        self.assertEqual(Scan.objects.count(), 15)
+        self.assertEqual(len(mail.outbox), 10)
 
     def test_owner_visit_is_not_tracked(self):
         self.client.force_login(self.owner)

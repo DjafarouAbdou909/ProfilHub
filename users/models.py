@@ -19,3 +19,20 @@ class EmailVerificationToken(models.Model):
 
     def __str__(self):
         return f'Token de {self.user.username}'
+
+
+class ThrottleEvent(models.Model):
+    """One rate-limited action (login failure, email sent, ...).
+
+    Stored in the database so limits hold across all application workers.
+    `key` is a SHA-256 digest, so no email address or IP is stored in clear.
+    """
+    key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Événement de limitation'
+        indexes = [
+            models.Index(fields=['key', 'created_at']),
+            models.Index(fields=['created_at']),
+        ]

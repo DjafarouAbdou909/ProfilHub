@@ -5,6 +5,8 @@ from django.core import mail
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
+from users.models import EmailVerificationToken
+
 from .models import Scan, Visiteur
 from .utils import get_client_ip, get_stats
 
@@ -41,13 +43,14 @@ class StatsTests(TestCase):
 class VisiteurEndpointTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user('owner', email='owner@example.com')
+        EmailVerificationToken.objects.create(user=self.owner, verified=True)
         self.url = reverse('analytics:enregistrer_visiteur', args=['owner'])
 
     def post(self, payload, **kwargs):
         return self.client.post(self.url, json.dumps(payload), content_type='application/json', **kwargs)
 
     def test_valid_submission_is_saved_and_owner_notified(self):
-        response = self.post({'nom': 'Jean <b>', 'telephone': '+225 07 00 00 00'})
+        response = self.post({'nom': "Jean-Marc N'Guessan", 'telephone': '+225 07 00 00 00'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Visiteur.objects.get().telephone_wa, '22507000000')
         self.assertEqual(len(mail.outbox), 1)
@@ -59,6 +62,17 @@ class VisiteurEndpointTests(TestCase):
         response = self.client.post(self.url, 'not json', content_type='application/json')
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Visiteur.objects.exists())
+
+    def test_name_cannot_carry_a_link(self):
+        response = self.post({'nom': 'Support https://evil.example/x', 'telephone': '0700000000'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('nom', response.json()['errors'])
+
+    def test_unverified_owner_gets_no_email(self):
+        self.owner.email_token.verified = False
+        self.owner.email_token.save()
+        self.assertEqual(self.post({'nom': 'Jean', 'telephone': '0700000000'}).status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_unknown_profile_returns_404(self):
         url = reverse('analytics:enregistrer_visiteur', args=['nobody'])

@@ -1,9 +1,10 @@
 import logging
+import re
 
 import resend
 from django.conf import settings
 from django.core.mail.backends.base import BaseEmailBackend
-from django.utils.html import urlize
+from django.utils.html import escape
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +25,15 @@ HTML_TEMPLATE = """
 
 
 def render_html(text):
-    """Turn a plain-text body into safe HTML (escaped, clickable links)."""
-    body = urlize(text, autoescape=True).replace('\n', '<br>')
-    return HTML_TEMPLATE.format(site_url=settings.SITE_URL, body=body)
+    """Turn a plain-text body into safe HTML.
+
+    Everything is escaped. Only links to our own site become clickable, so
+    user-supplied text (visitor names, event labels) can never inject a
+    clickable phishing link into an email sent from our domain.
+    """
+    own_links = re.compile(re.escape(escape(settings.SITE_URL)) + r'/[^\s<]*')
+    body = own_links.sub(lambda m: f'<a href="{m.group(0)}">{m.group(0)}</a>', escape(text))
+    return HTML_TEMPLATE.format(site_url=settings.SITE_URL, body=body.replace('\n', '<br>'))
 
 
 class ResendEmailBackend(BaseEmailBackend):

@@ -1,4 +1,5 @@
 import logging
+import re
 
 import cloudinary.uploader
 from cloudinary.exceptions import Error as CloudinaryError
@@ -17,6 +18,9 @@ from notifications.utils import envoyer_notification_scan
 
 logger = logging.getLogger(__name__)
 
+# Event labels end up in notification emails: allow a short slug only.
+EVENT_RE = re.compile(r'[\w -]{1,40}')
+
 
 def accueil(request):
     if request.user.is_authenticated:
@@ -29,7 +33,9 @@ def page_publique(request, username):
     profile = get_object_or_404(Profile, user=user)
 
     if request.user != user:
-        event = request.GET.get('event', '').strip()[:100]
+        event = request.GET.get('event', '').strip()
+        if not EVENT_RE.fullmatch(event):
+            event = ''
         source = Scan.SOURCE_QR if request.GET.get('src') == 'qr' else Scan.SOURCE_DIRECT
         if event:
             source = Scan.SOURCE_EVENT
