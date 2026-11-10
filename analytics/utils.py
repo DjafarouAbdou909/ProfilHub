@@ -100,4 +100,5 @@ def get_stats(user):
         },
         'derniers': scans.order_by('-created_at')[:10],
         'scans_par_jour': daily_counts(scans, 'created_at', 30),
+        'qr_par_jour': daily_counts(scans.filter(source=Scan.SOURCE_QR), 'created_at', 30),
     }
