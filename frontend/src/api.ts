@@ -48,6 +48,35 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+/**
+ * Multipart PATCH of the profile with upload progress (0 to 1).
+ * fetch() cannot report upload progress, hence XMLHttpRequest here.
+ */
+function patchProfileWithProgress(body: FormData, onProgress: (ratio: number) => void): Promise<Profile> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PATCH', '/api/app/profile/');
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.setRequestHeader('X-CSRFToken', csrfToken());
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    xhr.onerror = () => reject(new ApiError('Connexion impossible. Vérifiez votre réseau.', 0));
+    xhr.onload = () => {
+      let data: { detail?: string; errors?: FieldErrors } & Partial<Profile> = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        // Non-JSON error page.
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data as Profile);
+      else reject(new ApiError(data.detail ?? 'Une erreur est survenue. Veuillez réessayer.', xhr.status, data.errors ?? {}));
+    };
+    xhr.send(body);
+  });
+}
+
 const post = <T>(path: string, body?: unknown) =>
   request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
@@ -65,6 +94,7 @@ export const api = {
   confirmPasswordReset: (body: { uid: string; token: string; new_password1: string; new_password2: string }) =>
     post<void>('/auth/password-reset/confirm/', body),
 
+  uploadProfile: patchProfileWithProgress,
   updateProfile: (body: FormData | Record<string, string>) =>
     request<Profile>('/profile/', {
       method: 'PATCH',

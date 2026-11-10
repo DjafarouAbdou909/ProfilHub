@@ -15,7 +15,7 @@ const Signup = lazy(() => import('./pages/auth/Signup'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const ResetComplete = lazy(() => import('./pages/auth/ResetComplete'));
-const EditProfile = lazy(() => import('./pages/EditProfile'));
+const EditProfile = lazy(() => import('./pages/profile/EditProfile'));
 const QRCodePage = lazy(() => import('./pages/QRCodePage'));
 const StatsPage = lazy(() => import('./pages/StatsPage'));
 const VisitorsPage = lazy(() => import('./pages/VisitorsPage'));

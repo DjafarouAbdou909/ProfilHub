@@ -49,6 +49,13 @@ const PATHS = {
   copy: <><rect x="7" y="7" width="9" height="9" rx="2" {...P} /><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" {...P} /></>,
   collapse: <path d="M11.5 5 6.5 10l5 5M16 5v10" {...P} strokeWidth={1.6} />,
   menu: <path d="M3.5 6h13M3.5 10h13M3.5 14h13" {...P} strokeWidth={1.6} />,
+  briefcase: <><rect x="3" y="6" width="14" height="10.5" rx="2" {...P} /><path d="M7.5 6V4.8A1.3 1.3 0 0 1 8.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3V6M3 10.5h14" {...P} /></>,
+  pin: <><path d="M10 17.5s5.5-4.6 5.5-9a5.5 5.5 0 0 0-11 0c0 4.4 5.5 9 5.5 9Z" {...P} /><circle cx="10" cy="8.5" r="2" {...P} /></>,
+  upload: <path d="M10 13V3.5M6 7.5l4-4 4 4M4 16.5h12" {...P} strokeWidth={1.6} />,
+  x: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" {...P} strokeWidth={1.7} />,
+  info: <><circle cx="10" cy="10" r="7.5" {...P} /><path d="M10 9v4.5M10 6.5v.01" {...P} strokeWidth={1.8} /></>,
+  globe: <><circle cx="10" cy="10" r="7.5" {...P} /><path d="M2.5 10h15M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5Z" {...P} /></>,
+  crop: <path d="M5.5 2.5v11a1 1 0 0 0 1 1h11M2.5 5.5h11a1 1 0 0 1 1 1v11" {...P} />,
 } as const;
 
 export type DbIconName = keyof typeof PATHS;
