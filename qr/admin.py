@@ -5,5 +5,5 @@ from .models import QRCode
 @admin.register(QRCode)
 class QRCodeAdmin(admin.ModelAdmin):
     list_display = ('user', 'url_cible', 'created_at', 'updated_at')
-    readonly_fields = ('created_at', 'updated_at', 'image')
+    readonly_fields = ('created_at', 'updated_at')
     search_fields = ('user__username',)
