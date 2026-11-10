@@ -197,6 +197,7 @@ function envoyerInfos() {
   const btn = document.getElementById('v-submit');
 
   if (!nom || !tel) {
+    erreur.textContent = '⚠ Veuillez remplir le nom et le téléphone.';
     erreur.style.display = 'block';
     return;
   }
@@ -205,13 +206,16 @@ function envoyerInfos() {
   btn.textContent = 'Envoi...';
   btn.disabled = true;
 
-  fetch('/dashboard/stats/visiteur/{{ user_profil.username }}/', {
+  fetch('{% url "analytics:enregistrer_visiteur" user_profil.username %}', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
     body: JSON.stringify({ nom, telephone: tel, email, message })
   })
-  .then(r => r.json())
-  .then(data => {
+  .then(r => {
+    if (!r.ok) throw new Error(r.status);
     fermerPopup();
     const div = document.createElement('div');
     div.textContent = 'Merci ! Vos coordonnées ont été transmises.';
@@ -219,7 +223,12 @@ function envoyerInfos() {
     document.body.appendChild(div);
     setTimeout(() => div.remove(), 3000);
   })
-  .catch(() => fermerPopup());
+  .catch(() => {
+    erreur.textContent = '⚠ Envoi impossible. Vérifiez vos informations et réessayez.';
+    erreur.style.display = 'block';
+    btn.textContent = 'Envoyer mes coordonnées';
+    btn.disabled = false;
+  });
 }
 </script>
 {% endblock %}

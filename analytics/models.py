@@ -49,3 +49,8 @@ class Visiteur(models.Model):
 
     def __str__(self):
         return f'{self.nom} a visite {self.user.username}'
+
+    @property
+    def telephone_wa(self):
+        """Phone number in the digits-only format expected by wa.me links."""
+        return ''.join(c for c in self.telephone if c.isdigit())

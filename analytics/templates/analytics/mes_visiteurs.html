@@ -133,18 +133,11 @@ svg.icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-w
       </div>
       <div class="stat-cell">
         <div class="stat-label">Avec email</div>
-        <div class="stat-num">{{ visiteurs|length }}</div>
+        <div class="stat-num">{{ avec_email }}</div>
       </div>
       <div class="stat-cell">
         <div class="stat-label">Cette semaine</div>
-        <div class="stat-num">
-          {% with count=0 %}
-            {% for v in visiteurs %}
-              {% now "Y-m-d" as today %}
-            {% endfor %}
-            {{ visiteurs.count }}
-          {% endwith %}
-        </div>
+        <div class="stat-num">{{ semaine }}</div>
       </div>
     </div>
 
@@ -175,7 +168,7 @@ svg.icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-w
             </div>
             <div>
               <div class="visiteur-tel">{{ v.telephone }}</div>
-              <a href="https://wa.me/{{ v.telephone }}" target="_blank" class="contact-btn" style="margin-top:4px;">
+              <a href="https://wa.me/{{ v.telephone_wa }}" target="_blank" rel="noopener" class="contact-btn" style="margin-top:4px;">
                 WhatsApp
               </a>
             </div>

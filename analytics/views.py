@@ -1,12 +1,30 @@
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.models import User
-from .utils import get_stats
-from .models import Scan, Visiteur
 import json
+import logging
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.core.mail import send_mail
+from django.db.models import Count, Q
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from notifications.models import Notification
+from notifications.utils import creer_notification
+
+from .forms import VisiteurForm
+from .models import Visiteur
+from .utils import get_client_ip, get_stats
+
+logger = logging.getLogger(__name__)
+
+VISITOR_RATE_LIMIT = 5
+VISITOR_RATE_WINDOW = 60 * 60
 
 
 @login_required
@@ -18,55 +36,87 @@ def mes_stats(request):
 @login_required
 def mes_visiteurs(request):
     visiteurs = Visiteur.objects.filter(user=request.user)
+    counts = visiteurs.aggregate(
+        total=Count('id'),
+        avec_email=Count('id', filter=Q(email__isnull=False) & ~Q(email='')),
+        semaine=Count('id', filter=Q(created_at__gte=timezone.now() - timedelta(days=7))),
+    )
     return render(request, 'analytics/mes_visiteurs.html', {
         'visiteurs': visiteurs,
-        'total': visiteurs.count(),
+        'total': counts['total'],
+        'avec_email': counts['avec_email'],
+        'semaine': counts['semaine'],
     })
 
 
-@require_POST
-@csrf_exempt
-def enregistrer_visiteur(request, username):
+def _is_rate_limited(request, username):
+    key = f'visiteur:{get_client_ip(request)}:{username}'
+    cache.add(key, 0, VISITOR_RATE_WINDOW)
     try:
-        user = User.objects.get(username=username)
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, VISITOR_RATE_WINDOW)
+        count = 1
+    return count > VISITOR_RATE_LIMIT
+
+
+def _error(message, status):
+    return JsonResponse({'status': 'error', 'message': message}, status=status)
+
+
+@require_POST
+def enregistrer_visiteur(request, username):
+    user = User.objects.filter(username=username).first()
+    if user is None:
+        return _error('Profil introuvable.', 404)
+
+    try:
         data = json.loads(request.body)
-        nom = data.get('nom', '').strip()
-        telephone = data.get('telephone', '').strip()
-        email = data.get('email', '').strip()
-        message = data.get('message', '').strip()
+    except (ValueError, UnicodeDecodeError):
+        data = None
+    if not isinstance(data, dict):
+        return _error('Requête invalide.', 400)
 
-        if nom and telephone:
-            Visiteur.objects.create(
-                user=user,
-                nom=nom,
-                telephone=telephone,
-                email=email or None,
-                message=message or '',
-            )
-            # Notification au propriétaire
-            try:
-                from notifications.utils import creer_notification
-                from notifications.models import Notification
-                msg = f"{nom} ({telephone}) a consulte votre profil."
-                if email:
-                    msg += f" Email : {email}"
-                creer_notification(user, Notification.TYPE_SCAN, msg)
+    form = VisiteurForm({
+        key: str(data.get(key) or '').strip()
+        for key in ('nom', 'telephone', 'email', 'message')
+    })
+    if not form.is_valid():
+        return JsonResponse({'status': 'error', 'errors': form.errors}, status=400)
 
-                # Email au propriétaire
-                from django.core.mail import send_mail
-                from django.conf import settings
-                if user.email:
-                    send_mail(
-                        subject='ProfilHub - Nouveau visiteur identifie',
-                        message=f"Bonjour {user.username},\n\n{nom} a consulte votre profil.\n\nTelephone : {telephone}\nEmail : {email or 'Non fourni'}\n\nVoir vos visiteurs :\nhttps://profilhub.onrender.com/dashboard/visiteurs/\n\nL'equipe ProfilHub",
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[user.email],
-                        fail_silently=True,
-                    )
-            except Exception:
-                pass
+    if _is_rate_limited(request, username):
+        return _error('Trop de tentatives. Réessayez plus tard.', 429)
 
-            return JsonResponse({'status': 'ok'})
-        return JsonResponse({'status': 'error', 'message': 'Nom et telephone requis'})
-    except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)})
+    visiteur = form.save(commit=False)
+    visiteur.user = user
+    visiteur.email = visiteur.email or None
+    visiteur.save()
+    _notifier_proprietaire(user, visiteur)
+    return JsonResponse({'status': 'ok'})
+
+
+def _notifier_proprietaire(user, visiteur):
+    msg = f'{visiteur.nom} ({visiteur.telephone}) a consulté votre profil.'
+    if visiteur.email:
+        msg += f' Email : {visiteur.email}'
+    creer_notification(user, Notification.TYPE_SCAN, msg)
+
+    if not user.email:
+        return
+    lien = f"{settings.SITE_URL}{reverse('analytics:mes_visiteurs')}"
+    try:
+        send_mail(
+            subject='ProfilHub - Nouveau visiteur identifié',
+            message=(
+                f'Bonjour {user.username},\n\n'
+                f'{visiteur.nom} a consulté votre profil.\n\n'
+                f'Téléphone : {visiteur.telephone}\n'
+                f"Email : {visiteur.email or 'Non fourni'}\n\n"
+                f'Voir vos visiteurs :\n{lien}\n\n'
+                "L'équipe ProfilHub"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+        )
+    except Exception:
+        logger.exception('Failed to send visitor email to %s', user.username)
