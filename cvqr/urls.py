@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from users.views import ThrottledPasswordResetView
+
 
 urlpatterns = [
     path('petit@/', admin.site.urls),
@@ -14,7 +16,7 @@ urlpatterns = [
     path('mypanel/', include('adminpanel.urls', namespace='adminpanel')),
     path('notifications/', include('notifications.urls', namespace='notifications')),
 
-    path('auth/password-reset/', auth_views.PasswordResetView.as_view(
+    path('auth/password-reset/', ThrottledPasswordResetView.as_view(
         template_name='users/password_reset.html',
         success_url='/auth/password-reset/done/',
     ), name='password_reset'),

@@ -83,7 +83,10 @@
       <div class="alert-msg">
         Vérifiez votre adresse <strong>{{ request.user.email }}</strong> pour activer votre compte.
       </div>
-      <a href="{% url 'users:renvoyer_verification' %}" class="alert-link">Renvoyer l'email</a>
+      <form method="post" action="{% url 'users:renvoyer_verification' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="alert-link" style="border:0;font-family:inherit;cursor:pointer;">Renvoyer l'email</button>
+      </form>
     </div>
     {% endif %}
 

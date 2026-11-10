@@ -1,7 +1,8 @@
 from unittest import mock
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .forms import InscriptionForm
@@ -107,3 +108,30 @@ class LoginThrottleTests(TestCase):
             self.client.post(admin_login, {'username': 'root', 'password': 'wrong'}, REMOTE_ADDR='10.0.0.9')
         self.client.post(admin_login, {'username': 'root', 'password': 'adm1n-pass'}, REMOTE_ADDR='10.0.0.9')
         self.assertNotIn('_auth_user_id', self.client.session)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class AbuseThrottleTests(TestCase):
+    def test_password_reset_is_limited_per_email(self):
+        User.objects.create_user('alice', email='alice@example.com', password='s3cret-pass')
+        for _ in range(6):
+            response = self.client.post(reverse('password_reset'), {'email': 'Alice@example.com'})
+            self.assertRedirects(response, '/auth/password-reset/done/', fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 3)
+
+    def test_signup_is_limited_per_ip(self):
+        url = reverse('users:inscription')
+        for i in range(6):
+            self.client.logout()
+            self.client.post(url, {
+                'username': f'user{i}', 'email': f'user{i}@example.com',
+                'password1': 'Str0ng-pass-123', 'password2': 'Str0ng-pass-123',
+            })
+        self.assertEqual(User.objects.count(), 5)
+
+    def test_resend_verification_requires_post(self):
+        self.client.force_login(User.objects.create_user('bob', email='bob@example.com'))
+        url = reverse('users:renvoyer_verification')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.post(url)
+        self.assertEqual(len(mail.outbox), 1)

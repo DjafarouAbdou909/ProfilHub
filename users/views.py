@@ -6,6 +6,8 @@ import cloudinary.uploader
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
+from django.contrib.auth import views as auth_views
+from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -14,12 +16,20 @@ from django.views.decorators.http import require_POST
 
 from .forms import InscriptionForm, ConnexionForm
 from .models import EmailVerificationToken
+from analytics.utils import get_client_ip
+
+from . import throttle
 from .backends import is_login_locked
 from .email_utils import envoyer_email_verification
 
 logger = logging.getLogger(__name__)
 
+HOUR = timedelta(hours=1)
 RESEND_COOLDOWN = timedelta(minutes=1)
+RESEND_HOURLY_LIMIT = 5
+SIGNUP_LIMIT = 5
+RESET_EMAIL_LIMIT = 3
+RESET_IP_LIMIT = 10
 
 
 def inscription(request):
@@ -28,9 +38,13 @@ def inscription(request):
 
     if request.method == 'POST':
         form = InscriptionForm(request.POST)
-        if form.is_valid():
+        signup_key = f'signup-ip:{get_client_ip(request)}'
+        if throttle.is_limited(signup_key, SIGNUP_LIMIT, HOUR):
+            form.add_error(None, 'Trop de comptes créés depuis cette connexion. Réessayez plus tard.')
+        elif form.is_valid():
             user = form.save()
-            login(request, user)
+            throttle.record(signup_key)
+            login(request, user, backend='users.backends.ThrottledModelBackend')
 
             envoyer_email_verification(request, user)
 
@@ -89,8 +103,8 @@ def verifier_email(request, token):
         return redirect('profiles:dashboard')
 
     if token_obj.is_expired():
-        messages.error(request, 'Ce lien a expiré. Demandez un nouveau lien.')
-        return redirect('users:renvoyer_verification')
+        messages.error(request, 'Ce lien a expiré. Demandez un nouveau lien depuis votre tableau de bord.')
+        return redirect('profiles:dashboard')
 
     token_obj.verified = True
     token_obj.save()
@@ -99,6 +113,7 @@ def verifier_email(request, token):
 
 
 @login_required
+@require_POST
 def renvoyer_verification(request):
     token_obj, created = EmailVerificationToken.objects.get_or_create(user=request.user)
 
@@ -108,6 +123,10 @@ def renvoyer_verification(request):
 
     if not created and timezone.now() - token_obj.created_at < RESEND_COOLDOWN:
         messages.error(request, 'Veuillez patienter une minute avant de redemander un email.')
+        return redirect('profiles:dashboard')
+
+    if not throttle.consume(f'verify-resend:{request.user.pk}', RESEND_HOURLY_LIMIT, HOUR):
+        messages.error(request, "Trop de demandes d'email. Réessayez dans une heure.")
         return redirect('profiles:dashboard')
 
     if not created:
@@ -154,3 +173,22 @@ def supprimer_compte(request):
         error = 'Mot de passe incorrect.'
 
     return render(request, 'users/supprimer_compte.html', {'error': error})
+
+
+class ThrottledPasswordResetView(auth_views.PasswordResetView):
+    """Password reset limited per email address and per IP.
+
+    Throttled requests get the same response as accepted ones, so the limit
+    reveals nothing about which addresses have an account.
+    """
+
+    def form_valid(self, form):
+        keys = [
+            (f"reset-email:{form.cleaned_data['email'].strip().lower()}", RESET_EMAIL_LIMIT),
+            (f'reset-ip:{get_client_ip(self.request)}', RESET_IP_LIMIT),
+        ]
+        if any(throttle.is_limited(key, limit, HOUR) for key, limit in keys):
+            return HttpResponseRedirect(self.get_success_url())
+        for key, _ in keys:
+            throttle.record(key)
+        return super().form_valid(form)
