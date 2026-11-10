@@ -78,3 +78,32 @@ class SupprimerCompteTests(TestCase):
         self.client.force_login(admin)
         self.client.post(self.url, {'password': 'pw'})
         self.assertTrue(User.objects.filter(username='root').exists())
+
+
+class LoginThrottleTests(TestCase):
+    def setUp(self):
+        User.objects.create_user('alice', password='s3cret-pass')
+        self.url = reverse('users:connexion')
+
+    def attempt(self, password, ip='10.0.0.1'):
+        return self.client.post(self.url, {'username': 'alice', 'password': password}, REMOTE_ADDR=ip)
+
+    def test_locks_after_repeated_failures_even_with_right_password(self):
+        for _ in range(5):
+            self.attempt('wrong')
+        response = self.attempt('s3cret-pass')
+        self.assertEqual(response.status_code, 429)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_other_ip_is_not_locked_out_by_targeted_failures(self):
+        for _ in range(5):
+            self.attempt('wrong', ip='10.0.0.1')
+        self.assertEqual(self.attempt('s3cret-pass', ip='10.0.0.2').status_code, 302)
+
+    def test_admin_login_is_throttled_too(self):
+        User.objects.create_superuser('root', 'root@example.com', 'adm1n-pass')
+        admin_login = reverse('admin:login')
+        for _ in range(5):
+            self.client.post(admin_login, {'username': 'root', 'password': 'wrong'}, REMOTE_ADDR='10.0.0.9')
+        self.client.post(admin_login, {'username': 'root', 'password': 'adm1n-pass'}, REMOTE_ADDR='10.0.0.9')
+        self.assertNotIn('_auth_user_id', self.client.session)

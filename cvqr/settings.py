@@ -132,6 +132,8 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ProfilHub <onboarding
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+AUTHENTICATION_BACKENDS = ['users.backends.ThrottledModelBackend']
+
 LOGIN_URL = '/auth/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'

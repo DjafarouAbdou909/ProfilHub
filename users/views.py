@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import InscriptionForm, ConnexionForm
 from .models import EmailVerificationToken
+from .backends import is_login_locked
 from .email_utils import envoyer_email_verification
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,9 @@ def connexion(request):
 
     if request.method == 'POST':
         form = ConnexionForm(request, data=request.POST)
+        if is_login_locked(request, request.POST.get('username')):
+            messages.error(request, 'Trop de tentatives de connexion. Réessayez dans 15 minutes.')
+            return render(request, 'users/connexion.html', {'form': form}, status=429)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
