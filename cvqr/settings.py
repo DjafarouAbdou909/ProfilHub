@@ -139,6 +139,13 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = 'same-origin'
+    # Start with a short HSTS max-age and raise it once HTTPS is confirmed
+    # stable (e.g. 31536000). Subdomains and preload are deliberately off.
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=86400, cast=int)
+    # W008: Render terminates TLS and redirects HTTP to HTTPS at its edge, so
+    # an app-level redirect is redundant and could break internal health checks.
+    # W005/W021: HSTS subdomains and preload are hard to undo; keep them off.
+    SILENCED_SYSTEM_CHECKS = ['security.W008', 'security.W005', 'security.W021']
 
 LOGGING = {
     'version': 1,
