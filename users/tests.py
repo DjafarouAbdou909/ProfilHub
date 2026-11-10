@@ -135,3 +135,16 @@ class AbuseThrottleTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 405)
         self.client.post(url)
         self.assertEqual(len(mail.outbox), 1)
+
+
+class SignupEnumerationTests(TestCase):
+    def test_failed_attempts_are_limited_too(self):
+        User.objects.create_user('alice', email='alice@example.com')
+        url = reverse('users:inscription')
+        payload = {'username': 'x', 'password1': 'Str0ng-pass-123', 'password2': 'Str0ng-pass-123'}
+        for i in range(20):
+            response = self.client.post(url, {**payload, 'email': f'probe{i}@example.com', 'username': ''})
+            self.assertNotContains(response, 'Trop de tentatives')
+        response = self.client.post(url, {**payload, 'email': 'alice@example.com'})
+        self.assertContains(response, 'Trop de tentatives')
+        self.assertNotContains(response, 'déjà utilisé')

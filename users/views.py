@@ -28,6 +28,7 @@ HOUR = timedelta(hours=1)
 RESEND_COOLDOWN = timedelta(minutes=1)
 RESEND_HOURLY_LIMIT = 5
 SIGNUP_LIMIT = 5
+SIGNUP_ATTEMPT_LIMIT = 20
 RESET_EMAIL_LIMIT = 3
 RESET_IP_LIMIT = 10
 
@@ -38,9 +39,16 @@ def inscription(request):
 
     if request.method == 'POST':
         form = InscriptionForm(request.POST)
-        signup_key = f'signup-ip:{get_client_ip(request)}'
-        if throttle.is_limited(signup_key, SIGNUP_LIMIT, HOUR):
-            form.add_error(None, 'Trop de comptes créés depuis cette connexion. Réessayez plus tard.')
+        ip = get_client_ip(request)
+        signup_key = f'signup-ip:{ip}'
+        # Every attempt counts, so the "email already used" error cannot be
+        # used to probe many addresses for existing accounts.
+        attempts_allowed = throttle.consume(f'signup-attempt-ip:{ip}', SIGNUP_ATTEMPT_LIMIT, HOUR)
+        if not attempts_allowed or throttle.is_limited(signup_key, SIGNUP_LIMIT, HOUR):
+            # Unbound form: rendering the bound one would run validation and
+            # reveal whether the email is already registered.
+            messages.error(request, 'Trop de tentatives depuis cette connexion. Réessayez plus tard.')
+            form = InscriptionForm(initial={'username': request.POST.get('username', '')})
         elif form.is_valid():
             user = form.save()
             throttle.record(signup_key)
