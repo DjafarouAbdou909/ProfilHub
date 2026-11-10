@@ -1,9 +1,8 @@
-from django.contrib import admin
-from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.views.generic import RedirectView
+from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.urls import include, path
 
 
 urlpatterns = [
@@ -17,8 +16,7 @@ urlpatterns = [
 
     path('auth/password-reset/', auth_views.PasswordResetView.as_view(
         template_name='users/password_reset.html',
-        #email_template_name='users/password_reset_email.html',
-        success_url='/auth/password-reset/done/'
+        success_url='/auth/password-reset/done/',
     ), name='password_reset'),
 
     path('auth/password-reset/done/', auth_views.PasswordResetDoneView.as_view(
