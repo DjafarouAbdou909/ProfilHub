@@ -109,11 +109,11 @@ STORAGES = {
         'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
     },
     'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
     },
 }
-# Fall back to unhashed names instead of crashing if collectstatic was not run.
-WHITENOISE_MANIFEST_STRICT = False
+# Serve app static files even if collectstatic was not run during the build.
+WHITENOISE_USE_FINDERS = True
 
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME'),
