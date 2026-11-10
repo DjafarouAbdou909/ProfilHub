@@ -55,7 +55,7 @@ def enregistrer_visiteur(request, username):
                 # Email au propriétaire
                 from django.core.mail import send_mail
                 from django.conf import settings
-                if user.email and getattr(settings, 'EMAIL_HOST_USER', None):
+                if user.email:
                     send_mail(
                         subject='ProfilHub - Nouveau visiteur identifie',
                         message=f"Bonjour {user.username},\n\n{nom} a consulte votre profil.\n\nTelephone : {telephone}\nEmail : {email or 'Non fourni'}\n\nVoir vos visiteurs :\nhttps://profilhub.onrender.com/dashboard/visiteurs/\n\nL'equipe ProfilHub",

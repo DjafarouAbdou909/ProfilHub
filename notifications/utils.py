@@ -27,7 +27,7 @@ def envoyer_notification_scan(user, source='direct', event=''):
     creer_notification(user, Notification.TYPE_SCAN, msg)
 
     # 2. Email si l'utilisateur a un email
-    if user.email and getattr(settings, 'EMAIL_HOST_USER', None):
+    if user.email:
         try:
             send_mail(
                 subject='🔔 ProfilHub — Nouvelle visite sur votre profil',
