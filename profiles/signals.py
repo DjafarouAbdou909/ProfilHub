@@ -9,4 +9,6 @@ from .models import Profile
 def creer_profil(sender, instance, created, raw=False, **kwargs):
     """Crée automatiquement un profil vide à l'inscription."""
     if created and not raw:
-        Profile.objects.get_or_create(user=instance, defaults={'email_contact': instance.email})
+        # The public contact email stays empty until the user chooses one:
+        # the account email is used for login and password resets.
+        Profile.objects.get_or_create(user=instance)

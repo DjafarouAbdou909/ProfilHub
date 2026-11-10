@@ -99,6 +99,14 @@ class VcardTests(TestCase):
         self.assertIn('ADR:;;Abidjan\\, CI;;;;', response.content.decode())
 
 
+class ProfileCreationTests(TestCase):
+    def test_account_email_is_not_published_by_default(self):
+        user = User.objects.create_user('dave', email='dave@example.com')
+        self.assertEqual(user.profile.email_contact, '')
+        response = self.client.get(reverse('profiles:telecharger_vcard', args=['dave']))
+        self.assertNotIn('dave@example.com', response.content.decode())
+
+
 class CompletionTests(TestCase):
     def test_completion_percent(self):
         profile = User.objects.create_user('carol').profile
