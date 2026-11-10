@@ -11,7 +11,7 @@ export function BarChart({ points, label }: { points: { date: string; count: num
       type: 'bar',
       data: {
         labels: points.map((p) => p.date),
-        datasets: [{ data: points.map((p) => p.count), backgroundColor: '#1558A8', borderRadius: 4, maxBarThickness: 18 }],
+        datasets: [{ data: points.map((p) => p.count), backgroundColor: '#1F5BF2', borderRadius: 4, maxBarThickness: 18 }],
       },
       options: {
         responsive: true,

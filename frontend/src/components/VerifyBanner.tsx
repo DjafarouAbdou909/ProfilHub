@@ -1,35 +1,41 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 import { api } from '../api';
 import { useApp, useMe } from '../context';
-import { Icon } from './Icon';
+import { DbIcon } from './layout/icons';
 
-export function VerifyBanner() {
+/** Email verification banner, shown until the address is confirmed. */
+export function VerifyBanner({ style }: { style?: CSSProperties }) {
   const me = useMe();
   const { notify } = useApp();
-  const [sending, setSending] = useState(false);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   if (me.email_verified) return null;
 
   const resend = async () => {
-    setSending(true);
+    setState('sending');
     try {
       notify((await api.resendVerification()).detail);
+      setState('sent');
+      window.setTimeout(() => setState('idle'), 3200);
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Envoi impossible.', 'error');
-    } finally {
-      setSending(false);
+      setState('idle');
     }
   };
 
   return (
-    <div className="banner">
-      <Icon name="mail" />
-      <p>
-        Vérifiez votre adresse <strong>{me.email}</strong> pour recevoir les alertes de visite par email.
-      </p>
-      <button type="button" className="btn btn-sm btn-warning" onClick={resend} disabled={sending}>
-        {sending ? 'Envoi…' : "Renvoyer l'email"}
+    <section className={`dh-verify dh-rise${state === 'sent' ? ' is-ok' : ''}`} style={style} aria-label="Vérification de l'adresse email">
+      <span className="dh-verify-i"><DbIcon name="mail" /></span>
+      <div className="dh-verify-tx">
+        <b>Vérifiez votre adresse email</b>
+        <p>Pour recevoir les alertes de visite, confirmez <em>{me.email}</em>.</p>
+      </div>
+      <button type="button" className={`dh-btn dh-btn-sm ${state === 'sent' ? 'is-done' : 'dh-btn-secondary'}`}
+        onClick={resend} disabled={state === 'sending'}>
+        {state === 'sending' && 'Envoi…'}
+        {state === 'sent' && <><DbIcon name="check" />Email envoyé</>}
+        {state === 'idle' && "Renvoyer l'email"}
       </button>
-    </div>
+    </section>
   );
 }

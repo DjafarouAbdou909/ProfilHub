@@ -49,6 +49,7 @@ export interface Stats {
   par_source: Record<ScanSource, number>;
   derniers: { source: ScanSource; event: string; created_at: string }[];
   scans_par_jour: { date: string; count: number }[];
+  qr_par_jour: { date: string; count: number }[];
 }
 
 export interface Visitor {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { api, ApiError } from '../api';
 import { Icon } from '../components/Icon';
@@ -34,7 +34,16 @@ export default function EditProfile() {
   const me = useMe();
   const { setProfile, notify } = useApp();
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const { profile } = me;
+
+  // Links such as /app/profil#bio scroll to and focus the matching field.
+  useEffect(() => {
+    const field = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (!field) return;
+    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field.focus({ preventScroll: true });
+  }, [hash]);
 
   const [values, setValues] = useState<ProfileFields>(() => ({
     full_name: profile.full_name,
@@ -116,6 +125,7 @@ export default function EditProfile() {
               <label key={field.name} className="field">
                 <span>{field.label}</span>
                 <input
+                  id={field.name}
                   name={field.name}
                   type={field.type ?? 'text'}
                   value={values[field.name]}
@@ -129,7 +139,7 @@ export default function EditProfile() {
             ))}
             <label className="field field-wide">
               <span>Bio</span>
-              <textarea name="bio" rows={4} value={values.bio} onChange={onText}
+              <textarea id="bio" name="bio" rows={4} value={values.bio} onChange={onText}
                 placeholder="Parlez de vous en quelques lignes…" />
               <FieldError errors={errors} name="bio" />
             </label>
@@ -146,7 +156,7 @@ export default function EditProfile() {
               <label className="upload">
                 <Icon name="upload" size={16} />
                 <span>{photo ? photo.name : 'Choisir une image'}</span>
-                <input type="file" accept={PHOTO_TYPES.join(',')} onChange={onPhoto} />
+                <input id="photo" type="file" accept={PHOTO_TYPES.join(',')} onChange={onPhoto} />
               </label>
             </div>
             <p className="hint">JPG, PNG ou WEBP, 2 Mo maximum. Les métadonnées (GPS…) sont supprimées.</p>
@@ -162,7 +172,7 @@ export default function EditProfile() {
             <label className="upload">
               <Icon name="upload" size={16} />
               <span>{cv ? cv.name : profile.has_cv ? 'Remplacer le CV' : 'Importer un CV'}</span>
-              <input type="file" accept="application/pdf" onChange={onCv} />
+              <input id="cv" type="file" accept="application/pdf" onChange={onCv} />
             </label>
             <p className="hint">PDF uniquement, 5 Mo maximum.</p>
             <FieldError errors={errors} name="cv" />
@@ -174,7 +184,7 @@ export default function EditProfile() {
             {LINKS.map((field) => (
               <label key={field.name} className="field">
                 <span>{field.label}</span>
-                <input name={field.name} type="url" value={values[field.name]} onChange={onText}
+                <input id={field.name} name={field.name} type="url" value={values[field.name]} onChange={onText}
                   placeholder={field.placeholder} aria-invalid={Boolean(errors[field.name])} />
                 <FieldError errors={errors} name={field.name} />
               </label>

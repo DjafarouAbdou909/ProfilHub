@@ -1,90 +1,55 @@
 import { Link } from 'react-router';
 
 import { api } from '../api';
-import { Icon } from '../components/Icon';
-import { ShareCard } from '../components/ShareCard';
-import { Avatar, Card, PageHeader, StatTile } from '../components/ui';
+import { DbIcon } from '../components/layout/icons';
+import { ErrorBox } from '../components/ui';
 import { VerifyBanner } from '../components/VerifyBanner';
 import { useMe } from '../context';
 import { useAsync } from '../useAsync';
+import { Kpis } from './dashboard/Kpis';
+import { ProfileCard } from './dashboard/ProfileCard';
+import { QrCard } from './dashboard/QrCard';
+import { rise } from './dashboard/rise';
+import { ShareCard } from './dashboard/ShareCard';
+import './dashboard.css';
 
-const CHECKLIST = [
-  { key: 'photo_url', label: 'Ajouter une photo' },
-  { key: 'bio', label: 'Écrire une bio' },
-  { key: 'has_cv', label: 'Importer votre CV' },
-  { key: 'email_contact', label: 'Indiquer un email de contact' },
-  { key: 'linkedin', label: 'Ajouter votre LinkedIn' },
-] as const;
+function todayLabel(now: Date) {
+  const label = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 
 export default function Dashboard() {
   const me = useMe();
-  const { profile } = me;
   const stats = useAsync(api.stats);
-  const missing = CHECKLIST.filter((item) => !profile[item.key]);
+  const now = new Date();
+  const greeting = now.getHours() >= 18 || now.getHours() < 5 ? 'Bonsoir,' : 'Bonjour,';
+  const firstName = me.profile.full_name.split(' ')[0] || me.username;
 
   return (
-    <>
-      <PageHeader
-        title={`Bonjour ${profile.full_name.split(' ')[0] || me.username} 👋`}
-        subtitle="Voici l'activité de votre profil."
-        actions={
-          <>
-            <a href={me.profile_url} target="_blank" rel="noopener" className="btn btn-ghost">
-              <Icon name="eye" size={16} /> Voir ma page
-            </a>
-            <Link to="/app/profil" className="btn btn-primary">Modifier mon profil</Link>
-          </>
-        }
-      />
-      <VerifyBanner />
-
-      <div className="stat-grid">
-        <StatTile icon="eye" label="Vues totales" value={stats.data?.total ?? 0} />
-        <StatTile icon="calendar" label="Aujourd'hui" value={stats.data?.aujourd_hui ?? 0} />
-        <StatTile icon="chart" label="7 derniers jours" value={stats.data?.semaine ?? 0} />
-        <StatTile icon="qr" label="Scans QR" value={stats.data?.par_source.qr ?? 0} />
+    <div className="dh">
+      <div className="dh-head dh-rise" style={rise(0)}>
+        <div>
+          <span className="dh-eyebrow">{todayLabel(now)}</span>
+          <h1><span>{greeting}</span> {firstName}</h1>
+          <p>Voici l'activité de votre profil.</p>
+        </div>
+        <div className="dh-head-actions">
+          <a className="dh-btn dh-btn-secondary" href={me.profile_url} target="_blank" rel="noopener">
+            <DbIcon name="eye" />Voir ma page
+          </a>
+          <Link className="dh-btn dh-btn-primary" to="/app/profil">Modifier mon profil</Link>
+        </div>
       </div>
 
-      <div className="grid-2">
-        <Card title="Mon profil" action={<Link to="/app/profil" className="link">Modifier</Link>}>
-          <div className="profile-summary">
-            <Avatar photoUrl={profile.photo_url} initials={profile.initials} size={64} />
-            <div>
-              <strong>{profile.display_name}</strong>
-              <span>{[profile.poste, profile.localisation].filter(Boolean).join(' · ') || 'Poste non renseigné'}</span>
-            </div>
-          </div>
-          <div className="progress-head">
-            <span>Profil complété</span>
-            <strong>{profile.completion_percent}%</strong>
-          </div>
-          <div className="progress"><span style={{ width: `${profile.completion_percent}%` }} /></div>
-          {missing.length > 0 ? (
-            <ul className="checklist">
-              {missing.map((item) => (
-                <li key={item.key}>
-                  <Link to="/app/profil"><Icon name="alert" size={14} /> {item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Votre profil est complet. Bravo !</p>
-          )}
-        </Card>
+      <VerifyBanner style={rise(1)} />
+      {stats.error && <ErrorBox message={stats.error} onRetry={stats.reload} />}
+      <Kpis stats={stats.data} startIndex={2} />
 
-        <Card title="Mon QR code" action={<Link to="/app/qrcode" className="link">Gérer</Link>}>
-          <div className="qr-mini">
-            <img src={me.urls.qr_image} alt="Mon QR code" width={148} height={148} />
-            <div className="qr-mini-actions">
-              <p className="muted">Imprimez-le sur votre badge ou votre CV papier.</p>
-              <a className="btn btn-primary btn-sm" href={me.urls.qr_png}><Icon name="download" size={15} /> PNG</a>
-              <a className="btn btn-ghost btn-sm" href={me.urls.qr_svg}><Icon name="download" size={15} /> SVG</a>
-            </div>
-          </div>
-        </Card>
+      <div className="dh-grid">
+        <ProfileCard me={me} index={6} />
+        <QrCard me={me} index={7} />
+        <ShareCard me={me} index={8} />
       </div>
-
-      <ShareCard me={me} />
-    </>
+    </div>
   );
 }
