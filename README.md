@@ -1,68 +1,82 @@
 # ProfilHub
 
-Digital CV with a QR code: each user gets a public profile page
-(`/u/<username>/`), a QR code pointing to it, visit statistics and a
-contact form for visitors.
+A digital CV platform. Each user gets a public profile page, a QR code that links to it, visit analytics and a visitor contact form.
 
 ## Architecture
 
-- **Django** (`cvqr/` settings, apps `users`, `profiles`, `qr`, `analytics`,
-  `notifications`, `adminpanel`, `api`) serves the public pages, authentication
-  pages and the APIs.
-- **React app** (`frontend/`, Vite + TypeScript) is the logged-in area at `/app/`.
-  It talks to the internal API `/api/app/` with the Django session and CSRF.
-- **Partner API** `/api/v1/` (Django REST Framework), documented at `/api/docs/`.
-  See [docs/API.md](docs/API.md).
-- Uploads go to Cloudinary, emails through Resend, data in PostgreSQL.
+| Component | Stack | Path |
+|---|---|---|
+| Backend, public pages, authentication | Django 6, PostgreSQL | `cvqr/`, `users/`, `profiles/`, `qr/`, `analytics/`, `notifications/`, `adminpanel/` |
+| User area (`/app/`) | React 19, TypeScript, Vite | `frontend/` |
+| Internal API (`/api/app/`) | Django REST Framework, session auth | `api/app_views.py` |
+| Partner API (`/api/v1/`) | Django REST Framework, API keys | `api/views.py` |
+| File storage / email | Cloudinary / Resend | |
 
-## Local setup
+## Requirements
+
+- Python 3.12
+- Node.js 22 (frontend development only)
+
+## Setup
 
 ```bash
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-cat > .env <<'ENV'
-DEBUG=True
-RESEND_API_KEY=...
-CLOUDINARY_CLOUD_NAME=...
-CLOUDINARY_API_KEY=...
-CLOUDINARY_API_SECRET=...
-ENV
+cp .env.example .env
 python manage.py migrate
 python manage.py runserver
 ```
 
-### Frontend
+## Configuration
 
-The production build is committed in `frontend/dist/` so deployment does not
-need Node. **Rebuild and commit it after any change in `frontend/src/`:**
+| Variable | Required | Default |
+|---|---|---|
+| `SECRET_KEY` | yes, unless `DEBUG` | |
+| `DATABASE_URL` | no | `sqlite:///db.sqlite3` |
+| `RESEND_API_KEY` | yes | |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes | |
+| `DEBUG` | no | `False` |
+| `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |
+| `SITE_URL` | no | `https://profilhub.onrender.com` |
+| `ALLOWED_HOSTS` | no | `127.0.0.1,localhost,profilhub.onrender.com` |
+| `CSRF_TRUSTED_ORIGINS` | no | `https://profilhub.onrender.com` |
+| `CLIENT_IP_HEADER` | no | `CF-Connecting-IP` (empty when `DEBUG`) |
+| `SECURE_HSTS_SECONDS` | no | `86400` |
+
+## Frontend
 
 ```bash
 cd frontend
 npm ci
-npm run build      # type-checks, then builds into frontend/dist/app/
-npm run dev        # dev server on :5173, proxying to Django on :8000
+npm run dev     # http://localhost:5173, proxies to Django on :8000
+npm run build   # outputs to frontend/dist/
 ```
 
-## Tests
+`frontend/dist/` is committed and served by Django. Rebuild it with every change to `frontend/src/`.
+
+## Testing
 
 ```bash
 python manage.py test
-cd frontend && npm run typecheck
+npm --prefix frontend run typecheck
 ```
 
-## Deployment (Render)
+## Deployment
 
-Required environment variables: `SECRET_KEY`, `DATABASE_URL`, `RESEND_API_KEY`,
-`DEFAULT_FROM_EMAIL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
-`CLOUDINARY_API_SECRET`. Optional: `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`,
-`SITE_URL`, `CLIENT_IP_HEADER` (default `CF-Connecting-IP`), `SECURE_HSTS_SECONDS`.
-
-The build must run `python manage.py migrate` (and ideally `collectstatic`).
-
-## Partner API keys
+The build step runs:
 
 ```bash
-python manage.py create_api_key "Partner name" --email contact@partner.example
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
 ```
 
-Or create one in the Django admin (*Clés API partenaires*). The key is shown once.
+The start command is `gunicorn cvqr.wsgi`.
+
+## Partner API
+
+Reference: [docs/API.md](docs/API.md). Interactive docs: `/api/docs/`.
+
+```bash
+python manage.py create_api_key "Partner" --email contact@partner.example
+```
