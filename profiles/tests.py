@@ -1,0 +1,95 @@
+from unittest import mock
+
+from django.contrib.auth.models import User
+from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from analytics.models import Scan
+from notifications.models import Notification
+
+from .forms import ProfileForm
+from .views import _vcard_escape
+
+
+class ModifierProfilTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice', password='pw')
+        self.url = reverse('profiles:modifier_profil')
+
+    def test_requires_login(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/auth/login/', response['Location'])
+
+    def test_rejects_non_pdf_cv(self):
+        fake = SimpleUploadedFile('cv.pdf', b'not a pdf', content_type='application/pdf')
+        form = ProfileForm(data={}, files={'cv': fake}, instance=self.user.profile)
+        self.assertFalse(form.is_valid())
+        self.assertIn('cv', form.errors)
+
+    def test_rejects_oversized_cv(self):
+        big = SimpleUploadedFile('cv.pdf', b'%PDF-' + b'0' * (5 * 1024 * 1024), content_type='application/pdf')
+        form = ProfileForm(data={}, files={'cv': big}, instance=self.user.profile)
+        self.assertFalse(form.is_valid())
+
+    @mock.patch('profiles.views.cloudinary.uploader.upload')
+    def test_uploads_valid_cv_and_keeps_photo(self, upload):
+        upload.return_value = {'secure_url': 'https://res.cloudinary.com/demo/raw/upload/cv.pdf'}
+        profile = self.user.profile
+        profile.photo = 'https://res.cloudinary.com/demo/image/upload/avatar.png'
+        profile.save()
+        self.client.force_login(self.user)
+        cv = SimpleUploadedFile('cv.pdf', b'%PDF-1.4 test', content_type='application/pdf')
+        response = self.client.post(self.url, {'full_name': 'Alice', 'cv': cv})
+        self.assertRedirects(response, reverse('profiles:dashboard'))
+        profile.refresh_from_db()
+        self.assertEqual(profile.cv, 'https://res.cloudinary.com/demo/raw/upload/cv.pdf')
+        self.assertEqual(profile.photo, 'https://res.cloudinary.com/demo/image/upload/avatar.png')
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class PagePubliqueTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user('owner', email='owner@example.com')
+        self.url = reverse('profiles:page_publique', args=['owner'])
+
+    def test_repeat_visits_notify_once(self):
+        self.client.get(self.url)
+        self.client.get(self.url)
+        self.assertEqual(Scan.objects.count(), 1)
+        self.assertEqual(Notification.objects.count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_qr_source_is_recorded(self):
+        self.client.get(self.url, {'src': 'qr'})
+        self.assertEqual(Scan.objects.get().source, Scan.SOURCE_QR)
+
+    def test_owner_visit_is_not_tracked(self):
+        self.client.force_login(self.owner)
+        self.client.get(self.url)
+        self.assertFalse(Scan.objects.exists())
+
+
+class VcardTests(TestCase):
+    def test_escapes_special_characters(self):
+        self.assertEqual(_vcard_escape('Abidjan, CI; a\\b\nc'), r'Abidjan\, CI\; a\\b\nc')
+
+    def test_download(self):
+        user = User.objects.create_user('bob')
+        user.profile.localisation = 'Abidjan, CI'
+        user.profile.save()
+        response = self.client.get(reverse('profiles:telecharger_vcard', args=['bob']))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('ADR:;;Abidjan\\, CI;;;;', response.content.decode())
+
+
+class CompletionTests(TestCase):
+    def test_completion_percent(self):
+        profile = User.objects.create_user('carol').profile
+        profile.email_contact = ''
+        self.assertEqual(profile.completion_percent(), 0)
+        profile.bio = 'Bio'
+        profile.linkedin = 'https://linkedin.com/in/carol'
+        self.assertEqual(profile.completion_percent(), 40)

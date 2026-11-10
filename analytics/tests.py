@@ -1,3 +1,72 @@
-from django.test import TestCase
+import json
 
-# Create your tests here.
+from django.contrib.auth.models import User
+from django.core import mail
+from django.core.cache import cache
+from django.test import RequestFactory, TestCase, override_settings
+from django.urls import reverse
+
+from .models import Scan, Visiteur
+from .utils import get_client_ip, get_stats
+
+
+class ClientIpTests(TestCase):
+    def test_invalid_forwarded_for_falls_back_to_remote_addr(self):
+        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='not-an-ip', REMOTE_ADDR='10.0.0.1')
+        self.assertEqual(get_client_ip(request), '10.0.0.1')
+
+    def test_uses_first_forwarded_address(self):
+        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='1.2.3.4, 10.0.0.1')
+        self.assertEqual(get_client_ip(request), '1.2.3.4')
+
+
+class StatsTests(TestCase):
+    def test_counts_by_source_and_day(self):
+        user = User.objects.create_user('alice')
+        Scan.objects.create(user=user, source=Scan.SOURCE_QR)
+        Scan.objects.create(user=user, source=Scan.SOURCE_DIRECT)
+        stats = get_stats(user)
+        self.assertEqual(stats['total'], 2)
+        self.assertEqual(stats['aujourd_hui'], 2)
+        self.assertEqual(stats['par_source'], {'qr': 1, 'direct': 1, 'event': 0})
+        self.assertEqual(len(stats['scans_par_jour']), 30)
+        self.assertEqual(stats['scans_par_jour'][-1]['count'], 2)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class VisiteurEndpointTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user('owner', email='owner@example.com')
+        self.url = reverse('analytics:enregistrer_visiteur', args=['owner'])
+
+    def post(self, payload, **kwargs):
+        return self.client.post(self.url, json.dumps(payload), content_type='application/json', **kwargs)
+
+    def test_valid_submission_is_saved_and_owner_notified(self):
+        response = self.post({'nom': 'Jean <b>', 'telephone': '+225 07 00 00 00'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Visiteur.objects.get().telephone_wa, '22507000000')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/dashboard/stats/visiteurs/', mail.outbox[0].body)
+
+    def test_invalid_payloads_are_rejected(self):
+        self.assertEqual(self.post({'nom': 'x' * 200, 'telephone': 'abc'}).status_code, 400)
+        self.assertEqual(self.post(['not', 'a', 'dict']).status_code, 400)
+        response = self.client.post(self.url, 'not json', content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Visiteur.objects.exists())
+
+    def test_unknown_profile_returns_404(self):
+        url = reverse('analytics:enregistrer_visiteur', args=['nobody'])
+        response = self.client.post(url, '{}', content_type='application/json')
+        self.assertEqual(response.status_code, 404)
+
+    def test_requires_csrf_token(self):
+        self.client = self.client_class(enforce_csrf_checks=True)
+        self.assertEqual(self.post({'nom': 'Jean', 'telephone': '0700000000'}).status_code, 403)
+
+    def test_rate_limited(self):
+        payload = {'nom': 'Jean', 'telephone': '0700000000'}
+        statuses = [self.post(payload).status_code for _ in range(7)]
+        self.assertEqual(statuses, [200] * 5 + [429] * 2)
