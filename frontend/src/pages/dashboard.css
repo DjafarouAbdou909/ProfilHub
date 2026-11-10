@@ -136,13 +136,12 @@
 .dh-soc-t { display: none; }
 
 /* Verification banner (also used on the account page) */
-.dh-verify { display: flex; align-items: center; gap: 16px; margin-bottom: var(--gap); padding: 14px 16px 14px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: inset 3px 0 0 var(--amber-500), var(--sh-1); transition: box-shadow 0.3s; }
+.dh-verify { display: flex; align-items: center; gap: 16px; margin-bottom: var(--gap); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--sh-1); }
 .dh-verify-i { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--amber-100); color: var(--amber-600); }
 .dh-verify-tx { flex: 1; min-width: 0; }
 .dh-verify b { display: block; font-size: 15px; font-weight: 600; }
 .dh-verify p { margin: 1px 0 0; font-size: 14px; color: var(--ink-500); }
 .dh-verify em { font-style: normal; font-weight: 600; word-break: break-all; color: var(--ink-700); }
-.dh-verify.is-ok { box-shadow: inset 3px 0 0 var(--mint-500), var(--sh-1); }
 .dh-verify.is-ok .dh-verify-i { background: var(--mint-100); color: var(--mint-600); }
 
 /* Staggered entrance */
