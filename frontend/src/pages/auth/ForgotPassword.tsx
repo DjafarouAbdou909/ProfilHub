@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
 import { api, ApiError } from '../../api';
-import { Icon } from '../../components/Icon';
 import type { FieldErrors } from '../../types';
-import { Field } from './fields';
+import { AuthField, firstError, missingFields, SubmitButton } from './fields';
+import { MailIcon } from './icons';
 
 export default function ForgotPassword({ sent: initiallySent = false }: { sent?: boolean }) {
   const [email, setEmail] = useState('');
@@ -14,8 +14,9 @@ export default function ForgotPassword({ sent: initiallySent = false }: { sent?:
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    const missing = missingFields({ email }, { email: 'Saisissez votre adresse email.' });
+    if (Object.keys(missing).length) return setErrors(missing);
     setBusy(true);
-    setErrors({});
     try {
       await api.requestPasswordReset(email);
       setSent(true);
@@ -28,29 +29,29 @@ export default function ForgotPassword({ sent: initiallySent = false }: { sent?:
 
   if (sent) {
     return (
-      <div className="auth-result">
-        <span className="result-icon"><Icon name="mail" size={22} /></span>
+      <>
+        <span className="au-result-icon"><MailIcon /></span>
         <h1>Vérifiez vos emails</h1>
-        <p>Si un compte existe avec cette adresse, vous allez recevoir un lien de réinitialisation. Pensez à vérifier vos spams.</p>
-        <Link to="/auth/login" className="btn btn-ghost">Retour à la connexion</Link>
-      </div>
+        <p className="au-lede">
+          Si un compte existe avec cette adresse, vous allez recevoir un lien de réinitialisation.
+          Pensez à vérifier vos spams.
+        </p>
+        <Link to="/auth/login" className="au-btn">Retour à la connexion</Link>
+      </>
     );
   }
 
   return (
     <>
-      <header className="auth-header">
-        <h1>Mot de passe oublié</h1>
-        <p>Entrez votre email pour recevoir un lien de réinitialisation.</p>
-      </header>
-      <form className="auth-form" onSubmit={onSubmit} noValidate>
-        <Field label="Email" name="email" type="email" autoComplete="email" autoFocus required
-          value={email} onChange={(e) => setEmail(e.target.value)} errors={errors} />
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !email}>
-          {busy ? 'Envoi…' : 'Envoyer le lien'}
-        </button>
+      <h1>Mot de passe oublié</h1>
+      <p className="au-lede">Saisissez votre email pour recevoir un lien de réinitialisation.</p>
+      <form className="au-form" onSubmit={onSubmit} noValidate>
+        <AuthField name="email" type="email" label="Email" icon={<MailIcon className="au-lead" />}
+          autoComplete="email" placeholder="vous@exemple.com" autoFocus
+          value={email} onChange={(e) => { setEmail(e.target.value); setErrors({}); }}
+          error={firstError(errors, 'email')} />
+        <SubmitButton busy={busy} label="Envoyer le lien" busyLabel="Envoi…" />
       </form>
-      <p className="auth-switch"><Link to="/auth/login" className="link">Retour à la connexion</Link></p>
     </>
   );
 }

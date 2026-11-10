@@ -256,26 +256,8 @@ button, input, textarea { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- Auth ---------- */
-.auth-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 16px; background: radial-gradient(circle at 50% 0%, var(--brand-50), var(--bg) 60%); }
-.auth-brand { font-size: 1.4rem; }
-.auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 32px; }
-.auth-header { margin-bottom: 20px; }
-.auth-header h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
-.auth-header p { margin-top: 6px; color: var(--ink-2); font-size: 14px; }
-.auth-form { display: grid; gap: 14px; }
-.auth-forgot { justify-self: end; margin-top: -6px; }
-.auth-switch { margin-top: 20px; text-align: center; font-size: 14px; color: var(--ink-2); }
-.auth-result { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.auth-result h1 { font-size: 1.35rem; }
-.auth-result p { color: var(--ink-2); font-size: 14px; margin-bottom: 8px; }
-.result-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--green-50); color: var(--green); }
-.result-icon-error { background: var(--red-50); color: var(--red); }
+/* ---------- Shared ---------- */
 .btn-lg { padding: 12px 20px; font-size: 15px; }
-.password-input { position: relative; display: block; }
-.password-input input { padding-right: 42px; }
-.password-toggle { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--ink-3); cursor: pointer; }
-.password-toggle:hover { color: var(--brand); background: var(--brand-50); }
 
 /* ---------- Landing ---------- */
 .landing { background: var(--surface); min-height: 100vh; }
@@ -319,6 +301,5 @@ button, input, textarea { font: inherit; color: inherit; }
   .features { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
-  .auth-card { padding: 24px 18px; }
   .landing-nav .btn-ghost { display: none; }
 }

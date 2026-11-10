@@ -1,60 +1,75 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link } from 'react-router';
 
 import { api, ApiError } from '../../api';
-import { ErrorBox } from '../../components/ui';
 import type { FieldErrors } from '../../types';
-import { Field, FieldError, PasswordField } from './fields';
+import { AuthField, firstError, focusFirstError, FormAlert, missingFields, SecureNote, SubmitButton } from './fields';
+import { LockIcon, MailIcon, UserIcon } from './icons';
 
-const EMPTY = { username: '', email: '', password1: '', password2: '' };
+const REQUIRED = {
+  username: "Choisissez un nom d'utilisateur.",
+  email: 'Saisissez votre adresse email.',
+  password1: 'Choisissez un mot de passe.',
+  password2: 'Confirmez votre mot de passe.',
+};
 
 export default function Signup() {
-  const [values, setValues] = useState(EMPTY);
+  const [values, setValues] = useState({ username: '', email: '', password1: '', password2: '' });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [error, setError] = useState<string | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const onChange = (event: ChangeEvent<HTMLInputElement>) =>
-    setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setValues((v) => ({ ...v, [name]: value }));
+    if (value.trim()) setErrors(({ [name]: _, ...rest }) => rest);
+    setAlert(null);
+  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    const missing = missingFields(values, REQUIRED);
+    if (Object.keys(missing).length) {
+      setErrors(missing);
+      focusFirstError(missing);
+      return;
+    }
     setBusy(true);
-    setErrors({});
-    setError(null);
     try {
       const { next } = await api.signup(values);
       window.location.assign(next);
     } catch (err) {
-      if (err instanceof ApiError && Object.keys(err.fieldErrors).length) setErrors(err.fieldErrors);
-      else setError(err instanceof Error ? err.message : 'Inscription impossible.');
+      if (err instanceof ApiError && Object.keys(err.fieldErrors).length) {
+        setErrors(err.fieldErrors);
+        focusFirstError(err.fieldErrors);
+        setAlert(firstError(err.fieldErrors, '__all__') ?? null);
+      } else {
+        setAlert(err instanceof Error ? err.message : 'Inscription impossible.');
+      }
       setBusy(false);
     }
   };
 
   return (
     <>
-      <header className="auth-header">
-        <h1>Créer un compte</h1>
-        <p>Votre CV en ligne et votre QR code en deux minutes.</p>
-      </header>
-      {error && <ErrorBox message={error} />}
-      <form className="auth-form" onSubmit={onSubmit} noValidate>
-        <FieldError errors={errors} name="__all__" />
-        <Field label="Nom d'utilisateur" name="username" autoComplete="username" required maxLength={150}
-          value={values.username} onChange={onChange} errors={errors} />
-        <Field label="Email" name="email" type="email" autoComplete="email" required
-          value={values.email} onChange={onChange} errors={errors} />
-        <PasswordField label="Mot de passe" name="password1" autoComplete="new-password" required
-          value={values.password1} onChange={onChange} errors={errors} />
-        <PasswordField label="Confirmer le mot de passe" name="password2" autoComplete="new-password" required
-          value={values.password2} onChange={onChange} errors={errors} />
-        <p className="hint">8 caractères minimum, pas uniquement des chiffres.</p>
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
-          {busy ? 'Création…' : 'Créer mon compte'}
-        </button>
+      <h1>Créer votre compte</h1>
+      <p className="au-lede">Votre CV en ligne et votre QR code en deux minutes.</p>
+      <form className="au-form" onSubmit={onSubmit} noValidate>
+        <FormAlert message={alert} />
+        <AuthField name="username" label="Nom d'utilisateur" icon={<UserIcon className="au-lead" />}
+          autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="ex. amara.kone" maxLength={150}
+          value={values.username} onChange={onChange} error={firstError(errors, 'username')} />
+        <AuthField name="email" type="email" label="Email" icon={<MailIcon className="au-lead" />}
+          autoComplete="email" placeholder="vous@exemple.com"
+          value={values.email} onChange={onChange} error={firstError(errors, 'email')} />
+        <AuthField name="password1" type="password" label="Mot de passe" icon={<LockIcon className="au-lead" />}
+          autoComplete="new-password" placeholder="8 caractères minimum"
+          value={values.password1} onChange={onChange} error={firstError(errors, 'password1')} />
+        <AuthField name="password2" type="password" label="Confirmer le mot de passe" icon={<LockIcon className="au-lead" />}
+          autoComplete="new-password" placeholder="Retapez le mot de passe"
+          value={values.password2} onChange={onChange} error={firstError(errors, 'password2')} />
+        <SubmitButton busy={busy} label="Créer mon compte" busyLabel="Création…" />
+        <SecureNote />
       </form>
-      <p className="auth-switch">Déjà un compte ? <Link to="/auth/login" className="link">Se connecter</Link></p>
     </>
   );
 }
