@@ -119,7 +119,8 @@ SECURE_CSP = {
     'script-src': [CSP.SELF, CSP.NONCE],
     'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
     'font-src': [CSP.SELF, 'data:', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
-    'img-src': [CSP.SELF, 'data:', 'https://res.cloudinary.com'],
+    # blob: lets the profile form preview a photo before it is uploaded.
+    'img-src': [CSP.SELF, 'data:', 'blob:', 'https://res.cloudinary.com'],
     'frame-src': ['https://docs.google.com'],
     'connect-src': [CSP.SELF],
     'object-src': [CSP.NONE],

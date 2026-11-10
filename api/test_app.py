@@ -50,6 +50,7 @@ class AppApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('linkedin', response.json()['errors'])
 
+    @override_settings(CLOUDINARY_STORAGE={'CLOUD_NAME': 'demo', 'API_KEY': 'k', 'API_SECRET': 's'})
     @mock.patch('profiles.services.cloudinary.uploader.upload')
     def test_upload_cv_multipart(self, upload):
         upload.return_value = {'secure_url': 'https://res.cloudinary.com/demo/raw/upload/cv.pdf'}
@@ -59,6 +60,27 @@ class AppApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertTrue(response.json()['has_cv'])
+
+    def upload_cv(self):
+        cv = SimpleUploadedFile('cv.pdf', b'%PDF-1.4 test', content_type='application/pdf')
+        return self.client.patch(
+            self.url('profile'), encode_multipart(BOUNDARY, {'poste': 'CTO', 'cv': cv}), content_type=MULTIPART_CONTENT,
+        )
+
+    @override_settings(CLOUDINARY_STORAGE={'CLOUD_NAME': '', 'API_KEY': '', 'API_SECRET': ''})
+    def test_upload_without_cloudinary_keys_explains_the_problem(self):
+        response = self.upload_cv()
+        self.assertEqual(response.status_code, 502)
+        self.assertIn('Cloudinary', response.json()['detail'])
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.poste, '')
+
+    @override_settings(CLOUDINARY_STORAGE={'CLOUD_NAME': 'demo', 'API_KEY': 'k', 'API_SECRET': 's'})
+    @mock.patch('profiles.services.cloudinary.uploader.upload', side_effect=ConnectionError('network down'))
+    def test_upload_network_error_is_not_a_500(self, upload):
+        response = self.upload_cv()
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(response.json()['detail'], "L'envoi du fichier a échoué. Veuillez réessayer.")
 
     def test_stats_visitors_notifications(self):
         Scan.objects.create(user=self.user, source=Scan.SOURCE_QR)

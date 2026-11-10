@@ -35,6 +35,7 @@ class ModifierProfilTests(TestCase):
         form = ProfileForm(data={}, files={'cv': big}, instance=self.user.profile)
         self.assertFalse(form.is_valid())
 
+    @override_settings(CLOUDINARY_STORAGE={'CLOUD_NAME': 'demo', 'API_KEY': 'k', 'API_SECRET': 's'})
     @mock.patch('profiles.services.cloudinary.uploader.upload')
     def test_uploads_valid_cv_and_keeps_photo(self, upload):
         upload.return_value = {'secure_url': 'https://res.cloudinary.com/demo/raw/upload/cv.pdf'}
