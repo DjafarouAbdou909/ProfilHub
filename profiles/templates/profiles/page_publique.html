@@ -43,7 +43,7 @@
         <div class="actions">
 
           {% if profile.has_cv %}
-            <button onclick="toggleCV(this)" class="action-link action-primary">
+            <button type="button" onclick="toggleCV(this)" class="action-link action-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               Prévisualiser le CV (PDF)
             </button>
@@ -53,7 +53,7 @@
                 <span>CV · {{ profile.get_display_name }}</span>
                 <a href="{% url 'profiles:telecharger_cv' user_profil.username %}">Télécharger</a>
               </div>
-              <iframe src="https://docs.google.com/viewer?url={{ profile.cv }}&embedded=true" style="width:100%;height:500px;border:none;"></iframe>
+              <iframe data-src="https://docs.google.com/viewer?url={{ profile.cv|urlencode:'' }}&amp;embedded=true" title="Aperçu du CV" style="width:100%;height:500px;border:none;">
                 <p style="padding:20px;text-align:center;font-size:13px;color:#888;">
                   Votre navigateur ne supporte pas l'aperçu PDF.
                   <a href="{% url 'profiles:telecharger_cv' user_profil.username %}">Télécharger le CV</a>
@@ -77,6 +77,11 @@
             </a>
           {% endif %}
 
+          <a href="{% url 'profiles:telecharger_vcard' user_profil.username %}" class="action-link action-secondary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            Ajouter aux contacts
+          </a>
+
         </div>
 
         {% if profile.linkedin or profile.github or profile.portfolio %}
@@ -94,9 +99,6 @@
         {% endif %}
 
         <div class="footer-info">
-          {% if stats.total > 0 %}
-            
-          {% endif %}
           <p>Profil partagé via <a href="{% url 'profiles:accueil' %}">ProfilHub</a></p>
         </div>
 
@@ -105,18 +107,13 @@
   </div>
 </div>
 
-</div>
-    </div>
-  </div>
-</div>
-
-{% if not request.user.is_authenticated or request.user != user_profil %}
+{% if request.user != user_profil %}
 <div id="popup-visiteur" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <h3 style="font-size:16px;font-weight:700;color:#1a1a2e;text-align:center;">Qui êtes-vous ?</h3>
-      <button onclick="fermerPopup()" style="background:none;border:none;cursor:pointer;font-size:18px;color:#9ca3af;line-height:1;">✕</button>
+      <button type="button" onclick="fermerPopup()" aria-label="Fermer" style="background:none;border:none;cursor:pointer;font-size:18px;color:#9ca3af;line-height:1;">✕</button>
     </div>
 
     <p style="font-size:13px;color:#6b7280;margin-bottom:20px;line-height:1.6;">
@@ -125,22 +122,22 @@
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Nom complet *</label>
-      <input id="v-nom" type="text" placeholder="Votre nom complt" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-nom" type="text" placeholder="Votre nom complet" maxlength="100" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
     </div>
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Téléphone *</label>
-      <input id="v-tel" type="tel" placeholder="+225 07 00 00 00 00" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-tel" type="tel" maxlength="20" placeholder="+225 07 00 00 00 00" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
     </div>
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Email <span style="color:#9ca3af;font-weight:400;">(facultatif)</span></label>
-      <input id="v-email" type="email" placeholder="votremail@gmai.com" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-email" type="email" placeholder="votremail@gmail.com" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
     </div>
 
     <div style="margin-bottom:20px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Message <span style="color:#9ca3af;font-weight:400;">(facultatif)</span></label>
-      <textarea id="v-message" placeholder="Bonjour, je suis recruteur chez..." style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;resize:none;height:70px;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"></textarea>
+      <textarea id="v-message" maxlength="1000" placeholder="Bonjour, je suis recruteur chez..." style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;resize:none;height:70px;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"></textarea>
     </div>
 
     <p id="v-erreur" style="font-size:12px;color:#dc2626;margin-bottom:10px;display:none;">⚠ Veuillez remplir le nom et le téléphone.</p>
@@ -164,6 +161,8 @@
 function toggleCV(btn) {
   const preview = document.getElementById('cv-preview');
   if (preview.style.display === 'none') {
+    const frame = preview.querySelector('iframe');
+    if (!frame.src) frame.src = frame.dataset.src;
     preview.style.display = 'block';
     btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Fermer l'aperçu`;
   } else {
@@ -175,8 +174,8 @@ function toggleCV(btn) {
 {% if request.user.is_authenticated and request.user != user_profil %}
 setTimeout(() => {
   document.getElementById('popup-visiteur').style.display = 'flex';
-  document.getElementById('v-nom').value = '{{ request.user.profile.get_display_name }}';
-  document.getElementById('v-email').value = '{{ request.user.email }}';
+  document.getElementById('v-nom').value = '{{ request.user.profile.get_display_name|escapejs }}';
+  document.getElementById('v-email').value = '{{ request.user.email|escapejs }}';
 }, 4000);
 {% elif not request.user.is_authenticated %}
 setTimeout(() => {
