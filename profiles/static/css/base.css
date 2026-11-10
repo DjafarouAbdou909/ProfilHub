@@ -332,3 +332,8 @@ main { min-height: calc(100vh - var(--nav-h)); }
 
   .alert-close { align-self: flex-end; }
 }
+/* Logout is a POST form; keep its button looking like the surrounding links. */
+.logout-form { display: contents; }
+.logout-form button { font-family: inherit; cursor: pointer; }
+button.nav-item,
+button.mobile-link { background: transparent; border: 0; width: 100%; text-align: left; }

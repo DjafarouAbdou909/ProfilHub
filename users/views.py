@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .forms import InscriptionForm, ConnexionForm
 from .models import EmailVerificationToken
@@ -64,7 +65,7 @@ def connexion(request):
     return render(request, 'users/connexion.html', {'form': form})
 
 
-@login_required
+@require_POST
 def deconnexion(request):
     logout(request)
     messages.info(request, 'Vous avez été déconnecté.')

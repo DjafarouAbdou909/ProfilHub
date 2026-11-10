@@ -30,7 +30,7 @@
             <i class="fas fa-bell"></i>
             <span id="notif-badge"></span>
           </a>
-          <a href="{% url 'users:deconnexion' %}" class="btn btn-accent">Déconnexion</a>
+          {% include "includes/logout_button.html" with classes="btn btn-accent" content="Déconnexion" %}
         {% else %}
           <a href="{% url 'users:connexion' %}" class="btn btn-outline-accent">Connexion</a>
           <a href="{% url 'users:inscription' %}" class="btn btn-accent">S'inscrire</a>
@@ -48,9 +48,12 @@
             <i class="fas fa-bell"></i> Notifications
             <span id="notif-badge-mobile"></span>
           </a>
-          <a href="{% url 'users:deconnexion' %}" class="mobile-link mobile-link-danger">
-            <i class="fas fa-sign-out-alt"></i> Déconnexion
-          </a>
+          <form method="post" action="{% url 'users:deconnexion' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="mobile-link mobile-link-danger">
+              <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </button>
+          </form>
         {% else %}
           <a href="{% url 'users:connexion' %}" class="mobile-link">
             <i class="fas fa-sign-in-alt"></i> Connexion

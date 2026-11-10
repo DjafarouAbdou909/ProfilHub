@@ -31,3 +31,22 @@ class InscriptionFormTests(TestCase):
         })
         self.assertFalse(form.is_valid())
         self.assertIn('email', form.errors)
+
+
+class DeconnexionTests(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_user('alice'))
+        self.url = reverse('users:deconnexion')
+
+    def test_get_does_not_log_out(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_post_logs_out(self):
+        self.assertRedirects(self.client.post(self.url), reverse('profiles:accueil'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_logout_requires_csrf_token(self):
+        client = self.client_class(enforce_csrf_checks=True)
+        client.force_login(User.objects.get(username='alice'))
+        self.assertEqual(client.post(self.url).status_code, 403)

@@ -78,7 +78,7 @@ svg.icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-w
 <div class="topbar">
   <div class="logo">Profil<span>Hub</span></div>
   <div style="display:flex;gap:8px;">
-    <a href="{% url 'users:deconnexion' %}" class="btn-ghost">Déconnexion</a>
+    {% include "includes/logout_button.html" with classes="btn-ghost" content="Déconnexion" %}
   </div>
 </div>
 
