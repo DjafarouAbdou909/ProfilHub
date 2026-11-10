@@ -62,7 +62,7 @@ def _error(message, status):
 
 @require_POST
 def enregistrer_visiteur(request, username):
-    user = User.objects.filter(username=username).first()
+    user = User.objects.filter(username=username, is_active=True).first()
     if user is None:
         return _error('Profil introuvable.', 404)
 

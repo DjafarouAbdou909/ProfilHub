@@ -29,7 +29,7 @@ def accueil(request):
 
 
 def page_publique(request, username):
-    user = get_object_or_404(User, username=username)
+    user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
 
     if request.user != user:
@@ -113,7 +113,7 @@ def _upload_to_cloudinary(file, public_id, **options):
 
 
 def telecharger_cv(request, username):
-    user = get_object_or_404(User, username=username)
+    user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
     cv_url = str(profile.cv or '')
     if not cv_url.startswith('https://'):
@@ -135,7 +135,7 @@ def _vcard_escape(value):
 
 
 def telecharger_vcard(request, username):
-    user = get_object_or_404(User, username=username)
+    user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
     display_name = profile.get_display_name()
     nom_parts = display_name.split(' ', 1)

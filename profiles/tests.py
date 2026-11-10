@@ -115,3 +115,12 @@ class CompletionTests(TestCase):
         profile.bio = 'Bio'
         profile.linkedin = 'https://linkedin.com/in/carol'
         self.assertEqual(profile.completion_percent(), 40)
+
+
+class InactiveUserTests(TestCase):
+    def test_deactivated_profile_is_not_public(self):
+        user = User.objects.create_user('eve', is_active=False)
+        for name in ('page_publique', 'telecharger_cv', 'telecharger_vcard'):
+            self.assertEqual(self.client.get(reverse(f'profiles:{name}', args=[user.username])).status_code, 404)
+        url = reverse('analytics:enregistrer_visiteur', args=[user.username])
+        self.assertEqual(self.client.post(url, '{}', content_type='application/json').status_code, 404)
