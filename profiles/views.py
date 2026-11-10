@@ -10,7 +10,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Profile
-from .forms import ProfileForm
+from .forms import MAX_PROFILE_REQUEST_SIZE, ProfileForm
 from analytics.models import Scan
 from analytics.utils import enregistrer_scan
 from users.models import EmailVerificationToken
@@ -73,6 +73,15 @@ def dashboard(request):
 def modifier_profil(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
+        # Reject oversized bodies before Django reads and buffers the upload.
+        try:
+            content_length = int(request.META.get('CONTENT_LENGTH') or 0)
+        except ValueError:
+            content_length = 0
+        if content_length > MAX_PROFILE_REQUEST_SIZE:
+            messages.error(request, 'Fichiers trop volumineux (photo 2 Mo, CV 5 Mo maximum).')
+            form = ProfileForm(instance=profile)
+            return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile}, status=413)
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             instance = form.save(commit=False)

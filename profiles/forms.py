@@ -1,4 +1,8 @@
+import io
+
 from django import forms
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image, ImageOps
 
 from .models import Profile
 
@@ -6,6 +10,26 @@ MAX_PHOTO_SIZE = 2 * 1024 * 1024
 MAX_CV_SIZE = 5 * 1024 * 1024
 ALLOWED_PHOTO_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
 ALLOWED_PHOTO_FORMATS = {'JPEG', 'PNG', 'WEBP'}
+MAX_PHOTO_PIXELS = 25_000_000
+# Whole request body limit for the profile form (photo + CV + fields).
+MAX_PROFILE_REQUEST_SIZE = MAX_PHOTO_SIZE + MAX_CV_SIZE + 1024 * 1024
+
+
+def strip_image_metadata(photo):
+    """Re-encode the image so EXIF data (GPS position, device...) is dropped."""
+    photo.seek(0)
+    with Image.open(photo) as img:
+        image_format = img.format
+        icc_profile = img.info.get('icc_profile')
+        img = ImageOps.exif_transpose(img)
+        if image_format == 'JPEG' and img.mode not in ('RGB', 'L'):
+            img = img.convert('RGB')
+        options = {'quality': 90} if image_format in ('JPEG', 'WEBP') else {}
+        if icc_profile:
+            options['icc_profile'] = icc_profile
+        buffer = io.BytesIO()
+        img.save(buffer, format=image_format, **options)
+    return SimpleUploadedFile(photo.name, buffer.getvalue(), content_type=photo.content_type)
 
 
 class ProfileForm(forms.ModelForm):
@@ -97,4 +121,10 @@ class ProfileForm(forms.ModelForm):
             raise forms.ValidationError('Formats acceptés : JPG, PNG, WEBP.')
         if photo.size > MAX_PHOTO_SIZE:
             raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
-        return photo
+        width, height = photo.image.size
+        if width * height > MAX_PHOTO_PIXELS:
+            raise forms.ValidationError("L'image est trop grande (25 mégapixels maximum).")
+        try:
+            return strip_image_metadata(photo)
+        except (OSError, ValueError, Image.DecompressionBombError):
+            raise forms.ValidationError("Cette image n'a pas pu être lue.")

@@ -1,3 +1,4 @@
+import io
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -124,3 +125,35 @@ class InactiveUserTests(TestCase):
             self.assertEqual(self.client.get(reverse(f'profiles:{name}', args=[user.username])).status_code, 404)
         url = reverse('analytics:enregistrer_visiteur', args=[user.username])
         self.assertEqual(self.client.post(url, '{}', content_type='application/json').status_code, 404)
+
+
+class PhotoUploadTests(TestCase):
+    def make_jpeg_with_gps(self):
+        from PIL import Image
+        img = Image.new('RGB', (40, 30), 'red')
+        exif = Image.Exif()
+        exif[0x8825] = {2: (5.0, 20.0, 0.0)}  # GPSInfo: latitude
+        exif[0x010F] = 'CameraMaker'
+        buffer = io.BytesIO()
+        img.save(buffer, format='JPEG', exif=exif)
+        return SimpleUploadedFile('me.jpg', buffer.getvalue(), content_type='image/jpeg')
+
+    def test_photo_metadata_is_stripped(self):
+        from PIL import Image
+        profile = User.objects.create_user('frank').profile
+        form = ProfileForm(data={}, files={'photo': self.make_jpeg_with_gps()}, instance=profile)
+        self.assertTrue(form.is_valid(), form.errors)
+        cleaned = form.cleaned_data['photo']
+        cleaned.seek(0)
+        with Image.open(cleaned) as img:
+            self.assertEqual(dict(img.getexif()), {})
+            self.assertEqual(img.size, (40, 30))
+
+    def test_oversized_request_is_rejected_early(self):
+        user = User.objects.create_user('gina')
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse('profiles:modifier_profil'), {'full_name': 'x'},
+            CONTENT_LENGTH=str(20 * 1024 * 1024),
+        )
+        self.assertEqual(response.status_code, 413)
