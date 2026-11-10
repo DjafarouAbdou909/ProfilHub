@@ -4,6 +4,10 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/profile_public.css' %}">
+<style>
+  #popup-visiteur input:focus, #popup-visiteur textarea:focus { border-color: #1558A8 !important; }
+  #v-submit:hover { background: #1976D2 !important; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -43,7 +47,7 @@
         <div class="actions">
 
           {% if profile.has_cv %}
-            <button type="button" onclick="toggleCV(this)" class="action-link action-primary">
+            <button type="button" id="toggle-cv-btn" class="action-link action-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               Prévisualiser le CV (PDF)
             </button>
@@ -113,7 +117,7 @@
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <h3 style="font-size:16px;font-weight:700;color:#1a1a2e;text-align:center;">Qui êtes-vous ?</h3>
-      <button type="button" onclick="fermerPopup()" aria-label="Fermer" style="background:none;border:none;cursor:pointer;font-size:18px;color:#9ca3af;line-height:1;">✕</button>
+      <button type="button" class="popup-close" aria-label="Fermer" style="background:none;border:none;cursor:pointer;font-size:18px;color:#9ca3af;line-height:1;">✕</button>
     </div>
 
     <p style="font-size:13px;color:#6b7280;margin-bottom:20px;line-height:1.6;">
@@ -122,31 +126,31 @@
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Nom complet *</label>
-      <input id="v-nom" type="text" placeholder="Votre nom complet" maxlength="100" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-nom" type="text" placeholder="Votre nom complet" maxlength="100" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;"/>
     </div>
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Téléphone *</label>
-      <input id="v-tel" type="tel" maxlength="20" placeholder="+225 07 00 00 00 00" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-tel" type="tel" maxlength="20" placeholder="+225 07 00 00 00 00" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;"/>
     </div>
 
     <div style="margin-bottom:12px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Email <span style="color:#9ca3af;font-weight:400;">(facultatif)</span></label>
-      <input id="v-email" type="email" placeholder="votremail@gmail.com" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"/>
+      <input id="v-email" type="email" placeholder="votremail@gmail.com" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;transition:border-color 0.2s;"/>
     </div>
 
     <div style="margin-bottom:20px;">
       <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">Message <span style="color:#9ca3af;font-weight:400;">(facultatif)</span></label>
-      <textarea id="v-message" maxlength="1000" placeholder="Bonjour, je suis recruteur chez..." style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;resize:none;height:70px;transition:border-color 0.2s;" onfocus="this.style.borderColor='#1558A8'" onblur="this.style.borderColor='#e2e8f5'"></textarea>
+      <textarea id="v-message" maxlength="1000" placeholder="Bonjour, je suis recruteur chez..." style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f5;border-radius:8px;font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;resize:none;height:70px;transition:border-color 0.2s;"></textarea>
     </div>
 
     <p id="v-erreur" style="font-size:12px;color:#dc2626;margin-bottom:10px;display:none;">⚠ Veuillez remplir le nom et le téléphone.</p>
 
     <div style="display:flex;gap:8px;">
-      <button onclick="fermerPopup()" style="flex:1;padding:11px;border:1.5px solid #e2e8f5;border-radius:8px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#6b7280;font-family:inherit;">
+      <button type="button" class="popup-close" style="flex:1;padding:11px;border:1.5px solid #e2e8f5;border-radius:8px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#6b7280;font-family:inherit;">
         Passer
       </button>
-      <button id="v-submit" onclick="envoyerInfos()" style="flex:2;padding:11px;border:none;border-radius:8px;background:#1558A8;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.2s;" onmouseover="this.style.background='#1976D2'" onmouseout="this.style.background='#1558A8'">
+      <button type="button" id="v-submit" style="flex:2;padding:11px;border:none;border-radius:8px;background:#1558A8;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.2s;">
         Envoyer mes coordonnées
       </button>
     </div>
@@ -157,7 +161,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 function toggleCV(btn) {
   const preview = document.getElementById('cv-preview');
   if (preview.style.display === 'none') {
@@ -229,5 +233,9 @@ function envoyerInfos() {
     btn.disabled = false;
   });
 }
+
+document.getElementById('toggle-cv-btn')?.addEventListener('click', (e) => toggleCV(e.currentTarget));
+document.querySelectorAll('.popup-close').forEach((b) => b.addEventListener('click', fermerPopup));
+document.getElementById('v-submit')?.addEventListener('click', envoyerInfos);
 </script>
 {% endblock %}

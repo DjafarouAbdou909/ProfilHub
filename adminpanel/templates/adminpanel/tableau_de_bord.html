@@ -4,6 +4,8 @@
 
 {% block extra_css %}
 <style>
+  .user-row { transition: background 0.15s; }
+  .user-row:hover { background: var(--surface); }
   .admin-page { padding: 40px 0 70px; }
   .page-header { margin-bottom: 32px; }
   .page-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; }
@@ -88,7 +90,7 @@
         <div class="card p-4">
           <div class="section-label">Derniers inscrits</div>
           {% for user in derniers_inscrits %}
-            <a href="{% url 'adminpanel:detail_user' user.id %}" style="display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid var(--border);text-decoration:none;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+            <a href="{% url 'adminpanel:detail_user' user.id %}" style="display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid var(--border);text-decoration:none;border-radius:8px;transition:background 0.15s;" class="user-row">
               <div class="user-avatar">{{ user.username|slice:":2"|upper }}</div>
               <div class="user-info">
                 <div class="user-name">{{ user.username }}</div>
@@ -113,7 +115,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/chart-4.4.0.umd.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 const labels = [{% for d in inscriptions_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];
 const data   = [{% for d in inscriptions_par_jour %}{{ d.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
 

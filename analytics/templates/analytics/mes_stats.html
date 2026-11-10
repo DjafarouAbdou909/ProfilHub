@@ -137,7 +137,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/chart-4.4.0.umd.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 {% if stats.total > 0 %}
 const labels = [{% for d in stats.scans_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];
 const data   = [{% for d in stats.scans_par_jour %}{{ d.count }}{% if not forloop.last %},{% endif %}{% endfor %}];

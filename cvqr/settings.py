@@ -79,6 +79,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.template.context_processors.csp',
             ],
         },
     },
@@ -100,11 +101,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Content Security Policy. Inline scripts and event handlers are still used by
-# the templates, hence 'unsafe-inline'; every external origin is allowlisted.
+# Content Security Policy. Inline scripts must carry the per-request nonce
+# ({{ csp_nonce }}) and inline event handlers are not allowed. Inline style
+# attributes are still permitted.
 SECURE_CSP = {
     'default-src': [CSP.SELF],
-    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'script-src': [CSP.SELF, CSP.NONCE],
     'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
     'font-src': [CSP.SELF, 'data:', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
     'img-src': [CSP.SELF, 'data:', 'https://res.cloudinary.com'],
