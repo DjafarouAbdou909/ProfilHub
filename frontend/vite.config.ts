@@ -1,12 +1,25 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
-// The built app is served by Django as static files under /static/app/.
-// In development, `npm run dev` proxies API and auth routes to Django.
-const DJANGO = 'http://127.0.0.1:8000';
+const DJANGO_URL = process.env.DJANGO_URL ?? 'http://127.0.0.1:8000';
+const PROXIED_PATHS = ['/api', '/auth', '/dashboard/qrcode', '/u', '/static', '/media', '/mypanel', '/petit@'];
+
+// The app lives under /app/; send the dev server root there.
+const redirectRootToApp: Plugin = {
+  name: 'redirect-root-to-app',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url === '/' || req.url === '/app') {
+        res.writeHead(302, { Location: '/app/' }).end();
+        return;
+      }
+      next();
+    });
+  },
+};
 
 export default defineConfig(({ command }) => ({
-  plugins: [react()],
+  plugins: [react(), redirectRootToApp],
   base: command === 'build' ? '/static/app/' : '/',
   build: {
     outDir: 'dist/app',
@@ -15,10 +28,7 @@ export default defineConfig(({ command }) => ({
     rollupOptions: { input: 'src/main.tsx' },
   },
   server: {
-    proxy: Object.fromEntries(
-      ['/api', '/auth', '/dashboard/qrcode', '/u', '/static', '/media', '/mypanel', '/petit@'].map(
-        (path) => [path, DJANGO],
-      ),
-    ),
+    open: '/app/',
+    proxy: Object.fromEntries(PROXIED_PATHS.map((path) => [path, DJANGO_URL])),
   },
 }));

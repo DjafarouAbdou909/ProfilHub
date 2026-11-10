@@ -48,8 +48,14 @@ python manage.py runserver
 ```bash
 cd frontend
 npm ci
-npm run dev     # http://localhost:5173, proxies to Django on :8000
+npm run dev     # http://localhost:5173/app/
 npm run build   # outputs to frontend/dist/
+```
+
+The dev server proxies API and auth requests to Django at `DJANGO_URL` (default `http://127.0.0.1:8000`):
+
+```bash
+DJANGO_URL=http://127.0.0.1:8082 npm run dev
 ```
 
 `frontend/dist/` is committed and served by Django. Rebuild it with every change to `frontend/src/`.
