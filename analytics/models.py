@@ -41,11 +41,13 @@ class Visiteur(models.Model):
     telephone = models.CharField('Telephone', max_length=20)
     email = models.EmailField('Email', blank=True, null=True)
     message = models.TextField('Message', blank=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = 'Visiteur identifie'
         ordering = ['-created_at']
+        indexes = [models.Index(fields=['user', 'ip_address', 'created_at'])]
 
     def __str__(self):
         return f'{self.nom} a visite {self.user.username}'

@@ -2,7 +2,6 @@ import json
 
 from django.contrib.auth.models import User
 from django.core import mail
-from django.core.cache import cache
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
@@ -36,7 +35,6 @@ class StatsTests(TestCase):
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
 class VisiteurEndpointTests(TestCase):
     def setUp(self):
-        cache.clear()
         self.owner = User.objects.create_user('owner', email='owner@example.com')
         self.url = reverse('analytics:enregistrer_visiteur', args=['owner'])
 

@@ -5,7 +5,6 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db.models import Count, Q
 from django.http import JsonResponse
@@ -24,7 +23,7 @@ from .utils import get_client_ip, get_stats
 logger = logging.getLogger(__name__)
 
 VISITOR_RATE_LIMIT = 5
-VISITOR_RATE_WINDOW = 60 * 60
+VISITOR_RATE_WINDOW = timedelta(hours=1)
 
 
 @login_required
@@ -49,15 +48,12 @@ def mes_visiteurs(request):
     })
 
 
-def _is_rate_limited(request, username):
-    key = f'visiteur:{get_client_ip(request)}:{username}'
-    cache.add(key, 0, VISITOR_RATE_WINDOW)
-    try:
-        count = cache.incr(key)
-    except ValueError:
-        cache.set(key, 1, VISITOR_RATE_WINDOW)
-        count = 1
-    return count > VISITOR_RATE_LIMIT
+def _is_rate_limited(user, ip):
+    """Limit submissions per IP and profile. Stored in the database so the
+    limit holds across all application workers."""
+    since = timezone.now() - VISITOR_RATE_WINDOW
+    recent = Visiteur.objects.filter(user=user, ip_address=ip, created_at__gte=since)
+    return recent.count() >= VISITOR_RATE_LIMIT
 
 
 def _error(message, status):
@@ -84,11 +80,13 @@ def enregistrer_visiteur(request, username):
     if not form.is_valid():
         return JsonResponse({'status': 'error', 'errors': form.errors}, status=400)
 
-    if _is_rate_limited(request, username):
+    ip = get_client_ip(request)
+    if _is_rate_limited(user, ip):
         return _error('Trop de tentatives. Réessayez plus tard.', 429)
 
     visiteur = form.save(commit=False)
     visiteur.user = user
+    visiteur.ip_address = ip
     visiteur.email = visiteur.email or None
     visiteur.save()
     _notifier_proprietaire(user, visiteur)
