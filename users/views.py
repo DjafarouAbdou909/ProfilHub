@@ -1,15 +1,22 @@
-import uuid
 import logging
-from django.shortcuts import render, redirect
+import uuid
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
+from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+
 from .forms import InscriptionForm, ConnexionForm
 from .models import EmailVerificationToken
 from .email_utils import envoyer_email_verification
 
 logger = logging.getLogger(__name__)
+
+RESEND_COOLDOWN = timedelta(minutes=1)
 
 
 def inscription(request):
@@ -41,7 +48,13 @@ def connexion(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            next_url = request.GET.get('next', 'profiles:dashboard')
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if not url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                next_url = settings.LOGIN_REDIRECT_URL
             return redirect(next_url)
         else:
             messages.error(request, 'Identifiants incorrects.')
@@ -82,6 +95,14 @@ def verifier_email(request, token):
 @login_required
 def renvoyer_verification(request):
     token_obj, created = EmailVerificationToken.objects.get_or_create(user=request.user)
+
+    if token_obj.verified:
+        messages.info(request, 'Votre compte est déjà vérifié.')
+        return redirect('profiles:dashboard')
+
+    if not created and timezone.now() - token_obj.created_at < RESEND_COOLDOWN:
+        messages.error(request, 'Veuillez patienter une minute avant de redemander un email.')
+        return redirect('profiles:dashboard')
 
     if not created:
         token_obj.token = uuid.uuid4()
