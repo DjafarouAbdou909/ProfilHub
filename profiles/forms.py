@@ -1,14 +1,31 @@
 from django import forms
+
 from .models import Profile
+
+MAX_PHOTO_SIZE = 2 * 1024 * 1024
+MAX_CV_SIZE = 5 * 1024 * 1024
+ALLOWED_PHOTO_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
+ALLOWED_PHOTO_FORMATS = {'JPEG', 'PNG', 'WEBP'}
 
 
 class ProfileForm(forms.ModelForm):
+    # Files are uploaded to Cloudinary by the view; the model only stores URLs.
+    photo = forms.ImageField(
+        label='Photo de profil',
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/jpeg,image/png,image/webp'}),
+    )
+    cv = forms.FileField(
+        label='CV (PDF uniquement)',
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
+    )
+
     class Meta:
         model = Profile
         fields = [
             'full_name', 'poste', 'localisation',
             'bio', 'email_contact',
-            'photo', 'cv',
             'linkedin', 'github', 'portfolio',
         ]
         widgets = {
@@ -33,8 +50,6 @@ class ProfileForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'exemple@gmail.com',
             }),
-            'photo': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
-            'cv': forms.FileInput(attrs={'class': 'form-control', 'accept': 'application/pdf'}),
             'linkedin': forms.URLInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'https://linkedin.com/in/votre-profil',
@@ -54,8 +69,6 @@ class ProfileForm(forms.ModelForm):
             'localisation': 'Localisation',
             'bio': 'Bio',
             'email_contact': 'Email de contact',
-            'photo': 'Photo de profil',
-            'cv': 'CV (PDF uniquement)',
             'linkedin': 'LinkedIn',
             'github': 'GitHub',
             'portfolio': 'Portfolio',
@@ -63,21 +76,25 @@ class ProfileForm(forms.ModelForm):
 
     def clean_cv(self):
         cv = self.cleaned_data.get('cv')
-        if cv and hasattr(cv, 'name'):
-            if not cv.name.lower().endswith('.pdf'):
-                raise forms.ValidationError('Seuls les fichiers PDF sont acceptés.')
-            if cv.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Le fichier ne doit pas dépasser 5 Mo.')
+        if not cv:
+            return None
+        if not cv.name.lower().endswith('.pdf'):
+            raise forms.ValidationError('Seuls les fichiers PDF sont acceptés.')
+        if cv.size > MAX_CV_SIZE:
+            raise forms.ValidationError('Le fichier ne doit pas dépasser 5 Mo.')
+        header = cv.read(5)
+        cv.seek(0)
+        if header != b'%PDF-':
+            raise forms.ValidationError("Ce fichier n'est pas un PDF valide.")
         return cv
 
     def clean_photo(self):
         photo = self.cleaned_data.get('photo')
-        if photo and hasattr(photo, 'name'):
-            allowed = ['image/jpeg', 'image/png', 'image/webp']
-            if hasattr(photo, 'content_type') and photo.content_type not in allowed:
-                raise forms.ValidationError('Formats acceptés : JPG, PNG, WEBP.')
-            if photo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
+        if not photo:
+            return None
+        image_format = getattr(getattr(photo, 'image', None), 'format', None)
+        if photo.content_type not in ALLOWED_PHOTO_TYPES or image_format not in ALLOWED_PHOTO_FORMATS:
+            raise forms.ValidationError('Formats acceptés : JPG, PNG, WEBP.')
+        if photo.size > MAX_PHOTO_SIZE:
+            raise forms.ValidationError('La photo ne doit pas dépasser 2 Mo.')
         return photo
-
-    
