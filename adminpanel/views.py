@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -51,4 +51,15 @@ def tableau_de_bord(request):
         'derniers_inscrits': derniers_inscrits,
         'top_profils': top_profils,
         'inscriptions_par_jour': inscriptions_par_jour,
+    })
+
+
+@login_required
+@user_passes_test(is_superuser)
+def detail_user(request, user_id):
+    user_profil = get_object_or_404(User.objects.select_related('profile'), pk=user_id)
+    profile = getattr(user_profil, 'profile', None)
+    return render(request, 'adminpanel/detail_user.html', {
+        'user_profil': user_profil,
+        'profile': profile,
     })
