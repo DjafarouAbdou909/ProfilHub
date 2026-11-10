@@ -184,8 +184,12 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': required_in_production('CLOUDINARY_API_SECRET'),
 }
 
-EMAIL_BACKEND = 'cvqr.email_backend.ResendEmailBackend'
 RESEND_API_KEY = required_in_production('RESEND_API_KEY')
+# Without a Resend key (local development), emails are printed to the console.
+EMAIL_BACKEND = (
+    'cvqr.email_backend.ResendEmailBackend' if RESEND_API_KEY
+    else 'django.core.mail.backends.console.EmailBackend'
+)
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ProfilHub <onboarding@resend.dev>')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
