@@ -1,0 +1,107 @@
+{
+  "_api-BLunCZF8.js": {
+    "file": "assets/api-BLunCZF8.js",
+    "name": "api"
+  },
+  "_ui-B-cijxs4.js": {
+    "file": "assets/ui-B-cijxs4.js",
+    "name": "ui"
+  },
+  "src/main.tsx": {
+    "file": "assets/main-DMMXN9TY.js",
+    "name": "main",
+    "src": "src/main.tsx",
+    "isEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "_api-BLunCZF8.js"
+    ],
+    "dynamicImports": [
+      "src/pages/EditProfile.tsx",
+      "src/pages/QRCodePage.tsx",
+      "src/pages/StatsPage.tsx",
+      "src/pages/VisitorsPage.tsx",
+      "src/pages/NotificationsPage.tsx",
+      "src/pages/AccountPage.tsx",
+      "src/pages/NotFound.tsx"
+    ],
+    "css": [
+      "assets/main-tfwe5cAu.css"
+    ]
+  },
+  "src/pages/AccountPage.tsx": {
+    "file": "assets/AccountPage-Da3L9ZMG.js",
+    "name": "AccountPage",
+    "src": "src/pages/AccountPage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "_api-BLunCZF8.js",
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/EditProfile.tsx": {
+    "file": "assets/EditProfile-0nCcXKTO.js",
+    "name": "EditProfile",
+    "src": "src/pages/EditProfile.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "src/main.tsx",
+      "_api-BLunCZF8.js"
+    ]
+  },
+  "src/pages/NotFound.tsx": {
+    "file": "assets/NotFound-SBcgAV0r.js",
+    "name": "NotFound",
+    "src": "src/pages/NotFound.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_ui-B-cijxs4.js"
+    ]
+  },
+  "src/pages/NotificationsPage.tsx": {
+    "file": "assets/NotificationsPage-SBv473yl.js",
+    "name": "NotificationsPage",
+    "src": "src/pages/NotificationsPage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "_api-BLunCZF8.js",
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/QRCodePage.tsx": {
+    "file": "assets/QRCodePage-CRBDWkfC.js",
+    "name": "QRCodePage",
+    "src": "src/pages/QRCodePage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/StatsPage.tsx": {
+    "file": "assets/StatsPage-BOrdll5A.js",
+    "name": "StatsPage",
+    "src": "src/pages/StatsPage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ui-B-cijxs4.js",
+      "_api-BLunCZF8.js",
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/VisitorsPage.tsx": {
+    "file": "assets/VisitorsPage-Dindbmtu.js",
+    "name": "VisitorsPage",
+    "src": "src/pages/VisitorsPage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_api-BLunCZF8.js",
+      "_ui-B-cijxs4.js",
+      "src/main.tsx"
+    ]
+  }
+}

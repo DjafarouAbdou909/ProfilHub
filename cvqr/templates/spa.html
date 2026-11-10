@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex"/>
+  <title>ProfilHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  {% for css in assets.styles %}<link rel="stylesheet" href="{% static css %}"/>
+  {% endfor %}{% for chunk in assets.preloads %}<link rel="modulepreload" href="{% static chunk %}"/>
+  {% endfor %}
+</head>
+<body>
+  <div id="root"></div>
+  {{ django_messages|json_script:"django-messages" }}
+  <script type="module" src="{% static assets.script %}"></script>
+  <noscript>ProfilHub nécessite JavaScript pour afficher votre espace.</noscript>
+</body>
+</html>

@@ -17,7 +17,7 @@ class ConnexionTests(TestCase):
         return self.client.post(f'{self.url}?next={next_url}', {'username': 'alice', 'password': 's3cret-pass'})
 
     def test_rejects_external_next(self):
-        self.assertEqual(self.login('https://evil.example/')['Location'], '/dashboard/')
+        self.assertEqual(self.login('https://evil.example/')['Location'], '/app/')
 
     def test_accepts_local_next(self):
         self.assertEqual(self.login('/dashboard/stats/')['Location'], '/dashboard/stats/')

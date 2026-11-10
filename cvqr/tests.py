@@ -63,3 +63,26 @@ class StrictCspTests(TestCase):
         self.client.force_login(self.admin)
         for url in self.ADMIN_PAGES + [f'/mypanel/user/{self.owner.pk}/']:
             self.assert_strict_csp(url)
+
+
+class SpaTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice')
+
+    def test_requires_login(self):
+        response = self.client.get('/app/statistiques')
+        self.assertRedirects(response, '/auth/login/?next=/app/statistiques', fetch_redirect_response=False)
+
+    def test_serves_built_assets_for_every_client_route(self):
+        self.client.force_login(self.user)
+        for url in ('/app/', '/app/profil', '/app/statistiques', '/app/n-importe-quoi'):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            html = response.content.decode()
+            self.assertRegex(html, r'<script type="module" src="/static/app/assets/main-[\w-]+\.js">')
+            self.assertNotIn("'unsafe-inline'", response['Content-Security-Policy'].split('script-src')[1].split(';')[0])
+
+    def test_login_redirects_to_app(self):
+        User.objects.create_user('bob', password='s3cret-pass')
+        response = self.client.post('/auth/login/', {'username': 'bob', 'password': 's3cret-pass'})
+        self.assertEqual(response['Location'], '/app/')

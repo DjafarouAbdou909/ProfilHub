@@ -2,12 +2,16 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import include, path
+from django.urls import include, path, re_path
 
 from users.views import ThrottledPasswordResetView
 
+from .spa import spa
+
 
 urlpatterns = [
+    path('app/', spa, name='spa'),
+    re_path(r'^app/(?P<path>.+)$', spa, name='spa-route'),
     path('petit@/', admin.site.urls),
     path('auth/', include('users.urls', namespace='users')),
     path('', include('profiles.urls', namespace='profiles')),
