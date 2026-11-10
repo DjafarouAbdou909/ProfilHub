@@ -136,7 +136,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/chart-4.4.0.umd.js' %}"></script>
 <script>
 {% if stats.total > 0 %}
 const labels = [{% for d in stats.scans_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];

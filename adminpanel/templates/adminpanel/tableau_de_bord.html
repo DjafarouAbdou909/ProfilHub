@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Panel Admin — CVnumerique{% endblock %}
 
 {% block extra_css %}
@@ -111,7 +112,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/chart-4.4.0.umd.js' %}"></script>
 <script>
 const labels = [{% for d in inscriptions_par_jour %}"{{ d.date }}"{% if not forloop.last %},{% endif %}{% endfor %}];
 const data   = [{% for d in inscriptions_par_jour %}{{ d.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
