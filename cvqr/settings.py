@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -160,3 +161,7 @@ LOGGING = {
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'root': {'handlers': ['console'], 'level': 'INFO'},
 }
+
+if 'test' in sys.argv:
+    # Speed up the test suite; never used outside of tests.
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
