@@ -1,13 +1,37 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
-db.sqlite3
-media/
+
+# Environments and secrets
 venv/
-staticfiles/
+.venv/
 .env
-*.log
+.env.*
+
+# Local databases
 db.sqlite3
 *.sqlite3
-backup_data.json
+
+# Generated / user-uploaded files
+media/
+staticfiles/
+
+# Data dumps (contain personal data and password hashes)
+backup_data*.json
+backup_users_only.json
+profiles_backup.json
+*.zip
+
+# One-off maintenance scripts (contain credentials)
+fix_site.py
+import_profiles.py
+import_profiles2.py
+upload_media.py
 update_urls.py
+update_qr_urls.py
+regenerer_qr.py
+load_fixtures.py
+clean_fixture.py
+
+*.log
