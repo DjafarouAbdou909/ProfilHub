@@ -1,8 +1,6 @@
 import logging
 import re
 
-import cloudinary.uploader
-from cloudinary.exceptions import Error as CloudinaryError
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -10,6 +8,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Profile
+from .services import UploadError, is_request_too_large, save_profile_form
 from .forms import MAX_PROFILE_REQUEST_SIZE, ProfileForm
 from analytics.models import Scan
 from analytics.utils import enregistrer_scan
@@ -74,51 +73,23 @@ def modifier_profil(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
         # Reject oversized bodies before Django reads and buffers the upload.
-        try:
-            content_length = int(request.META.get('CONTENT_LENGTH') or 0)
-        except ValueError:
-            content_length = 0
-        if content_length > MAX_PROFILE_REQUEST_SIZE:
+        if is_request_too_large(request, MAX_PROFILE_REQUEST_SIZE):
             messages.error(request, 'Fichiers trop volumineux (photo 2 Mo, CV 5 Mo maximum).')
             form = ProfileForm(instance=profile)
             return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile}, status=413)
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            instance = form.save(commit=False)
             try:
-                photo = form.cleaned_data.get('photo')
-                if photo:
-                    instance.photo = _upload_to_cloudinary(
-                        photo, f'profiles/{request.user.username}/avatar',
-                    )
-                cv = form.cleaned_data.get('cv')
-                if cv:
-                    instance.cv = _upload_to_cloudinary(
-                        cv, f'profiles/{request.user.username}/cv.pdf', resource_type='raw',
-                    )
-            except CloudinaryError:
-                logger.exception('Cloudinary upload failed for %s', request.user.username)
-                form.add_error(None, "L'envoi du fichier a échoué. Veuillez réessayer.")
+                save_profile_form(form, request.user)
+            except UploadError as exc:
+                form.add_error(None, str(exc))
             else:
-                instance.save()
                 messages.success(request, 'Profil mis à jour avec succès !')
                 return redirect('profiles:dashboard')
         messages.error(request, 'Veuillez corriger les erreurs ci-dessous.')
     else:
         form = ProfileForm(instance=profile)
     return render(request, 'profiles/modifier_profil.html', {'form': form, 'profile': profile})
-
-
-def _upload_to_cloudinary(file, public_id, **options):
-    result = cloudinary.uploader.upload(
-        file,
-        public_id=public_id,
-        overwrite=True,
-        invalidate=True,
-        access_mode='public',
-        **options,
-    )
-    return result['secure_url']
 
 
 def telecharger_cv(request, username):

@@ -1,8 +1,6 @@
 import logging
-import uuid
 from datetime import timedelta
 
-import cloudinary.uploader
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -10,7 +8,6 @@ from django.contrib.auth import views as auth_views
 from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -21,12 +18,11 @@ from analytics.utils import get_client_ip
 from . import throttle
 from .backends import is_login_locked
 from .email_utils import envoyer_email_verification
+from .services import AccountError, delete_account, resend_verification
 
 logger = logging.getLogger(__name__)
 
 HOUR = timedelta(hours=1)
-RESEND_COOLDOWN = timedelta(minutes=1)
-RESEND_HOURLY_LIMIT = 5
 SIGNUP_LIMIT = 5
 SIGNUP_ATTEMPT_LIMIT = 20
 RESET_EMAIL_LIMIT = 3
@@ -123,62 +119,28 @@ def verifier_email(request, token):
 @login_required
 @require_POST
 def renvoyer_verification(request):
-    token_obj, created = EmailVerificationToken.objects.get_or_create(user=request.user)
-
-    if token_obj.verified:
-        messages.info(request, 'Votre compte est déjà vérifié.')
-        return redirect('profiles:dashboard')
-
-    if not created and timezone.now() - token_obj.created_at < RESEND_COOLDOWN:
-        messages.error(request, 'Veuillez patienter une minute avant de redemander un email.')
-        return redirect('profiles:dashboard')
-
-    if not throttle.consume(f'verify-resend:{request.user.pk}', RESEND_HOURLY_LIMIT, HOUR):
-        messages.error(request, "Trop de demandes d'email. Réessayez dans une heure.")
-        return redirect('profiles:dashboard')
-
-    if not created:
-        token_obj.token = uuid.uuid4()
-        token_obj.created_at = timezone.now()
-        token_obj.save()
-
-    if envoyer_email_verification(request, request.user):
-        messages.success(request, 'Un nouvel email de vérification a été envoyé !')
-    else:
-        messages.error(request, "Erreur lors de l'envoi. Vérifiez votre adresse email.")
-
+    try:
+        messages.success(request, resend_verification(request))
+    except AccountError as exc:
+        messages.error(request, str(exc))
     return redirect('profiles:dashboard')
-
-
-def _supprimer_fichiers_cloudinary(username):
-    """Best-effort removal of the user's uploaded photo and CV."""
-    for public_id, resource_type in (
-        (f'profiles/{username}/avatar', 'image'),
-        (f'profiles/{username}/cv.pdf', 'raw'),
-    ):
-        try:
-            cloudinary.uploader.destroy(public_id, resource_type=resource_type, invalidate=True)
-        except Exception:
-            logger.exception('Failed to delete Cloudinary asset %s', public_id)
 
 
 @login_required
 def supprimer_compte(request):
-    user = request.user
-    if user.is_superuser:
+    if request.user.is_superuser:
         messages.error(request, "Un compte administrateur ne peut pas être supprimé depuis cette page.")
         return redirect('profiles:dashboard')
 
     error = None
     if request.method == 'POST':
-        if user.check_password(request.POST.get('password', '')):
-            username = user.username
-            logout(request)
-            user.delete()
-            _supprimer_fichiers_cloudinary(username)
+        try:
+            delete_account(request, request.POST.get('password', ''))
+        except AccountError as exc:
+            error = str(exc)
+        else:
             messages.success(request, 'Votre compte et vos données ont été supprimés.')
             return redirect('profiles:accueil')
-        error = 'Mot de passe incorrect.'
 
     return render(request, 'users/supprimer_compte.html', {'error': error})
 

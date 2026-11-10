@@ -66,7 +66,7 @@ class SupprimerCompteTests(TestCase):
         self.assertContains(response, 'Mot de passe incorrect.')
         self.assertTrue(User.objects.filter(username='alice').exists())
 
-    @mock.patch('users.views.cloudinary.uploader.destroy')
+    @mock.patch('users.services.cloudinary.uploader.destroy')
     def test_correct_password_deletes_account_and_files(self, destroy):
         response = self.client.post(self.url, {'password': 's3cret-pass'})
         self.assertRedirects(response, reverse('profiles:accueil'))
