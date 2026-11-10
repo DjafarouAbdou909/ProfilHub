@@ -48,30 +48,32 @@ def _error(message, code=status.HTTP_400_BAD_REQUEST):
     return Response({'detail': message}, status=code)
 
 
+def me_payload(request):
+    user = request.user
+    profile, _ = Profile.objects.get_or_create(user=user)
+    return {
+        'username': user.username,
+        'email': user.email,
+        'email_verified': EmailVerificationToken.objects.filter(user=user, verified=True).exists(),
+        'is_superuser': user.is_superuser,
+        'date_joined': user.date_joined,
+        'unread_notifications': Notification.objects.filter(user=user, lu=False).count(),
+        'profile_url': request.build_absolute_uri(profile.get_absolute_url()),
+        'qr_target_url': build_profile_qr_url(user.username),
+        'urls': {
+            'qr_image': reverse('qr:image'),
+            'qr_png': reverse('qr:dl_png'),
+            'qr_svg': reverse('qr:dl_svg'),
+            'vcard': reverse('profiles:telecharger_vcard', args=[user.username]),
+        },
+        'profile': OwnerProfileSerializer(profile).data,
+    }
+
+
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class MeView(AppAPIView):
     def get(self, request):
-        user = request.user
-        profile, _ = Profile.objects.get_or_create(user=user)
-        verified = EmailVerificationToken.objects.filter(user=user, verified=True).exists()
-        return Response({
-            'username': user.username,
-            'email': user.email,
-            'email_verified': verified,
-            'is_superuser': user.is_superuser,
-            'date_joined': user.date_joined,
-            'unread_notifications': Notification.objects.filter(user=user, lu=False).count(),
-            'profile_url': request.build_absolute_uri(profile.get_absolute_url()),
-            'qr_target_url': build_profile_qr_url(user.username),
-            'urls': {
-                'qr_image': reverse('qr:image'),
-                'qr_png': reverse('qr:dl_png'),
-                'qr_svg': reverse('qr:dl_svg'),
-                'vcard': reverse('profiles:telecharger_vcard', args=[user.username]),
-                'admin_panel': reverse('adminpanel:tableau_de_bord') if user.is_superuser else None,
-            },
-            'profile': OwnerProfileSerializer(profile).data,
-        })
+        return Response(me_payload(request))
 
 
 class ProfileView(AppAPIView):

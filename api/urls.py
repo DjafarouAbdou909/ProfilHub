@@ -1,7 +1,7 @@
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
 
-from . import app_views, views
+from . import admin_views, app_views, auth_views, views
 
 app_name = 'api'
 
@@ -12,6 +12,17 @@ v1_patterns = ([
 ], 'v1')
 
 app_patterns = ([
+    path('session/', auth_views.SessionView.as_view(), name='session'),
+    path('auth/login/', auth_views.LoginView.as_view(), name='login'),
+    path('auth/logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('auth/signup/', auth_views.SignupView.as_view(), name='signup'),
+    path('auth/password-reset/', auth_views.PasswordResetView.as_view(), name='password-reset'),
+    path('auth/password-reset/validate/', auth_views.PasswordResetValidateView.as_view(),
+         name='password-reset-validate'),
+    path('auth/password-reset/confirm/', auth_views.PasswordResetConfirmView.as_view(),
+         name='password-reset-confirm'),
+    path('admin/overview/', admin_views.AdminOverviewView.as_view(), name='admin-overview'),
+    path('admin/users/<int:user_id>/', admin_views.AdminUserView.as_view(), name='admin-user'),
     path('me/', app_views.MeView.as_view(), name='me'),
     path('profile/', app_views.ProfileView.as_view(), name='profile'),
     path('stats/', app_views.StatsView.as_view(), name='stats'),

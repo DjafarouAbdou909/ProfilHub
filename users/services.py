@@ -4,10 +4,16 @@ import uuid
 from datetime import timedelta
 
 import cloudinary.uploader
-from django.contrib.auth import logout
+from django.contrib.auth import login, logout
+from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
+from django.utils.http import urlsafe_base64_decode
+
+from analytics.utils import get_client_ip
 
 from . import throttle
+from .backends import is_login_locked
 from .email_utils import envoyer_email_verification
 from .models import EmailVerificationToken
 
@@ -73,3 +79,66 @@ def delete_account(request, password):
     logout(request)
     user.delete()
     _delete_cloudinary_files(username)
+
+
+SIGNUP_LIMIT = 5
+SIGNUP_ATTEMPT_LIMIT = 20
+RESET_EMAIL_LIMIT = 3
+RESET_IP_LIMIT = 10
+
+
+def check_signup_allowed(request):
+    """Count a sign-up attempt and raise AccountError when throttled.
+
+    Every attempt counts, so the "email already used" error cannot be used
+    to probe many addresses for existing accounts.
+    """
+    ip = get_client_ip(request)
+    attempts_allowed = throttle.consume(f'signup-attempt-ip:{ip}', SIGNUP_ATTEMPT_LIMIT, HOUR)
+    if not attempts_allowed or throttle.is_limited(f'signup-ip:{ip}', SIGNUP_LIMIT, HOUR):
+        raise AccountError('Trop de tentatives depuis cette connexion. Réessayez plus tard.')
+
+
+def register(request, form):
+    """Create the account from a valid InscriptionForm, log in and send the verification email."""
+    user = form.save()
+    throttle.record(f'signup-ip:{get_client_ip(request)}')
+    login(request, user, backend='users.backends.ThrottledModelBackend')
+    envoyer_email_verification(request, user)
+    return user
+
+
+def log_in(request, form):
+    """Validate an AuthenticationForm and log the user in, or raise AccountError."""
+    if is_login_locked(request, form.data.get('username')):
+        raise AccountError('Trop de tentatives de connexion. Réessayez dans 15 minutes.')
+    if not form.is_valid():
+        raise AccountError("Nom d'utilisateur ou mot de passe incorrect.")
+    login(request, form.get_user())
+    return form.get_user()
+
+
+def request_password_reset(request, form):
+    """Send a reset email for a valid PasswordResetForm, silently when throttled.
+
+    The caller always answers the same way, so neither the throttle nor the
+    existence of the address is revealed.
+    """
+    keys = [
+        (f"reset-email:{form.cleaned_data['email'].strip().lower()}", RESET_EMAIL_LIMIT),
+        (f'reset-ip:{get_client_ip(request)}', RESET_IP_LIMIT),
+    ]
+    if any(throttle.is_limited(key, limit, HOUR) for key, limit in keys):
+        return
+    for key, _ in keys:
+        throttle.record(key)
+    form.save(request=request, use_https=request.is_secure())
+
+
+def user_from_reset_link(uidb64, token):
+    """Return the user for a valid password reset link, or None."""
+    try:
+        user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        return None
+    return user if default_token_generator.check_token(user, token) else None
