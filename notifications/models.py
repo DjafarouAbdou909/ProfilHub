@@ -22,6 +22,7 @@ class Notification(models.Model):
         verbose_name = 'Notification'
         verbose_name_plural = 'Notifications'
         ordering = ['-created_at']
+        indexes = [models.Index(fields=['user', 'lu'])]
 
     def __str__(self):
         return f'{self.user.username} — {self.message[:40]}'
