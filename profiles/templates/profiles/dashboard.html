@@ -57,6 +57,12 @@
 
     <div class="sidebar-spacer"></div>
     <div class="nav-section">Compte</div>
+    {% if not request.user.is_superuser %}
+    <a href="{% url 'users:supprimer_compte' %}" class="nav-item">
+      <svg class="nav-icon icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      Supprimer mon compte
+    </a>
+    {% endif %}
     <form method="post" action="{% url 'users:deconnexion' %}" class="logout-form">
       {% csrf_token %}
       <button type="submit" class="nav-item">

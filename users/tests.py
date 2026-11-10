@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -50,3 +52,29 @@ class DeconnexionTests(TestCase):
         client = self.client_class(enforce_csrf_checks=True)
         client.force_login(User.objects.get(username='alice'))
         self.assertEqual(client.post(self.url).status_code, 403)
+
+
+class SupprimerCompteTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice', password='s3cret-pass')
+        self.client.force_login(self.user)
+        self.url = reverse('users:supprimer_compte')
+
+    def test_wrong_password_keeps_account(self):
+        response = self.client.post(self.url, {'password': 'wrong'})
+        self.assertContains(response, 'Mot de passe incorrect.')
+        self.assertTrue(User.objects.filter(username='alice').exists())
+
+    @mock.patch('users.views.cloudinary.uploader.destroy')
+    def test_correct_password_deletes_account_and_files(self, destroy):
+        response = self.client.post(self.url, {'password': 's3cret-pass'})
+        self.assertRedirects(response, reverse('profiles:accueil'))
+        self.assertFalse(User.objects.filter(username='alice').exists())
+        self.assertEqual(destroy.call_count, 2)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_superuser_cannot_self_delete(self):
+        admin = User.objects.create_superuser('root', 'root@example.com', 'pw')
+        self.client.force_login(admin)
+        self.client.post(self.url, {'password': 'pw'})
+        self.assertTrue(User.objects.filter(username='root').exists())

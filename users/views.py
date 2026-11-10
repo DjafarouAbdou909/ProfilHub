@@ -2,6 +2,7 @@ import logging
 import uuid
 from datetime import timedelta
 
+import cloudinary.uploader
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -116,3 +117,36 @@ def renvoyer_verification(request):
         messages.error(request, "Erreur lors de l'envoi. Vérifiez votre adresse email.")
 
     return redirect('profiles:dashboard')
+
+
+def _supprimer_fichiers_cloudinary(username):
+    """Best-effort removal of the user's uploaded photo and CV."""
+    for public_id, resource_type in (
+        (f'profiles/{username}/avatar', 'image'),
+        (f'profiles/{username}/cv.pdf', 'raw'),
+    ):
+        try:
+            cloudinary.uploader.destroy(public_id, resource_type=resource_type, invalidate=True)
+        except Exception:
+            logger.exception('Failed to delete Cloudinary asset %s', public_id)
+
+
+@login_required
+def supprimer_compte(request):
+    user = request.user
+    if user.is_superuser:
+        messages.error(request, "Un compte administrateur ne peut pas être supprimé depuis cette page.")
+        return redirect('profiles:dashboard')
+
+    error = None
+    if request.method == 'POST':
+        if user.check_password(request.POST.get('password', '')):
+            username = user.username
+            logout(request)
+            user.delete()
+            _supprimer_fichiers_cloudinary(username)
+            messages.success(request, 'Votre compte et vos données ont été supprimés.')
+            return redirect('profiles:accueil')
+        error = 'Mot de passe incorrect.'
+
+    return render(request, 'users/supprimer_compte.html', {'error': error})

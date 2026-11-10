@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Supprimer mon compte ProfilHub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/signup.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="auth-logo">ProfilHub</div>
+      <h1>Supprimer mon compte</h1>
+      <p>Cette action est définitive.</p>
+    </div>
+
+    <p style="font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:18px;">
+      Votre profil, votre CV, votre photo, votre QR code, vos statistiques, vos visiteurs
+      et vos notifications seront supprimés. Votre lien public et votre QR code cesseront de fonctionner.
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_password">Confirmez avec votre mot de passe</label>
+        <div class="input-field">
+          <span class="icon-left"><i class="fas fa-lock"></i></span>
+          <input type="password" name="password" id="id_password" class="input-control" autocomplete="current-password" required/>
+        </div>
+        {% if error %}<div class="field-error">{{ error }}</div>{% endif %}
+      </div>
+      <div class="btn-main">
+        <button type="submit" style="background:#b91c1c;box-shadow:none;">Supprimer définitivement mon compte</button>
+      </div>
+    </form>
+
+    <div class="divider">ou</div>
+
+    <p class="auth-footer">
+      <a href="{% url 'profiles:dashboard' %}">← Retour au dashboard</a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}
