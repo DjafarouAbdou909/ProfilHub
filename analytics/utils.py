@@ -1,8 +1,12 @@
 import ipaddress
 
-from .models import Scan
-from django.utils import timezone
 from datetime import timedelta
+
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
+from django.utils import timezone
+
+from .models import Scan
 
 
 def enregistrer_scan(request, user, source=Scan.SOURCE_DIRECT, event=''):
@@ -42,46 +46,48 @@ def get_client_ip(request):
     return None
 
 
+def daily_counts(queryset, field, days):
+    """Return [{'date': 'dd/mm', 'count': n}] for the last `days` local days."""
+    today = timezone.localdate()
+    start = today - timedelta(days=days - 1)
+    rows = (
+        queryset.filter(**{f'{field}__date__gte': start})
+        .annotate(jour=TruncDate(field))
+        .values('jour')
+        .annotate(count=Count('id'))
+    )
+    counts = {row['jour']: row['count'] for row in rows}
+    return [
+        {'date': jour.strftime('%d/%m'), 'count': counts.get(jour, 0)}
+        for jour in (start + timedelta(days=i) for i in range(days))
+    ]
+
+
 def get_stats(user):
     """Retourne les statistiques de scans pour un utilisateur."""
     now = timezone.now()
     scans = Scan.objects.filter(user=user)
 
-    aujourd_hui = now.date()
-    debut_semaine = now - timedelta(days=7)
-    debut_mois = now - timedelta(days=30)
-
-    total = scans.count()
-    aujourd_hui_count = scans.filter(created_at__date=aujourd_hui).count()
-    semaine_count = scans.filter(created_at__gte=debut_semaine).count()
-    mois_count = scans.filter(created_at__gte=debut_mois).count()
-
-    # Répartition par source
-    par_source = {
-        'qr': scans.filter(source=Scan.SOURCE_QR).count(),
-        'direct': scans.filter(source=Scan.SOURCE_DIRECT).count(),
-        'event': scans.filter(source=Scan.SOURCE_EVENT).count(),
-    }
-
-    # Derniers scans
-    derniers = scans.order_by('-created_at')[:10]
-
-    # Scans par jour sur 30 jours (pour graphique)
-    scans_par_jour = []
-    for i in range(29, -1, -1):
-        jour = (now - timedelta(days=i)).date()
-        count = scans.filter(created_at__date=jour).count()
-        scans_par_jour.append({
-            'date': jour.strftime('%d/%m'),
-            'count': count,
-        })
+    totals = scans.aggregate(
+        total=Count('id'),
+        aujourd_hui=Count('id', filter=Q(created_at__date=timezone.localdate())),
+        semaine=Count('id', filter=Q(created_at__gte=now - timedelta(days=7))),
+        mois=Count('id', filter=Q(created_at__gte=now - timedelta(days=30))),
+        qr=Count('id', filter=Q(source=Scan.SOURCE_QR)),
+        direct=Count('id', filter=Q(source=Scan.SOURCE_DIRECT)),
+        event=Count('id', filter=Q(source=Scan.SOURCE_EVENT)),
+    )
 
     return {
-        'total': total,
-        'aujourd_hui': aujourd_hui_count,
-        'semaine': semaine_count,
-        'mois': mois_count,
-        'par_source': par_source,
-        'derniers': derniers,
-        'scans_par_jour': scans_par_jour,
+        'total': totals['total'],
+        'aujourd_hui': totals['aujourd_hui'],
+        'semaine': totals['semaine'],
+        'mois': totals['mois'],
+        'par_source': {
+            'qr': totals['qr'],
+            'direct': totals['direct'],
+            'event': totals['event'],
+        },
+        'derniers': scans.order_by('-created_at')[:10],
+        'scans_par_jour': daily_counts(scans, 'created_at', 30),
     }
