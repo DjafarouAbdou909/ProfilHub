@@ -15,6 +15,7 @@ urlpatterns = [
     path('dashboard/stats/', include('analytics.urls', namespace='analytics')),
     path('mypanel/', include('adminpanel.urls', namespace='adminpanel')),
     path('notifications/', include('notifications.urls', namespace='notifications')),
+    path('api/', include('api.urls', namespace='api')),
 
     path('auth/password-reset/', ThrottledPasswordResetView.as_view(
         template_name='users/password_reset.html',

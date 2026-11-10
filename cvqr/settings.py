@@ -50,6 +50,10 @@ INSTALLED_APPS = [
     'adminpanel',
     'analytics',
     'notifications',
+    'api',
+    'rest_framework',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
     'cloudinary_storage',
     'cloudinary',
 ]
@@ -116,6 +120,31 @@ SECURE_CSP = {
     'base-uri': [CSP.SELF],
     'form-action': [CSP.SELF],
     'frame-ancestors': [CSP.NONE],
+}
+
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'UNAUTHENTICATED_USER': None,
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'ProfilHub API',
+    'DESCRIPTION': (
+        'API publique de ProfilHub pour les partenaires. Elle donne accès au profil '
+        'public et au QR code des utilisateurs. Demandez une clé API à ProfilHub.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
+    'SERVE_AUTHENTICATION': [],
+    'PREPROCESSING_HOOKS': ['api.schema.only_public_api'],
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'REDOC_DIST': 'SIDECAR',
 }
 
 LANGUAGE_CODE = 'fr-fr'
