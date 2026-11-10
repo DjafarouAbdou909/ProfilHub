@@ -116,32 +116,45 @@ def telecharger_cv(request, username):
     return redirect(cv_url)
 
 
+def _vcard_escape(value):
+    """Escape a text value per RFC 6350 section 3.4."""
+    return (
+        str(value)
+        .replace('\\', '\\\\')
+        .replace('\r\n', '\n')
+        .replace('\r', '\n')
+        .replace('\n', '\\n')
+        .replace(',', '\\,')
+        .replace(';', '\\;')
+    )
+
+
 def telecharger_vcard(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
-    nom_parts = profile.get_display_name().split(' ', 1)
+    display_name = profile.get_display_name()
+    nom_parts = display_name.split(' ', 1)
     prenom = nom_parts[0]
     nom = nom_parts[1] if len(nom_parts) > 1 else ''
+    e = _vcard_escape
     lines = [
-        'BEGIN:VCARD', 'VERSION:3.0',
-        f'FN:{profile.get_display_name()}',
-        f'N:{nom};{prenom};;;',
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        f'FN:{e(display_name)}',
+        f'N:{e(nom)};{e(prenom)};;;',
     ]
     if profile.poste:
-        lines.append(f'TITLE:{profile.poste}')
+        lines.append(f'TITLE:{e(profile.poste)}')
     if profile.email_contact:
-        lines.append(f'EMAIL:{profile.email_contact}')
+        lines.append(f'EMAIL;TYPE=INTERNET:{e(profile.email_contact)}')
     if profile.localisation:
-        lines.append(f'ADR:;;;{profile.localisation};;;;')
-    if profile.linkedin:
-        lines.append(f'URL;type=LinkedIn:{profile.linkedin}')
-    if profile.github:
-        lines.append(f'URL;type=GitHub:{profile.github}')
-    if profile.portfolio:
-        lines.append(f'URL;type=Portfolio:{profile.portfolio}')
-    lines.append(f'URL:{request.build_absolute_uri(f"/u/{username}/")}')
+        lines.append(f'ADR:;;{e(profile.localisation)};;;;')
+    for url in (profile.linkedin, profile.github, profile.portfolio):
+        if url:
+            lines.append(f'URL:{url}')
+    lines.append(f'URL:{request.build_absolute_uri(profile.get_absolute_url())}')
     lines.append('END:VCARD')
     vcf = '\r\n'.join(lines) + '\r\n'
     response = HttpResponse(vcf, content_type='text/vcard; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{username}.vcf"'
+    response['Content-Disposition'] = f'attachment; filename="{user.username}.vcf"'
     return response
