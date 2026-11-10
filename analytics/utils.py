@@ -1,3 +1,5 @@
+import ipaddress
+
 from .models import Scan
 from django.utils import timezone
 from datetime import timedelta
@@ -28,11 +30,16 @@ def enregistrer_scan(request, user, source=Scan.SOURCE_DIRECT, event=''):
 
 
 def get_client_ip(request):
-    """Récupère l'IP réelle du visiteur (même derrière un proxy)."""
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded_for:
-        return x_forwarded_for.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR')
+    """Return the visitor IP, or None if no valid address is available."""
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    candidates = [forwarded.split(',')[0].strip()] if forwarded else []
+    candidates.append(request.META.get('REMOTE_ADDR', ''))
+    for candidate in candidates:
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            continue
+    return None
 
 
 def get_stats(user):

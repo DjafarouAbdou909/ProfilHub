@@ -28,20 +28,18 @@ def page_publique(request, username):
     user = get_object_or_404(User, username=username)
     profile = get_object_or_404(Profile, user=user)
 
-    if not request.user.is_authenticated or request.user != user:
-        event = request.GET.get('event', '')
+    if request.user != user:
+        event = request.GET.get('event', '').strip()[:100]
         source = Scan.SOURCE_QR if request.GET.get('src') == 'qr' else Scan.SOURCE_DIRECT
         if event:
             source = Scan.SOURCE_EVENT
-        enregistrer_scan(request, user, source=source, event=event)
-        envoyer_notification_scan(user, source=source, event=event)
-
-    stats = {'total': Scan.objects.filter(user=user).count()}
+        # Notify only on a new unique visit, not on every page refresh.
+        if enregistrer_scan(request, user, source=source, event=event):
+            envoyer_notification_scan(user, source=source, event=event)
 
     return render(request, 'profiles/page_publique.html', {
         'profile': profile,
         'user_profil': user,
-        'stats': stats,
     })
 
 
