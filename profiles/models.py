@@ -51,3 +51,8 @@ class Profile(models.Model):
 
     def has_photo(self):
         return bool(self.photo)
+
+    def completion_percent(self):
+        """Share of key profile fields that are filled in, in percent."""
+        fields = [self.photo, self.bio, self.cv, self.email_contact, self.linkedin]
+        return 100 * sum(1 for value in fields if value) // len(fields)

@@ -56,6 +56,7 @@ def dashboard(request):
         email_verifie = False
     return render(request, 'profiles/dashboard.html', {
         'profile': profile,
+        'profile_url': request.build_absolute_uri(profile.get_absolute_url()),
         'stats': stats,
         'notifs_non_lues': notifs_non_lues,
         'email_verifie': email_verifie,
