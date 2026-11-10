@@ -28,6 +28,11 @@ CSRF_TRUSTED_ORIGINS = config(
 # Public base URL, used where no request is available (signals, emails, QR codes).
 SITE_URL = config('SITE_URL', default='https://profilhub.onrender.com').rstrip('/')
 
+# Header carrying the real client IP, set by the edge proxy and not spoofable
+# by clients. Render sits behind Cloudflare, which always overwrites
+# CF-Connecting-IP. Set to an empty string to use REMOTE_ADDR only.
+CLIENT_IP_HEADER = config('CLIENT_IP_HEADER', default='' if DEBUG else 'CF-Connecting-IP')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

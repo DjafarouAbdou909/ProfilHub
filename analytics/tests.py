@@ -9,14 +9,19 @@ from .models import Scan, Visiteur
 from .utils import get_client_ip, get_stats
 
 
+@override_settings(CLIENT_IP_HEADER='CF-Connecting-IP')
 class ClientIpTests(TestCase):
-    def test_invalid_forwarded_for_falls_back_to_remote_addr(self):
-        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='not-an-ip', REMOTE_ADDR='10.0.0.1')
+    def test_ignores_spoofable_forwarded_for(self):
+        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='1.2.3.4', REMOTE_ADDR='10.0.0.1')
         self.assertEqual(get_client_ip(request), '10.0.0.1')
 
-    def test_uses_first_forwarded_address(self):
-        request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='1.2.3.4, 10.0.0.1')
-        self.assertEqual(get_client_ip(request), '1.2.3.4')
+    def test_uses_trusted_proxy_header(self):
+        request = RequestFactory().get('/', HTTP_CF_CONNECTING_IP='203.0.113.7', REMOTE_ADDR='10.0.0.1')
+        self.assertEqual(get_client_ip(request), '203.0.113.7')
+
+    def test_invalid_header_falls_back_to_remote_addr(self):
+        request = RequestFactory().get('/', HTTP_CF_CONNECTING_IP='not-an-ip', REMOTE_ADDR='10.0.0.1')
+        self.assertEqual(get_client_ip(request), '10.0.0.1')
 
 
 class StatsTests(TestCase):

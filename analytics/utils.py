@@ -2,6 +2,7 @@ import ipaddress
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
@@ -34,13 +35,22 @@ def enregistrer_scan(request, user, source=Scan.SOURCE_DIRECT, event=''):
 
 
 def get_client_ip(request):
-    """Return the visitor IP, or None if no valid address is available."""
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
-    candidates = [forwarded.split(',')[0].strip()] if forwarded else []
+    """Return the visitor IP, or None if no valid address is available.
+
+    X-Forwarded-For is never trusted: Render appends to it without clearing
+    client-supplied values. Instead, read the header named by
+    CLIENT_IP_HEADER, which the edge proxy (Cloudflare in front of Render)
+    always overwrites, and fall back to REMOTE_ADDR.
+    """
+    candidates = []
+    header = settings.CLIENT_IP_HEADER
+    if header:
+        meta_key = 'HTTP_' + header.upper().replace('-', '_')
+        candidates.append(request.META.get(meta_key, ''))
     candidates.append(request.META.get('REMOTE_ADDR', ''))
     for candidate in candidates:
         try:
-            return str(ipaddress.ip_address(candidate))
+            return str(ipaddress.ip_address(candidate.strip()))
         except ValueError:
             continue
     return None
