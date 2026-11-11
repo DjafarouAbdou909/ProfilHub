@@ -3,7 +3,7 @@
 {{ visitor.nom }} a consulté votre profil et vous a laissé ses coordonnées.
 
 Nom : {{ visitor.nom }}
-Téléphone : {{ visitor.telephone }}
+Téléphone : {{ visitor.telephone|default:"Non fourni" }}
 Email : {{ visitor.email|default:"Non fourni" }}
 {% if visitor.message %}
 Ce visiteur vous a aussi laissé un message, à lire dans votre espace.

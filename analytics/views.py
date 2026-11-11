@@ -69,9 +69,8 @@ def enregistrer_visiteur(request, username):
 
 
 def _notifier_proprietaire(user, visiteur):
-    msg = f'{visiteur.nom} ({visiteur.telephone}) a consulté votre profil.'
-    if visiteur.email:
-        msg += f' Email : {visiteur.email}'
+    contact = ' · '.join(filter(None, [visiteur.telephone, visiteur.email]))
+    msg = f'{visiteur.nom} ({contact}) a consulté votre profil.'
     creer_notification(user, Notification.TYPE_SCAN, msg)
 
     if not peut_recevoir_email(user):

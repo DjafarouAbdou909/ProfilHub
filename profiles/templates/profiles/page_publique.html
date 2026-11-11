@@ -212,7 +212,7 @@
     <div class="pp-dialog-h">
       <div>
         <h2 id="pp-contact-t">Laisser mes coordonnées</h2>
-        <p>{{ profile.get_display_name }} recevra votre nom et votre téléphone pour vous recontacter.</p>
+        <p>{{ profile.get_display_name }} recevra vos coordonnées pour vous recontacter. Indiquez au moins un téléphone ou un email.</p>
       </div>
       <button type="button" class="pp-btn pp-btn-quiet pp-btn-icon" data-close-contact aria-label="Fermer">
         <svg class="pp-ic"><use href="#i-x"/></svg>
@@ -225,8 +225,8 @@
         <p class="pp-err" id="v-nom-err" hidden></p>
       </div>
       <div class="pp-field">
-        <label for="v-telephone">Téléphone</label>
-        <input id="v-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="20" required placeholder="+225 07 00 00 00 00"/>
+        <label for="v-telephone">Téléphone <span>Facultatif</span></label>
+        <input id="v-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="20" placeholder="+225 07 00 00 00 00"/>
         <p class="pp-err" id="v-telephone-err" hidden></p>
       </div>
       <div class="pp-field">
@@ -404,7 +404,7 @@
 
   const RULES = {
     nom: [(v) => v.trim() !== '', 'Indiquez votre nom.', (v) => /^\p{L}[\p{L} '’-]*$/u.test(v.trim()), 'Lettres, espaces, apostrophes et tirets uniquement.'],
-    telephone: [(v) => v.trim() !== '', 'Indiquez votre téléphone.', (v) => /^\+?[0-9 ().-]{6,20}$/.test(v.trim()), 'Numéro de téléphone invalide.'],
+    telephone: [() => true, '', (v) => !v.trim() || /^\+?[0-9 ().-]{6,20}$/.test(v.trim()), 'Numéro de téléphone invalide.'],
     email: [() => true, '', (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'Adresse email invalide.'],
     message: [() => true, '', () => true, ''],
   };
@@ -423,6 +423,11 @@
       const message = !present(value) ? missing : !valid(value) ? invalid : '';
       setError(name, message);
       if (message && !first) first = form[name];
+    }
+    // The phone is optional, but at least one way to reply is needed.
+    if (!first && !form.telephone.value.trim() && !form.email.value.trim()) {
+      setError('telephone', 'Indiquez un téléphone ou un email pour être recontacté.');
+      first = form.telephone;
     }
     return first;
   };

@@ -38,7 +38,7 @@ class EmailRappel(models.Model):
 class Visiteur(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='visiteurs')
     nom = models.CharField('Nom complet', max_length=100)
-    telephone = models.CharField('Telephone', max_length=20)
+    telephone = models.CharField('Telephone', max_length=20, blank=True)
     email = models.EmailField('Email', blank=True, null=True)
     message = models.TextField('Message', blank=True)
     ip_address = models.GenericIPAddressField(blank=True, null=True)

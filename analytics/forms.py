@@ -16,9 +16,16 @@ nom_validator = RegexValidator(r"^[^\W\d_](?:[^\W\d_]|[ '’-])*$", 'Nom invalid
 
 class VisiteurForm(forms.ModelForm):
     nom = forms.CharField(max_length=100, validators=[nom_validator])
-    telephone = forms.CharField(max_length=20, validators=[telephone_validator])
+    telephone = forms.CharField(max_length=20, required=False, validators=[telephone_validator])
     message = forms.CharField(max_length=1000, required=False)
 
     class Meta:
         model = Visiteur
         fields = ['nom', 'telephone', 'email', 'message']
+
+    def clean(self):
+        data = super().clean()
+        # The phone is optional, but the owner needs some way to reply.
+        if not data.get('telephone') and not data.get('email') and 'telephone' not in self.errors and 'email' not in self.errors:
+            self.add_error('telephone', 'Indiquez un téléphone ou un email pour être recontacté.')
+        return data

@@ -71,6 +71,13 @@ class VisiteurEndpointTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Visiteur.objects.exists())
 
+    def test_phone_is_optional_when_an_email_is_given(self):
+        self.assertEqual(self.post({'nom': 'Awa', 'email': 'awa@example.com'}).status_code, 200)
+        self.assertEqual(Visiteur.objects.get().telephone, '')
+        response = self.post({'nom': 'Awa'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('telephone', response.json()['errors'])
+
     def test_name_cannot_carry_a_link(self):
         response = self.post({'nom': 'Support https://evil.example/x', 'telephone': '0700000000'})
         self.assertEqual(response.status_code, 400)
