@@ -109,6 +109,8 @@ img { display: block; }
 .pp-brand.is-linkedin { background: #0a66c2; }
 .pp-brand.is-github { background: #1f2328; }
 .pp-brand.is-portfolio { background: var(--blue-600); }
+.pp-brand.is-gmail { background: #ea4335; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.pp-brand.is-outlook { background: #0f6cbd; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
 .pp-link-tx { flex: 1; min-width: 0; }
 .pp-link-tx b { display: block; font-size: 15px; font-weight: 600; }
 .pp-link-tx small { display: block; overflow: hidden; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-400); }
@@ -154,11 +156,15 @@ img { display: block; }
 .pp-err, .pp-form-err { margin-top: 6px; font-size: 13px; color: var(--red-600); }
 .pp-form-err { margin: 14px 22px 0; padding: 10px 12px; border-radius: 10px; background: var(--red-100); }
 .pp-dialog-f { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding: 16px 22px; border-top: 1px solid var(--line); background: #fbfcfe; }
+.pp-mail-addr { display: flex; align-items: center; gap: 10px; margin: 18px 22px 0; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--tint); }
+.pp-mail-addr .pp-ic { color: var(--blue-600); }
+.pp-mail-addr span { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.pp-mail-opts { margin: 12px 12px 14px; }
 .pp-sent { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 24px 28px; text-align: center; }
 .pp-sent p { margin-bottom: 12px; color: var(--ink-500); }
 .pp-sent-i { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 50%; background: var(--mint-100); color: var(--mint-600); }
 
-.pp-toast { position: fixed; bottom: 24px; left: 50%; z-index: 40; padding: 10px 16px; translate: -50% 0; border-radius: 12px; background: var(--navy-900); box-shadow: 0 18px 36px -12px rgba(7, 14, 31, 0.55); font-size: 14px; font-weight: 500; color: #fff; }
+.pp-toast { position: fixed; bottom: 24px; left: 50%; z-index: 40; width: max-content; max-width: min(440px, calc(100vw - 32px)); padding: 10px 16px; text-align: center; translate: -50% 0; border-radius: 12px; background: var(--navy-900); box-shadow: 0 18px 36px -12px rgba(7, 14, 31, 0.55); font-size: 14px; font-weight: 500; color: #fff; }
 
 @keyframes pp-rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes pp-slide { from { opacity: 0; transform: translateY(16px); } }

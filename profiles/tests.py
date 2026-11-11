@@ -155,6 +155,13 @@ class PagePubliqueTests(TestCase):
         self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}{self.url}"/>', html=False)
         self.assertContains(response, 'linkedin.com/in/owner<')
 
+    def test_contact_offers_web_mail_services(self):
+        self.owner.profile.email_contact = 'owner@example.com'
+        self.owner.profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'href="mailto:owner@example.com" data-open-mail')
+        self.assertContains(response, 'https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=owner%40example.com')
+
     def test_logged_in_visitor_prefill_uses_real_name_only(self):
         visitor = User.objects.create_user('visitor42', email='v@example.com')
         self.client.force_login(visitor)

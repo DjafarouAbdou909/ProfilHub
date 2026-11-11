@@ -102,11 +102,11 @@
             </a>
           {% endif %}
           {% if profile.email_contact %}
-            <a class="pp-btn {% if profile.has_cv %}pp-btn-ghost{% else %}pp-btn-primary{% endif %}" href="mailto:{{ profile.email_contact }}">
+            <a class="pp-btn {% if profile.has_cv %}pp-btn-ghost{% else %}pp-btn-primary{% endif %}" href="mailto:{{ profile.email_contact }}" data-open-mail>
               <svg class="pp-ic"><use href="#i-mail"/></svg>Me contacter
             </a>
           {% endif %}
-          <a class="pp-btn pp-btn-ghost" href="{% url 'profiles:telecharger_vcard' user_profil.username %}">
+          <a class="pp-btn pp-btn-ghost" href="{% url 'profiles:telecharger_vcard' user_profil.username %}" id="pp-vcard">
             <svg class="pp-ic"><use href="#i-contact"/></svg>Ajouter aux contacts
           </a>
         </div>
@@ -252,6 +252,44 @@
 {{ visitor_prefill|json_script:"pp-prefill" }}
 {% endif %}
 
+{% if profile.email_contact %}
+<dialog class="pp-dialog" id="pp-mail" aria-labelledby="pp-mail-t">
+  <div class="pp-dialog-h">
+    <div>
+      <h2 id="pp-mail-t">Écrire à {{ first_name }}</h2>
+      <p>Choisissez comment envoyer votre email.</p>
+    </div>
+    <button type="button" class="pp-btn pp-btn-quiet pp-btn-icon" data-close-mail aria-label="Fermer">
+      <svg class="pp-ic"><use href="#i-x"/></svg>
+    </button>
+  </div>
+  <div class="pp-mail-addr">
+    <svg class="pp-ic"><use href="#i-mail"/></svg>
+    <span id="pp-mail-addr">{{ profile.email_contact }}</span>
+    <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="pp-mail-copy">Copier</button>
+  </div>
+  {% with to=profile.email_contact|urlencode:'' subject='Contact via votre profil ProfilHub'|urlencode:'' %}
+  <ul class="pp-links pp-mail-opts">
+    <li><a href="mailto:{{ profile.email_contact }}?subject={{ subject }}" data-close-mail>
+      <span class="pp-brand is-portfolio"><svg><use href="#i-mail"/></svg></span>
+      <span class="pp-link-tx"><b>Application de messagerie</b><small>Mail, Outlook, Thunderbird…</small></span>
+      <svg class="pp-ic pp-link-go"><use href="#i-arrow"/></svg>
+    </a></li>
+    <li><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ to }}&amp;su={{ subject }}" target="_blank" rel="noopener" data-close-mail>
+      <span class="pp-brand is-gmail">G</span>
+      <span class="pp-link-tx"><b>Gmail</b><small>Dans le navigateur</small></span>
+      <svg class="pp-ic pp-link-go"><use href="#i-ext"/></svg>
+    </a></li>
+    <li><a href="https://outlook.live.com/mail/0/deeplink/compose?to={{ to }}&amp;subject={{ subject }}" target="_blank" rel="noopener" data-close-mail>
+      <span class="pp-brand is-outlook">O</span>
+      <span class="pp-link-tx"><b>Outlook</b><small>Dans le navigateur</small></span>
+      <svg class="pp-ic pp-link-go"><use href="#i-ext"/></svg>
+    </a></li>
+  </ul>
+  {% endwith %}
+</dialog>
+{% endif %}
+
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
 
 <script nonce="{{ csp_nonce }}">
@@ -294,6 +332,33 @@
       cvToggle.querySelector('span').textContent = open ? 'Masquer' : 'Aperçu';
     });
   }
+
+  /* Email: let the visitor pick a mail service; mailto alone does nothing without a mail app. */
+  const mail = $('pp-mail');
+  if (mail) {
+    document.querySelectorAll('[data-open-mail]').forEach((link) => link.addEventListener('click', (e) => {
+      e.preventDefault();
+      mail.showModal();
+    }));
+    mail.querySelectorAll('[data-close-mail]').forEach((el) => el.addEventListener('click', () => mail.close()));
+    mail.addEventListener('click', (e) => { if (e.target === mail) mail.close(); });
+    const copy = $('pp-mail-copy');
+    copy.addEventListener('click', async () => {
+      const address = $('pp-mail-addr').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(address);
+        copy.textContent = 'Copiée ✓';
+        setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
+      } catch (_) {
+        window.prompt("Copiez l'adresse :", address);
+      }
+    });
+  }
+
+  /* vCard: the download is silent on desktop, so say what to do with the file. */
+  $('pp-vcard').addEventListener('click', () => {
+    toast('Fiche contact téléchargée : ouvrez-la pour l’ajouter à vos contacts.');
+  });
 
   /* Visitor contact form. */
   const dialog = $('pp-contact');
