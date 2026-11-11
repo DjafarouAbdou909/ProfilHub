@@ -11,6 +11,7 @@ import type { Visitor } from '../types';
 import { useAsync } from '../useAsync';
 import './dashboard.css';
 import './flat.css';
+import { WhatsAppIcon } from '../components/BrandIcons';
 
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
@@ -54,7 +55,7 @@ function EmptyVisitors({ onCopy }: { onCopy: () => void }) {
             <div className="vs-hero-actions">
               <button type="button" className="vs-btn is-light" onClick={onCopy}><DbIcon name="copy" />Copier mon lien</button>
               <a className="vs-btn is-wa" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener">
-                <span className="vs-wa-mark">W</span>Partager sur WhatsApp
+                <WhatsAppIcon />Partager sur WhatsApp
               </a>
               <Link className="vs-btn is-ghost" to="/app/qrcode"><DbIcon name="qr" />Mon QR code</Link>
             </div>
@@ -151,7 +152,7 @@ export default function VisitorsPage() {
                     <div className="vs-actions">
                       {v.telephone_wa && (
                         <a className="vs-act is-wa" href={`https://wa.me/${v.telephone_wa}`} target="_blank" rel="noopener"
-                          aria-label={`Écrire à ${v.nom} sur WhatsApp`} title="WhatsApp"><span className="vs-wa">W</span></a>
+                          aria-label={`Écrire à ${v.nom} sur WhatsApp`} title="WhatsApp"><WhatsAppIcon /></a>
                       )}
                       <a className="vs-act" href={`tel:${v.telephone.replace(/[^\d+]/g, '')}`} aria-label={`Appeler ${v.nom}`} title="Appeler">
                         <DbIcon name="phone" />

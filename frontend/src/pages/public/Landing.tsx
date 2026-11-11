@@ -11,6 +11,8 @@ import { bar, delay } from './landing/style';
 import { useReveal } from './landing/useReveal';
 import './landing/landing.css';
 import { ModuleField } from '../../components/ModuleField';
+import { GitHubIcon, LinkedInIcon, LinkedInMark, WhatsAppIcon } from '../../components/BrandIcons';
+import { DbIcon } from '../../components/layout/icons';
 
 const DEMO_LINK = 'profilhub/amara-kone';
 
@@ -50,9 +52,9 @@ function Hero() {
                   <div className="lp-p-actions"><span className="is-primary">Télécharger le CV</span><span className="is-ghost">Me contacter</span></div>
                   <div className="lp-p-h">Liens</div>
                   <div className="lp-p-links">
-                    <div><i className="lp-li">in</i><span><b>LinkedIn</b><small>linkedin.com/in/amara-kone</small></span></div>
-                    <div><i className="lp-gh">GH</i><span><b>GitHub</b><small>github.com/amara-kone</small></span></div>
-                    <div><i className="lp-pf">P</i><span><b>Portfolio</b><small>amara-kone.dev</small></span></div>
+                    <div><i className="lp-li"><LinkedInMark /></i><span><b>LinkedIn</b><small>linkedin.com/in/amara-kone</small></span></div>
+                    <div><i className="lp-gh"><GitHubIcon /></i><span><b>GitHub</b><small>github.com/amara-kone</small></span></div>
+                    <div><i className="lp-pf"><DbIcon name="globe" /></i><span><b>Portfolio</b><small>amara-kone.dev</small></span></div>
                   </div>
                 </div>
               </div>
@@ -313,8 +315,8 @@ function Features() {
             <div className="lp-prev">
               <div className="lp-share-link"><span>{DEMO_LINK}</span><CopyLink /></div>
               <div className="lp-share-row" aria-hidden="true">
-                <span className="lp-sbtn"><i className="lp-wa">W</i>WhatsApp</span>
-                <span className="lp-sbtn"><i className="lp-li">in</i>LinkedIn</span>
+                <span className="lp-sbtn"><WhatsAppIcon className="is-wa" />WhatsApp</span>
+                <span className="lp-sbtn"><LinkedInIcon className="is-li" />LinkedIn</span>
               </div>
             </div>
           </article>

@@ -214,3 +214,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .admin-list time { font-size: 12px; color: var(--ink-3); }
 .admin-actions { margin-top: 16px; }
 
+
+/* Brand glyphs */
+.brand-ic { display: block; flex: none; width: 18px; height: 18px; }
+.brand-ic.is-wa { color: #25d366; }
+.brand-ic.is-li { color: #0a66c2; }

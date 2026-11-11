@@ -4,6 +4,7 @@ import { DbIcon } from '../../components/layout/icons';
 import { useApp } from '../../context';
 import type { Me } from '../../types';
 import { rise } from './rise';
+import { LinkedInIcon, WhatsAppIcon } from '../../components/BrandIcons';
 
 export function ShareCard({ me, index }: { me: Me; index: number }) {
   const { notify } = useApp();
@@ -35,11 +36,11 @@ export function ShareCard({ me, index }: { me: Me; index: number }) {
         </button>
         <a className="dh-btn dh-btn-secondary dh-soc" href={`https://wa.me/?text=${message}`} target="_blank" rel="noopener"
           aria-label="Partager sur WhatsApp">
-          <i className="dh-wa">W</i><span className="dh-soc-t">WhatsApp</span>
+          <WhatsAppIcon className="is-wa" /><span className="dh-soc-t">WhatsApp</span>
         </a>
         <a className="dh-btn dh-btn-secondary dh-soc" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"
           href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>
-          <i className="dh-li">in</i><span className="dh-soc-t">LinkedIn</span>
+          <LinkedInIcon className="is-li" /><span className="dh-soc-t">LinkedIn</span>
         </a>
       </div>
     </section>
