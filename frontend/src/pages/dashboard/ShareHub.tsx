@@ -26,13 +26,15 @@ export function ShareHub({ me, index }: { me: Me; index: number }) {
   const { notify } = useApp();
   const preview = useCardPreview(me);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const url = me.profile_url;
   const message = encodeURIComponent(`Découvrez mon profil sur ProfilHub : ${url}`);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      notify('Lien copié dans le presse-papiers');
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       window.prompt('Copiez le lien :', url);
     }
@@ -62,21 +64,23 @@ export function ShareHub({ me, index }: { me: Me; index: number }) {
               ? <img src={preview} alt={`Carte ProfilHub de ${me.profile.display_name}, avec son QR code`} />
               : <span className="dh-hub-ph" aria-label="Préparation de la carte" />}
           </div>
-          <div className="dh-hub-dl">
-            <button type="button" className="dh-btn dh-btn-primary" onClick={download} disabled={busy}>
-              <DbIcon name="down" />{busy ? 'Préparation…' : 'Télécharger ma carte'}
-            </button>
-            <a className="dh-btn dh-btn-secondary" href={me.urls.qr_png} download title="QR code seul, en PNG">QR PNG</a>
-            <a className="dh-btn dh-btn-secondary" href={me.urls.qr_svg} download title="QR code seul, en SVG">SVG</a>
-          </div>
+          <button type="button" className="dh-btn dh-btn-primary dh-hub-main" onClick={download} disabled={busy}>
+            <DbIcon name="down" />{busy ? 'Préparation…' : 'Télécharger ma carte'}
+          </button>
+          <p className="dh-hub-alt">
+            QR code seul :<a href={me.urls.qr_png} download>PNG</a><span aria-hidden="true">·</span><a href={me.urls.qr_svg} download>SVG</a>
+          </p>
 
-          <div className="dh-hub-share">
-            <div className="dh-linkbox"><DbIcon name="link" /><span>{url.replace(/^https?:\/\//, '')}</span>
-              <button type="button" className="dh-hub-copy" onClick={copy} aria-label="Copier le lien"><DbIcon name="copy" /></button>
-            </div>
-            <a className="dh-btn dh-btn-secondary dh-soc" href={`https://wa.me/?text=${message}`} target="_blank" rel="noopener"
-              aria-label="Partager sur WhatsApp"><WhatsAppIcon className="is-wa" /></a>
-            <a className="dh-btn dh-btn-secondary dh-soc" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"
+          <div className="dh-hub-bar">
+            <DbIcon name="link" />
+            <span className="dh-hub-url" title={url}>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+            <button type="button" className={`dh-hub-copy${copied ? ' is-done' : ''}`} onClick={copy}>
+              <DbIcon name={copied ? 'check' : 'copy'} />{copied ? 'Copié' : 'Copier'}
+            </button>
+            <i className="dh-hub-sep" aria-hidden="true" />
+            <a className="dh-hub-soc" href={`https://wa.me/?text=${message}`} target="_blank" rel="noopener"
+              aria-label="Partager sur WhatsApp" title="WhatsApp"><WhatsAppIcon className="is-wa" /></a>
+            <a className="dh-hub-soc" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn" title="LinkedIn"
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}><LinkedInIcon className="is-li" /></a>
           </div>
         </>

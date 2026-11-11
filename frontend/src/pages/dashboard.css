@@ -169,16 +169,22 @@
 .dh-hub-card img { display: block; width: 100%; height: 100%; border-radius: 14px; }
 .dh-hub-ph { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(90deg, #eef1f6 0%, #f7f9fc 50%, #eef1f6 100%) 0 0 / 200% 100%; animation: dh-shimmer 1.2s linear infinite; }
 @keyframes dh-shimmer { to { background-position: -200% 0; } }
-.dh-hub-dl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-top: 18px; }
-.dh-hub-dl .dh-btn { height: 42px; }
-.dh-hub-share { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.dh-hub-share .dh-linkbox { flex: 1; max-width: none; }
-.dh-hub-copy { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 7px; background: none; color: var(--ink-500); cursor: pointer; }
-.dh-hub-copy:hover { background: #fff; color: var(--blue-600); }
+.dh-hub-main { width: 100%; height: 46px; margin-top: 18px; font-size: 15px; }
+.dh-hub-alt { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: var(--ink-400); }
+.dh-hub-alt a { font-weight: 600; color: var(--ink-700); text-decoration: none; }
+.dh-hub-alt a:hover { color: var(--blue-600); text-decoration: underline; text-underline-offset: 3px; }
+.dh-hub-bar { display: flex; align-items: center; gap: 6px; margin-top: 18px; padding: 5px 5px 5px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--tint, #f4f6fa); }
+.dh-hub-bar > .db-ic { flex: none; width: 16px; height: 16px; color: var(--ink-400); }
+.dh-hub-url { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-700); }
+.dh-hub-copy { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-900); cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+.dh-hub-copy .db-ic { width: 15px; height: 15px; }
+.dh-hub-copy:hover { border-color: var(--line-strong); }
+.dh-hub-copy.is-done { border-color: transparent; background: var(--mint-100); color: var(--mint-600); }
+.dh-hub-sep { flex: none; width: 1px; height: 22px; margin: 0 2px; background: var(--line-strong); }
+.dh-hub-soc { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 8px; transition: background 0.15s; }
+.dh-hub-soc:hover { background: #fff; }
+.dh-hub-soc .brand-ic { width: 18px; height: 18px; }
 .dh-hub-locked { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 260px; padding: 24px; border-radius: 12px; background: repeating-linear-gradient(45deg, #f7f9fc 0 8px, #fff 8px 16px); text-align: center; }
 .dh-hub-locked p { max-width: 280px; margin: 0; font-size: 14px; color: var(--ink-500); }
 .dh-hub-locked b { display: block; color: var(--ink-900); }
-@media (max-width: 420px) {
-  .dh-hub-dl { grid-template-columns: 1fr 1fr; }
-  .dh-hub-dl .dh-btn-primary { grid-column: 1 / -1; }
-}
+@media (max-width: 480px) { .dh-hub-bar > .db-ic { display: none; } .dh-hub-bar { padding-left: 12px; } }
