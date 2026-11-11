@@ -27,6 +27,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     photo_url = serializers.SerializerMethodField()
     cv_url = serializers.SerializerMethodField()
     contact_email = serializers.EmailField(source='email_contact')
+    contact_phone = serializers.CharField(source='telephone_contact')
     links = serializers.SerializerMethodField()
     profile_url = serializers.SerializerMethodField()
     vcard_url = serializers.SerializerMethodField()
@@ -36,7 +37,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = [
             'username', 'display_name', 'initials', 'title', 'location', 'bio',
-            'photo_url', 'cv_url', 'contact_email', 'links',
+            'photo_url', 'cv_url', 'contact_email', 'contact_phone', 'links',
             'profile_url', 'vcard_url', 'qr_code', 'updated_at',
         ]
 

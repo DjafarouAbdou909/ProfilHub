@@ -8,13 +8,13 @@ import type { FieldErrors, Profile, ProfileFields } from '../../types';
 import { CompletionCard, LivePreview, type CompletionItem } from './Aside';
 import { PhotoCropper } from './PhotoCropper';
 import { CvManager, IdentityFields, LinksFields, PhotoStudio, SectionHead, type SectionState } from './sections';
-import { isEmail, MAX_CV, MAX_PHOTO, MAX_PHOTO_SOURCE, parseUrl, PHOTO_TYPES } from './validation';
+import { isEmail, isPhone, MAX_CV, MAX_PHOTO, MAX_PHOTO_SOURCE, parseUrl, PHOTO_TYPES } from './validation';
 import './profile.css';
 
 const TEXT_KEYS: (keyof ProfileFields)[] = [
-  'full_name', 'poste', 'localisation', 'email_contact', 'bio', 'linkedin', 'github', 'portfolio',
+  'full_name', 'poste', 'localisation', 'email_contact', 'telephone_contact', 'bio', 'linkedin', 'github', 'portfolio',
 ];
-const IDENTITY_KEYS: (keyof ProfileFields)[] = ['full_name', 'poste', 'localisation', 'email_contact', 'bio'];
+const IDENTITY_KEYS: (keyof ProfileFields)[] = ['full_name', 'poste', 'localisation', 'email_contact', 'telephone_contact', 'bio'];
 const LINK_KEYS: (keyof ProfileFields)[] = ['linkedin', 'github', 'portfolio'];
 
 const SECTIONS = [
@@ -35,6 +35,9 @@ function clientErrors(values: ProfileFields): FieldErrors {
   const errors: FieldErrors = {};
   if (values.email_contact.trim() && !isEmail(values.email_contact)) {
     errors.email_contact = fieldError('Cette adresse email ne semble pas valide.');
+  }
+  if (values.telephone_contact.trim() && !isPhone(values.telephone_contact)) {
+    errors.telephone_contact = fieldError('Numéro invalide : chiffres, espaces et + uniquement.');
   }
   for (const key of LINK_KEYS) {
     if (values[key].trim() && !parseUrl(values[key])) errors[key] = fieldError("Cette adresse n'est pas une URL valide.");

@@ -62,6 +62,10 @@ def page_publique(request, username):
         'share_image': profile.photo if (profile.photo or '').startswith('https://')
         else f'{settings.SITE_URL}{static("image.png")}',
         'links': _public_links(profile),
+        # The first available action is the primary button.
+        'primary_action': next((name for name, ok in (
+            ('cv', profile.has_cv()), ('call', profile.telephone_contact), ('mail', profile.email_contact),
+        ) if ok), ''),
         'cv_preview_url': _cv_preview_url(profile.cv),
         'visitor_prefill': _visitor_prefill(request.user, user),
     })
@@ -144,6 +148,8 @@ def telecharger_vcard(request, username):
     ]
     if profile.poste:
         lines.append(f'TITLE:{e(profile.poste)}')
+    if profile.telephone_contact:
+        lines.append(f'TEL;TYPE=CELL,VOICE:{e(profile.tel_uri())}')
     if profile.email_contact:
         lines.append(f'EMAIL;TYPE=INTERNET:{e(profile.email_contact)}')
     if profile.localisation:

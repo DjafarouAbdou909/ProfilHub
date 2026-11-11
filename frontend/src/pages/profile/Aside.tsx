@@ -70,9 +70,10 @@ export function LivePreview({ me, values, photo, hasCv }: {
         <p className={`pe-pv-bio${values.bio.trim() ? '' : ' pe-pv-empty'}`}>
           {values.bio.trim() || 'Votre bio apparaîtra ici.'}
         </p>
-        {(hasCv || values.email_contact.trim()) && (
+        {(hasCv || values.email_contact.trim() || values.telephone_contact.trim()) && (
           <div className="pe-pv-actions">
             {hasCv && <span className="is-primary">Télécharger le CV</span>}
+            {values.telephone_contact.trim() && <span className={hasCv ? 'is-ghost' : 'is-primary'}>Appeler</span>}
             {values.email_contact.trim() && <span className="is-ghost">Me contacter</span>}
           </div>
         )}

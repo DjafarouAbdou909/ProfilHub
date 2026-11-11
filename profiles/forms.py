@@ -49,7 +49,7 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = [
             'full_name', 'poste', 'localisation',
-            'bio', 'email_contact',
+            'bio', 'email_contact', 'telephone_contact',
             'linkedin', 'github', 'portfolio',
         ]
         widgets = {
@@ -93,10 +93,14 @@ class ProfileForm(forms.ModelForm):
             'localisation': 'Localisation',
             'bio': 'Bio',
             'email_contact': 'Email de contact',
+            'telephone_contact': 'Téléphone de contact',
             'linkedin': 'LinkedIn',
             'github': 'GitHub',
             'portfolio': 'Portfolio',
         }
+
+    def clean_telephone_contact(self):
+        return ' '.join(self.cleaned_data.get('telephone_contact', '').split())
 
     def clean_cv(self):
         cv = self.cleaned_data.get('cv')

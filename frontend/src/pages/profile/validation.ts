@@ -10,6 +10,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const isEmail = (value: string) => EMAIL.test(value.trim());
 
+// Same rule as the server: digits, spaces, (), . and -, with an optional leading +.
+const PHONE = /^\+?[0-9 ().-]{6,20}$/;
+
+export const isPhone = (value: string) => PHONE.test(value.trim());
+
 /** Parse a URL the way the server accepts it (https is assumed when omitted). */
 export function parseUrl(value: string): URL | null {
   const raw = value.trim();

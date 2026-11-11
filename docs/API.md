@@ -42,6 +42,7 @@ curl -H "Authorization: Api-Key phk_xxxxxxxx_..." \
   "photo_url": "https://res.cloudinary.com/...",
   "cv_url": "https://profilhub.onrender.com/u/alice/cv/",
   "contact_email": "",
+  "contact_phone": "",
   "links": {"linkedin": "...", "github": "", "portfolio": ""},
   "profile_url": "https://profilhub.onrender.com/u/alice/",
   "vcard_url": "https://profilhub.onrender.com/u/alice/vcard/",

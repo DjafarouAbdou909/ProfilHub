@@ -31,6 +31,7 @@
   <symbol id="i-ext" viewBox="0 0 20 20" fill="none"><path d="M7 13 14 6M8 6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 8.2 14l7.3-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 20 20" fill="none"><path d="M6.6 3.2 4.4 3.5c-.8.1-1.4.8-1.3 1.6.6 6 5.8 11.2 11.8 11.8.8.1 1.5-.5 1.6-1.3l.3-2.2a1.2 1.2 0 0 0-.8-1.3l-2.4-.8a1.2 1.2 0 0 0-1.3.3l-.9 1a9.6 9.6 0 0 1-4.5-4.5l1-.9c.4-.3.5-.8.3-1.3l-.8-2.4a1.2 1.2 0 0 0-1.3-.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-lock" viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="8.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-verified" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.2l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z"/><path d="M8 12.3l2.7 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 20 20" fill="none"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
@@ -101,8 +102,14 @@
               <svg class="pp-ic"><use href="#i-down"/></svg>Télécharger le CV
             </a>
           {% endif %}
+          {% if profile.telephone_contact %}
+            <a class="pp-btn {% if primary_action == 'call' %}pp-btn-primary{% else %}pp-btn-ghost{% endif %}" href="tel:{{ profile.tel_uri }}"
+               id="pp-call" data-number="{{ profile.telephone_contact }}">
+              <svg class="pp-ic"><use href="#i-phone"/></svg>Appeler
+            </a>
+          {% endif %}
           {% if profile.email_contact %}
-            <a class="pp-btn {% if profile.has_cv %}pp-btn-ghost{% else %}pp-btn-primary{% endif %}" href="mailto:{{ profile.email_contact }}" data-open-mail>
+            <a class="pp-btn {% if primary_action == 'mail' %}pp-btn-primary{% else %}pp-btn-ghost{% endif %}" href="mailto:{{ profile.email_contact }}" data-open-mail>
               <svg class="pp-ic"><use href="#i-mail"/></svg>Me contacter
             </a>
           {% endif %}
@@ -333,31 +340,50 @@
     });
   }
 
-  /* Email: let the visitor pick a mail service; mailto alone does nothing without a mail app. */
+  // Phones and tablets open tel: and mailto: links in their own apps; computers often have neither.
+  const handheld = window.matchMedia('(pointer: coarse)').matches;
+  const copyText = async (text, done) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      done();
+    } catch (_) {
+      window.prompt('Copiez :', text);
+    }
+  };
+
+  /* Call: opens the phone app on mobile; on a computer, show and copy the number. */
+  const call = $('pp-call');
+  if (call && !handheld) {
+    call.addEventListener('click', (e) => {
+      e.preventDefault();
+      copyText(call.dataset.number, () => toast('Numéro copié : ' + call.dataset.number));
+    });
+  }
+
+  /* Email: opens the mail app on mobile; on a computer, offer web mail services too. */
   const mail = $('pp-mail');
   if (mail) {
     document.querySelectorAll('[data-open-mail]').forEach((link) => link.addEventListener('click', (e) => {
+      if (handheld) return;
       e.preventDefault();
       mail.showModal();
     }));
     mail.querySelectorAll('[data-close-mail]').forEach((el) => el.addEventListener('click', () => mail.close()));
     mail.addEventListener('click', (e) => { if (e.target === mail) mail.close(); });
     const copy = $('pp-mail-copy');
-    copy.addEventListener('click', async () => {
-      const address = $('pp-mail-addr').textContent.trim();
-      try {
-        await navigator.clipboard.writeText(address);
-        copy.textContent = 'Copiée ✓';
-        setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
-      } catch (_) {
-        window.prompt("Copiez l'adresse :", address);
-      }
-    });
+    copy.addEventListener('click', () => copyText($('pp-mail-addr').textContent.trim(), () => {
+      copy.textContent = 'Copiée ✓';
+      setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
+    }));
   }
 
-  /* vCard: the download is silent on desktop, so say what to do with the file. */
+  /* vCard: iPhone shows the contact card directly; elsewhere the file is downloaded, so say what to do. */
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('pp-vcard').addEventListener('click', () => {
-    toast('Fiche contact téléchargée : ouvrez-la pour l’ajouter à vos contacts.');
+    if (iOS) return;
+    toast(handheld
+      ? 'Fiche téléchargée : touchez-la dans la notification pour l’ajouter à vos contacts.'
+      : 'Fiche contact téléchargée : ouvrez-la pour l’ajouter à vos contacts.');
   });
 
   /* Visitor contact form. */

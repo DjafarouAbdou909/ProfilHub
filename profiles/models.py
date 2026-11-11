@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -11,11 +12,17 @@ def cv_upload_path(instance, filename):
     return f'profiles/{instance.user.username}/cv/{filename}'
 
 
+phone_validator = RegexValidator(
+    r'^\+?[0-9 ().-]{6,20}$', 'Numéro invalide : chiffres, espaces et + uniquement, par ex. +225 07 01 02 03 04.',
+)
+
+
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     full_name = models.CharField('Nom complet', max_length=100, blank=True)
     bio = models.TextField('Bio', blank=True)
     email_contact = models.EmailField('Email de contact', blank=True)
+    telephone_contact = models.CharField('Téléphone de contact', max_length=20, blank=True, validators=[phone_validator])
     poste = models.CharField('Poste / Titre', max_length=100, blank=True)
     localisation = models.CharField('Localisation', max_length=100, blank=True)
     photo = models.CharField('Photo de profil', blank=True, null=True, max_length=500)
@@ -35,6 +42,10 @@ class Profile(models.Model):
 
     def get_absolute_url(self):
         return reverse('profiles:page_publique', kwargs={'username': self.user.username})
+
+    def tel_uri(self):
+        """Number for tel: links, without spaces or punctuation."""
+        return ''.join(c for c in self.telephone_contact if c.isdigit() or c == '+')
 
     def get_display_name(self):
         return self.full_name or self.user.username

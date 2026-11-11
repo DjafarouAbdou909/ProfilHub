@@ -250,8 +250,9 @@
 .pe-pv-role { margin-top: 2px; font-size: 13px; color: var(--ink-500); }
 .pe-pv-bio { display: -webkit-box; margin-top: 10px; overflow: hidden; font-size: 13px; line-height: 1.5; color: var(--ink-700); -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .pe-pv-empty { color: var(--ink-400); font-style: italic; }
-.pe-pv-actions { display: flex; gap: 6px; margin-top: 14px; }
-.pe-pv-actions span { display: grid; flex: 1; place-items: center; height: 32px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.pe-pv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.pe-pv-actions span { display: grid; flex: 1 1 auto; place-items: center; padding: 0 10px; white-space: nowrap; height: 32px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+.pe-pv-actions .is-primary:first-child { flex-basis: 100%; }
 .pe-pv-actions .is-primary { background: var(--blue-600); color: #fff; }
 .pe-pv-actions .is-ghost { border: 1px solid var(--line); color: var(--ink-900); }
 .pe-pv-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

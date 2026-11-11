@@ -51,6 +51,15 @@ class AppApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('linkedin', response.json()['errors'])
 
+    def test_phone_is_validated_and_normalized(self):
+        response = self.client.patch(self.url('profile'), {'telephone_contact': '+225  07 01 02 03 04 '},
+                                     content_type='application/json')
+        self.assertEqual(response.json()['telephone_contact'], '+225 07 01 02 03 04')
+        response = self.client.patch(self.url('profile'), {'telephone_contact': 'appelle-moi'},
+                                     content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('telephone_contact', response.json()['errors'])
+
     @override_settings(CLOUDINARY_STORAGE={'CLOUD_NAME': 'demo', 'API_KEY': 'k', 'API_SECRET': 's'})
     @mock.patch('profiles.services.cloudinary.uploader.upload')
     def test_upload_cv_multipart(self, upload):

@@ -4,7 +4,7 @@ import { DbAvatar, DbIcon } from '../../components/layout/icons';
 import type { FieldErrors, Me, ProfileFields } from '../../types';
 import { GitHubMark, LinkedInMark } from './brands';
 import { Field, type FieldMessage } from './Field';
-import { formatSize, hostMatches, isEmail, parseUrl, PHOTO_TYPES, TEXT_MAX } from './validation';
+import { formatSize, hostMatches, isEmail, isPhone, parseUrl, PHOTO_TYPES, TEXT_MAX } from './validation';
 
 export type SectionState = 'done' | 'todo' | 'dirty' | 'error';
 
@@ -46,6 +46,7 @@ function bioLevel(length: number) {
 
 export function IdentityFields({ values, set, errors }: IdentityProps) {
   const emailInvalid = values.email_contact.trim() !== '' && !isEmail(values.email_contact);
+  const phoneInvalid = values.telephone_contact.trim() !== '' && !isPhone(values.telephone_contact);
   const bio = bioLevel(values.bio.trim().length);
 
   return (
@@ -65,6 +66,14 @@ export function IdentityFields({ values, set, errors }: IdentityProps) {
         message={serverMessage(errors, 'email_contact')
           ?? (emailInvalid ? { tone: 'error', text: 'Cette adresse email ne semble pas valide.' } : null)
           ?? (values.email_contact ? null : { tone: 'help', text: "Sans email, le bouton « Me contacter » n'apparaît pas sur votre page." })} />
+
+      <Field id="telephone_contact" type="tel" inputMode="tel" label="Téléphone de contact public" icon={<DbIcon name="phone" />}
+        value={values.telephone_contact} onChange={(v) => set('telephone_contact', v)} maxLength={20}
+        placeholder="+225 07 01 02 03 04" autoComplete="tel"
+        valid={isPhone(values.telephone_contact)}
+        message={serverMessage(errors, 'telephone_contact')
+          ?? (phoneInvalid ? { tone: 'error', text: 'Numéro invalide : chiffres, espaces et + uniquement.' } : null)
+          ?? (values.telephone_contact ? null : { tone: 'help', text: "Ajoute un bouton « Appeler » sur votre page et le numéro à votre fiche contact." })} />
 
       <div className={`pe-field pe-wide${errors.bio?.length ? ' is-error' : ''}`}>
         <div className="pe-label">

@@ -4,6 +4,7 @@ export interface Profile {
   localisation: string;
   bio: string;
   email_contact: string;
+  telephone_contact: string;
   linkedin: string;
   github: string;
   portfolio: string;
@@ -18,7 +19,7 @@ export interface Profile {
 
 export type ProfileFields = Pick<
   Profile,
-  'full_name' | 'poste' | 'localisation' | 'bio' | 'email_contact' | 'linkedin' | 'github' | 'portfolio'
+  'full_name' | 'poste' | 'localisation' | 'bio' | 'email_contact' | 'telephone_contact' | 'linkedin' | 'github' | 'portfolio'
 >;
 
 export interface Me {

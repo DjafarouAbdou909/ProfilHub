@@ -155,6 +155,14 @@ class PagePubliqueTests(TestCase):
         self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}{self.url}"/>', html=False)
         self.assertContains(response, 'linkedin.com/in/owner<')
 
+    def test_phone_number_adds_a_call_button_and_a_vcard_entry(self):
+        self.owner.profile.telephone_contact = '+225 07 01 02 03 04'
+        self.owner.profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'href="tel:+2250701020304"')
+        vcard = self.client.get(reverse('profiles:telecharger_vcard', args=['owner'])).content.decode()
+        self.assertIn('TEL;TYPE=CELL,VOICE:+2250701020304', vcard)
+
     def test_contact_offers_web_mail_services(self):
         self.owner.profile.email_contact = 'owner@example.com'
         self.owner.profile.save()

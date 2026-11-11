@@ -32,7 +32,8 @@ from .app_serializers import (
 )
 
 PROFILE_FIELDS = [
-    'full_name', 'poste', 'localisation', 'bio', 'email_contact', 'linkedin', 'github', 'portfolio',
+    'full_name', 'poste', 'localisation', 'bio', 'email_contact', 'telephone_contact',
+    'linkedin', 'github', 'portfolio',
 ]
 NOTIFICATIONS_PAGE_SIZE = 100
 VISITORS_PAGE_SIZE = 500
