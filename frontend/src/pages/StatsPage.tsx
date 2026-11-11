@@ -11,7 +11,7 @@ const SOURCES: { key: ScanSource; label: string }[] = [
 ];
 
 export default function StatsPage() {
-  const { data, error, loading, reload } = useAsync(api.stats);
+  const { data, error, loading, reload } = useAsync(api.stats, [], { live: true });
 
   return (
     <>

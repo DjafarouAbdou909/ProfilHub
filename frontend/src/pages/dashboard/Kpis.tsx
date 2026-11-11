@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { DbIcon, type DbIconName } from '../../components/layout/icons';
 import type { Stats } from '../../types';
@@ -6,19 +6,25 @@ import { rise } from './rise';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Count up from 0 to `value` with an ease-out curve. */
+/** Count from the displayed number (0 at first) to `value` with an ease-out curve. */
 function useCountUp(value: number) {
   const [shown, setShown] = useState(value);
+  const displayed = useRef(0);
   useEffect(() => {
-    if (!value || prefersReducedMotion()) {
-      setShown(value);
+    const start = displayed.current;
+    const show = (n: number) => {
+      displayed.current = n;
+      setShown(n);
+    };
+    if (start === value || prefersReducedMotion()) {
+      show(value);
       return;
     }
     let frame = 0;
-    const start = performance.now();
+    const began = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 900);
-      setShown(Math.round(value * (1 - (1 - p) ** 3)));
+      const p = Math.min(1, (now - began) / 900);
+      show(Math.round(start + (value - start) * (1 - (1 - p) ** 3)));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

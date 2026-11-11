@@ -20,7 +20,7 @@ function todayLabel(now: Date) {
 
 export default function Dashboard() {
   const me = useMe();
-  const stats = useAsync(api.stats);
+  const stats = useAsync(api.stats, [], { live: true });
   const now = new Date();
   const greeting = now.getHours() >= 18 || now.getHours() < 5 ? 'Bonsoir,' : 'Bonjour,';
   const firstName = me.profile.full_name.split(' ')[0] || me.username;

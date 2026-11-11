@@ -6,7 +6,7 @@ import { Card, ErrorBox, formatDateTime, PageHeader, Spinner, StatTile } from '.
 import { useAsync } from '../../useAsync';
 
 export default function AdminOverview() {
-  const { data, error, loading, reload } = useAsync(api.adminOverview);
+  const { data, error, loading, reload } = useAsync(api.adminOverview, [], { live: true });
 
   return (
     <>

@@ -7,7 +7,7 @@ import { useAsync } from '../../useAsync';
 
 export default function AdminUserDetail() {
   const { id = '' } = useParams();
-  const { data, error, loading, reload } = useAsync(() => api.adminUser(id), [id]);
+  const { data, error, loading, reload } = useAsync(() => api.adminUser(id), [id], { live: true });
   const profile = data?.profile;
 
   return (

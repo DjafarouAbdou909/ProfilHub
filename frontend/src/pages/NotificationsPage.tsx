@@ -11,17 +11,18 @@ const ICONS: Record<Notification['type'], IconName> = { scan: 'eye', inscription
 
 export default function NotificationsPage() {
   const { setUnread } = useApp();
-  const { data, error, loading, reload } = useAsync(api.notifications);
+  const { data, error, loading, reload } = useAsync(api.notifications, [], { live: true });
 
-  // Mark everything as read once, after the first load. Unread items stay
-  // highlighted during this visit.
-  const markedRead = useRef(false);
+  // Notifications seen on this page are marked as read, including those that
+  // arrive while it is open. They stay highlighted until the next refresh.
+  const marking = useRef(false);
   useEffect(() => {
-    if (!data || markedRead.current) return;
-    markedRead.current = true;
-    if (data.results.some((n) => !n.lu)) {
-      api.markNotificationsRead().then(() => setUnread(0)).catch(() => undefined);
-    }
+    if (!data || marking.current || !data.results.some((n) => !n.lu)) return;
+    marking.current = true;
+    api.markNotificationsRead()
+      .then(() => setUnread(0))
+      .catch(() => undefined)
+      .finally(() => { marking.current = false; });
   }, [data, setUnread]);
 
   return (

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { api } from './api';
+import { sameData, useLiveRefresh } from './live';
 import type { Me, Profile } from './types';
 
 export type ToastLevel = 'success' | 'error' | 'info';
@@ -54,6 +55,15 @@ export function AppProvider({ children, initialMessages }: { children: ReactNode
   useEffect(() => {
     void refreshMe();
   }, [refreshMe]);
+
+  // Keep the session current (unread count, email verification, profile) without a reload.
+  // Errors are ignored here: the next refresh retries.
+  const pollMe = useCallback(() => {
+    api.session()
+      .then(({ user }) => setMe((current) => (sameData(current, user) ? current : user)))
+      .catch(() => undefined);
+  }, []);
+  useLiveRefresh(pollMe, Boolean(me));
 
   useEffect(() => {
     const timers = initialMessages.map((t) => window.setTimeout(() => dismiss(t.id), 6000));

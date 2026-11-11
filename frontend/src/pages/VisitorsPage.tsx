@@ -4,7 +4,7 @@ import { Card, EmptyState, ErrorBox, formatDateTime, PageHeader, Spinner, StatTi
 import { useAsync } from '../useAsync';
 
 export default function VisitorsPage() {
-  const { data, error, loading, reload } = useAsync(api.visitors);
+  const { data, error, loading, reload } = useAsync(api.visitors, [], { live: true });
 
   return (
     <>
