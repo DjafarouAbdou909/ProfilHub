@@ -15,9 +15,6 @@ const ITEMS: { key: 'photo' | 'bio' | 'cv' | 'email_contact' | 'linkedin'; icon:
 
 const CIRCUMFERENCE = 2 * Math.PI * 41;
 
-export const profileComplete = ({ profile }: Me) =>
-  Boolean(profile.photo_url && profile.bio && profile.has_cv && profile.email_contact && profile.linkedin);
-
 export function ProfileCard({ me, index }: { me: Me; index: number }) {
   const { profile } = me;
   const filled = {
@@ -42,19 +39,8 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
   const role = [profile.poste, profile.ecole, profile.localisation].filter(Boolean).join(' · ');
   const editUrl = (key: string) => `/app/profil#${key}`;
 
-  if (!next) {
-    return (
-      <section className="dh-card dh-c12 dh-strip dh-rise" style={rise(index)} aria-label="Mon profil">
-        <DbAvatar photoUrl={profile.photo_url} initials={profile.initials} size={52} />
-        <div className="dh-strip-tx">
-          <b>{profile.display_name}</b>
-          <span>{role || `@${me.username}`}</span>
-        </div>
-        <span className="dh-strip-ok"><DbIcon name="check" />Profil complet</span>
-        <Link className="dh-btn dh-btn-secondary dh-btn-sm" to="/app/profil">Modifier</Link>
-      </section>
-    );
-  }
+  // A complete profile needs no reminder on the dashboard.
+  if (!next) return null;
 
   return (
     <section className="dh-card dh-c12 dh-profile dh-rise" style={rise(index)} aria-labelledby="dh-t-profil">

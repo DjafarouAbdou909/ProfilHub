@@ -7,7 +7,7 @@ import { VerifyBanner } from '../components/VerifyBanner';
 import { useMe } from '../context';
 import { useAsync } from '../useAsync';
 import { Kpis } from './dashboard/Kpis';
-import { ProfileCard, profileComplete } from './dashboard/ProfileCard';
+import { ProfileCard } from './dashboard/ProfileCard';
 import { rise } from './dashboard/rise';
 import { ShareHub } from './dashboard/ShareHub';
 import './dashboard.css';
@@ -45,11 +45,8 @@ export default function Dashboard() {
       <Kpis stats={stats.data} startIndex={2} />
 
       <div className="dh-grid">
-        {profileComplete(me) ? (
-          <><ShareHub me={me} index={6} /><ProfileCard me={me} index={7} /></>
-        ) : (
-          <><ProfileCard me={me} index={6} /><ShareHub me={me} index={7} /></>
-        )}
+        <ProfileCard me={me} index={6} />
+        <ShareHub me={me} index={7} />
       </div>
     </div>
   );

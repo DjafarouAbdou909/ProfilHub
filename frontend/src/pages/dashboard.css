@@ -198,17 +198,6 @@
 .dh-hub-side .dh-hub-bar { margin-top: 24px; }
 .dh-profile-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); }
 .dh-profile-side .dh-next { margin-top: 0; }
-.dh-strip { display: flex; align-items: center; gap: 16px; padding: 18px 22px; }
-.dh-strip-tx { flex: 1; min-width: 0; }
-.dh-strip-tx b { display: block; font-size: 16px; font-weight: 600; }
-.dh-strip-tx span { display: block; overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-500); }
-.dh-strip-ok { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: var(--mint-100); font-size: 13px; font-weight: 600; color: var(--mint-600); white-space: nowrap; }
-.dh-strip-ok .db-ic { width: 14px; height: 14px; }
 @media (max-width: 900px) {
   .dh-hub-body, .dh-profile-body { grid-template-columns: 1fr; }
-}
-@media (max-width: 520px) {
-  .dh-strip { flex-wrap: wrap; }
-  .dh-strip-ok { order: 3; }
-  .dh-strip .dh-btn { order: 4; margin-left: auto; }
 }
