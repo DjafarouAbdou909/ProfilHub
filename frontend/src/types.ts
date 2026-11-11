@@ -51,6 +51,7 @@ export interface Stats {
   derniers: { source: ScanSource; event: string; created_at: string }[];
   scans_par_jour: { date: string; count: number }[];
   qr_par_jour: { date: string; count: number }[];
+  event_par_jour: { date: string; count: number }[];
 }
 
 export interface Visitor {

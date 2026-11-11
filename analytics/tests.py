@@ -44,6 +44,7 @@ class StatsTests(TestCase):
         self.assertEqual(stats['scans_par_jour'][-1]['count'], 2)
         self.assertEqual(len(stats['qr_par_jour']), 30)
         self.assertEqual(stats['qr_par_jour'][-1]['count'], 1)
+        self.assertEqual([d['count'] for d in stats['event_par_jour']], [0] * 30)
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
