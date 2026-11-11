@@ -1,0 +1,5 @@
+.mf { display: block; pointer-events: none; }
+.mf-eye { opacity: 0.9; }
+.mf-blink { animation: mf-blink 4s ease-in-out infinite; }
+@keyframes mf-blink { 50% { opacity: 0.95; } }
+@media (prefers-reduced-motion: reduce) { .mf-blink { animation: none; } }

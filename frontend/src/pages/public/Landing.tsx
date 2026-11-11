@@ -10,12 +10,14 @@ import { QrPattern } from './landing/QrPattern';
 import { bar, delay } from './landing/style';
 import { useReveal } from './landing/useReveal';
 import './landing/landing.css';
+import { ModuleField } from '../../components/ModuleField';
 
 const DEMO_LINK = 'profilhub/amara-kone';
 
 function Hero() {
   return (
     <section className="lp-hero" aria-labelledby="hero-title">
+      <ModuleField className="lp-hero-art" seed="ProfilHub" cols={80} rows={44} tone="light" density={0.55} />
       <div className="lp-wrap lp-hero-in">
         <div>
           <h1 id="hero-title">Votre identité pro, <em>à un scan</em> d'ici.</h1>
@@ -39,7 +41,7 @@ function Hero() {
               <div className="lp-screen">
                 <div className="lp-notch" />
                 <div className="lp-status"><span>9:41</span><span>●●●</span></div>
-                <div className="lp-cover" />
+                <div className="lp-cover"><ModuleField seed="Amara Koné" cols={28} rows={13} density={0.8} /></div>
                 <div className="lp-p-body">
                   <div className="lp-avatar">AK</div>
                   <div className="lp-p-name">Amara Koné</div>

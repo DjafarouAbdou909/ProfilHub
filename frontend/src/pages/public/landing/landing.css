@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap');
 
 html:has(.lp) { scroll-behavior: smooth; }
 
@@ -10,8 +9,8 @@ html:has(.lp) { scroll-behavior: smooth; }
   --ink-900: #0b1220; --ink-700: #364154; --ink-500: #5b6577; --ink-400: #818a9b;
   --line: #dde3ec; --line-strong: #b7c0cf;
   --surface: #f4f6fa; --paper: #fff;
-  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Funnel Display', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Funnel Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --r-sm: 8px; --r-md: 12px; --r-lg: 18px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --wrap: 1200px;
@@ -81,7 +80,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 
 /* ---------- Hero ---------- */
 .lp-hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--surface); }
-.lp-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(10, 20, 40, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 20, 40, 0.05) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(900px 520px at 70% 40%, #000, transparent 75%); }
+.lp-hero-art .mf-eye { opacity: 0.28; }
+.lp-hero-art { position: absolute; top: 0; right: 0; z-index: -1; width: min(62%, 900px); height: auto; mask-image: linear-gradient(200deg, #000 30%, transparent 85%); }
 .lp-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding-block: clamp(44px, 7vw, 96px) clamp(44px, 6vw, 80px); }
 .lp-hero h1 { font-family: var(--font-display); font-size: clamp(38px, 4.5vw, 64px); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
 .lp-hero h1 em { position: relative; font-style: normal; white-space: nowrap; color: var(--blue-600); }
@@ -99,8 +99,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 35px; background: #fff; }
 .lp-notch { position: absolute; top: 9px; left: 50%; z-index: 3; width: 84px; height: 24px; translate: -50% 0; border-radius: 99px; background: var(--navy-900); }
 .lp-status { position: absolute; inset: 12px 22px auto; z-index: 2; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #fff; }
-.lp-cover { position: relative; height: 128px; background: radial-gradient(160px 100px at 85% 0, rgba(92, 141, 255, 0.55), transparent 70%), var(--navy-800); }
-.lp-cover::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(#000, transparent); }
+.lp-cover { position: relative; overflow: hidden; height: 128px; background: radial-gradient(160px 100px at 85% 0, rgba(92, 141, 255, 0.55), transparent 70%), var(--navy-800); }
+.lp-cover .mf { position: absolute; top: 0; right: 0; width: 100%; height: 100%; }
 .lp-p-body { position: relative; margin-top: -34px; padding: 0 18px 18px; }
 .lp-avatar { display: grid; place-items: center; width: 68px; height: 68px; border: 4px solid #fff; border-radius: 50%; background: linear-gradient(135deg, var(--blue-500), #6e4bff); font-family: var(--font-display); font-size: 22px; font-weight: 600; color: #fff; }
 .lp-p-name { margin-top: 10px; font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }

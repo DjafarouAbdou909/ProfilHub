@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 
 import { LogoMark } from './icons';
 import './auth.css';
+import { ModuleField } from '../../components/ModuleField';
 
 function TopbarLink() {
   const { pathname } = useLocation();
@@ -17,6 +18,7 @@ function TopbarLink() {
 function BrandPanel() {
   return (
     <aside className="au-brand" aria-label="Présentation de ProfilHub">
+      <ModuleField className="au-art" seed="ProfilHub" cols={30} rows={44} dir="right" density={0.6} />
       <Link className="au-logo" to="/" aria-label="ProfilHub, accueil">
         <LogoMark />
         ProfilHub

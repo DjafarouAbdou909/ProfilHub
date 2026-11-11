@@ -6,6 +6,7 @@ import { useMe } from '../context';
 import { BrandMark, DbAvatar, DbIcon, type DbIconName } from './layout/icons';
 import './layout/layout.css';
 import { Spinner } from './ui';
+import { ModuleField } from './ModuleField';
 
 interface NavItem { to: string; label: string; icon: DbIconName; end?: boolean }
 
@@ -105,6 +106,7 @@ export function Layout() {
   return (
     <div className={`db${rail ? ' is-rail' : ''}${drawer ? ' is-open' : ''}`}>
       <aside className="db-side" id="db-side" aria-label="Navigation du tableau de bord">
+        <ModuleField className="db-side-art" seed={me.username} cols={26} rows={16} dir="down" density={0.5} eye={false} />
         <Link className="db-brand" to="/app" aria-label="ProfilHub, tableau de bord">
           <BrandMark /><span className="db-brand-word">ProfilHub</span>
         </Link>

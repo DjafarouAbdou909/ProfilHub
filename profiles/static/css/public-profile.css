@@ -6,8 +6,8 @@
   --red-600: #d92d20; --red-100: #fdecea;
   --ink-900: #0b1220; --ink-700: #364154; --ink-500: #5b6577; --ink-400: #818a9b;
   --line: #e3e8f0; --line-strong: #c9d1de; --tint: #f4f6fa;
-  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Funnel Display', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Funnel Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --shadow: 0 1px 2px rgba(10, 20, 40, 0.04), 0 12px 32px -20px rgba(10, 20, 40, 0.28);
 }
@@ -54,14 +54,14 @@ img { display: block; }
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  z-index: -1;
+  z-index: -2;
   height: 220px;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    radial-gradient(700px 260px at 75% 0, rgba(47, 107, 255, 0.45), transparent 70%),
-    var(--navy-900);
+  background: radial-gradient(640px 260px at 82% 0, rgba(47, 107, 255, 0.4), transparent 70%), var(--navy-900);
 }
+/* Signature motif generated from the username (profiles/patterns.py): unique to each profile. */
+.pp-hero-art { position: absolute; top: 20px; right: 0; z-index: -1; width: auto; height: 180px; }
+.pp-blink { animation: pp-blink 4s ease-in-out infinite; }
+@keyframes pp-blink { 50% { opacity: 0.95; } }
 .pp-card { position: relative; padding: 0 28px 28px; border: 1px solid var(--line); border-radius: 24px; background: #fff; box-shadow: var(--shadow); text-align: center; animation: pp-rise 0.6s var(--ease) both; }
 .pp-share { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink-700); cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
 .pp-share:hover { border-color: var(--line-strong); background: var(--tint); color: var(--blue-600); }
@@ -177,6 +177,7 @@ img { display: block; }
   .pp-wrap { padding-inline: 14px; }
   .pp-hero { padding-top: 92px; }
   .pp-hero::before { height: 180px; }
+  .pp-hero-art { top: 12px; height: 156px; }
   .pp-card { padding: 0 18px 20px; border-radius: 20px; }
   .pp-share { top: 10px; right: 10px; }
   .pp-actions .pp-btn { flex: 1 1 auto; padding: 0 12px; font-size: 14.5px; }
