@@ -30,6 +30,7 @@ app_patterns = ([
     path('notifications/', app_views.NotificationsView.as_view(), name='notifications'),
     path('notifications/read/', app_views.NotificationsReadView.as_view(), name='notifications-read'),
     path('account/resend-verification/', app_views.ResendVerificationView.as_view(), name='resend-verification'),
+    path('account/password/', app_views.ChangePasswordView.as_view(), name='change-password'),
     path('account/delete/', app_views.DeleteAccountView.as_view(), name='delete-account'),
 ], 'app')
 

@@ -42,6 +42,7 @@ class DeconnexionTests(TestCase):
         self.assertEqual(client.post(self.url).status_code, 403)
 
 
+@override_settings(LOCAL_MEDIA=False)
 class SupprimerCompteTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('alice', password='s3cret-pass')

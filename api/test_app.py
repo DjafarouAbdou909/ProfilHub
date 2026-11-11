@@ -127,3 +127,57 @@ class AppApiTests(TestCase):
 
     def test_internal_api_is_not_in_public_schema(self):
         self.assertNotIn('/api/app/', self.client.get(reverse('api:schema')).content.decode())
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class ChangePasswordTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('paula', 'paula@example.com', 'Old-pass-123')
+        self.client.force_login(self.user)
+        self.url = reverse('api:app:change-password')
+
+    def post(self, old, new1, new2=None):
+        return self.client.post(self.url, {
+            'old_password': old, 'new_password1': new1, 'new_password2': new1 if new2 is None else new2,
+        }, content_type='application/json')
+
+    def test_changes_password_keeps_session_and_notifies(self):
+        from django.core import mail
+
+        self.assertEqual(self.post('Old-pass-123', 'N3w-pass-456').status_code, 204)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('N3w-pass-456'))
+        self.assertEqual(self.client.get(reverse('api:app:session')).json()['user']['username'], 'paula')
+        self.assertEqual(mail.outbox[0].subject, 'Votre mot de passe a été modifié')
+
+    def test_reports_field_errors(self):
+        response = self.post('wrong', 'N3w-pass-456')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('old_password', response.json()['errors'])
+        response = self.post('Old-pass-123', 'N3w-pass-456', 'other-pass-789')
+        self.assertIn('new_password2', response.json()['errors'])
+        response = self.post('Old-pass-123', '123')
+        self.assertIn('new_password2', response.json()['errors'])
+
+    def test_wrong_current_password_is_throttled(self):
+        for _ in range(5):
+            self.post('wrong', 'N3w-pass-456')
+        self.assertEqual(self.post('Old-pass-123', 'N3w-pass-456').status_code, 429)
+
+
+class DeleteUploadedFilesTests(TestCase):
+    def test_local_folder_is_removed_but_never_outside_profiles(self):
+        import tempfile
+        from pathlib import Path
+
+        from users.services import _delete_uploaded_files
+
+        with tempfile.TemporaryDirectory() as media, override_settings(LOCAL_MEDIA=True, MEDIA_ROOT=Path(media)):
+            (Path(media) / 'profiles/alice').mkdir(parents=True)
+            (Path(media) / 'profiles/alice/cv.pdf').write_bytes(b'%PDF')
+            (Path(media) / 'qrcodes').mkdir()
+            _delete_uploaded_files('alice')
+            _delete_uploaded_files('..')
+            self.assertFalse((Path(media) / 'profiles/alice').exists())
+            self.assertTrue((Path(media) / 'qrcodes').exists())
+            self.assertTrue((Path(media) / 'profiles').exists())

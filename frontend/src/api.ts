@@ -106,6 +106,8 @@ export const api = {
   markNotificationsRead: () => post<void>('/notifications/read/'),
   resendVerification: () => post<{ detail: string }>('/account/resend-verification/'),
   deleteAccount: (password: string) => post<void>('/account/delete/', { password }),
+  changePassword: (body: { old_password: string; new_password1: string; new_password2: string }) =>
+    post<void>('/account/password/', body),
 
   adminOverview: () => request<AdminOverview>('/admin/overview/'),
   adminUser: (id: string) => request<AdminUser>(`/admin/users/${encodeURIComponent(id)}/`),
