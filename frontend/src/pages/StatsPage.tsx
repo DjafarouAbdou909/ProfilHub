@@ -3,18 +3,18 @@ import { Link } from 'react-router';
 
 import { api } from '../api';
 import { BarChart } from '../components/BarChart';
-import { DbIcon, type DbIconName } from '../components/layout/icons';
-import { ErrorBox, formatDateTime, Spinner } from '../components/ui';
+import { DbIcon } from '../components/layout/icons';
+import { ErrorBox, Spinner } from '../components/ui';
 import type { ScanSource, Stats } from '../types';
 import { useAsync } from '../useAsync';
 import './dashboard.css';
 import './flat.css';
 import './stats.css';
 
-const SOURCES: { key: ScanSource; label: string; icon: DbIconName; from: string }[] = [
-  { key: 'qr', label: 'QR code', icon: 'qr', from: 'de votre QR code' },
-  { key: 'direct', label: 'Lien direct', icon: 'link', from: "d'un lien direct" },
-  { key: 'event', label: 'Événement', icon: 'cal', from: "d'un QR d'événement" },
+const SOURCES: { key: ScanSource; label: string }[] = [
+  { key: 'qr', label: 'QR code' },
+  { key: 'direct', label: 'Lien direct' },
+  { key: 'event', label: 'Événement' },
 ];
 
 const sum = (days: Stats['scans_par_jour']) => days.reduce((total, d) => total + d.count, 0);
@@ -36,6 +36,103 @@ function Trend({ now, before }: { now: number; before: number }) {
     <span className={`st-trend ${diff > 0 ? 'is-up' : 'is-down'}`}>
       {diff > 0 ? '+' : '−'}{Math.abs(diff)} vs semaine précédente
     </span>
+  );
+}
+
+const CIRC = 2 * Math.PI * 46;
+
+function Provenance({ stats }: { stats: Stats }) {
+  const used = SOURCES.filter((s) => stats.par_source[s.key] > 0)
+    .sort((a, b) => stats.par_source[b.key] - stats.par_source[a.key]);
+  const unused = SOURCES.filter((s) => stats.par_source[s.key] === 0);
+  const top = used[0];
+  const pct = (key: ScanSource) => Math.round((stats.par_source[key] / stats.total) * 100);
+  const gap = used.length > 1 ? 4 : 0;
+  let offset = 0;
+
+  return (
+    <div>
+      <h2>Provenance</h2>
+      <div className="st-prov">
+        <div className="st-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="46" className="st-ring-track" />
+            {used.map((s) => {
+              const length = (stats.par_source[s.key] / stats.total) * CIRC;
+              const arc = (
+                <circle key={s.key} cx="60" cy="60" r="46" className={`st-ring-seg is-${s.key}`}
+                  strokeDasharray={`${Math.max(0, length - gap)} ${CIRC}`} strokeDashoffset={-offset} />
+              );
+              offset += length;
+              return arc;
+            })}
+          </svg>
+          <div className="st-ring-c"><b>{pct(top.key)}<small>%</small></b><span>{top.label}</span></div>
+        </div>
+        <ul className="st-prov-list">
+          {used.map((s) => (
+            <li key={s.key}>
+              <i className={`is-${s.key}`} />
+              <span>{s.label}</span>
+              <b>{stats.par_source[s.key]}</b>
+              <small>{pct(s.key)} %</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {unused.length > 0 && (
+        <p className="st-prov-none">
+          Aucune visite via {unused.map((s) => s.label.toLowerCase().replace('qr code', 'QR code')).join(' ni via ')} pour l'instant.
+          {stats.par_source.qr === 0 && <> <Link to="/app/qrcode">Imprimer mon QR code</Link></>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const TIME = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+function dayLabel(date: Date) {
+  const today = new Date();
+  const days = Math.round((new Date(today.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 86400000);
+  if (days === 0) return "Aujourd'hui";
+  if (days === 1) return 'Hier';
+  const label = DAY.format(date);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function Recent({ scans }: { scans: Stats['derniers'] }) {
+  const groups: { day: string; items: Stats['derniers'] }[] = [];
+  for (const scan of scans.slice(0, 8)) {
+    const day = dayLabel(new Date(scan.created_at));
+    const last = groups[groups.length - 1];
+    if (last?.day === day) last.items.push(scan);
+    else groups.push({ day, items: [scan] });
+  }
+  return (
+    <div>
+      <h2>Dernières visites</h2>
+      <div className="st-tl">
+        {groups.map((group) => (
+          <section key={group.day}>
+            <h3>{group.day}</h3>
+            <ul>
+              {group.items.map((scan, i) => {
+                const source = SOURCES.find((s) => s.key === scan.source) ?? SOURCES[1];
+                return (
+                  <li key={`${scan.created_at}-${i}`}>
+                    <i className={`is-${scan.source}`} />
+                    <span className="st-tl-tx">{source.label}{scan.event && <em> · {scan.event}</em>}</span>
+                    <time dateTime={scan.created_at} title={ago(scan.created_at)}>{TIME.format(new Date(scan.created_at))}</time>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -91,50 +188,8 @@ export default function StatsPage() {
                     unit={series === 'all' ? 'visite' : 'scan'} />
 
                   <div className="st-split">
-                    <div>
-                      <h2>Provenance</h2>
-                      {(() => {
-                        const top = SOURCES.reduce((a, b) => (data.par_source[b.key] > data.par_source[a.key] ? b : a));
-                        const share = Math.round((data.par_source[top.key] / data.total) * 100);
-                        return (
-                          <p className="st-insight">
-                            {share === 100 ? 'Toutes vos visites viennent' : `${share} % de vos visites viennent`} <b>{top.from}</b>.
-                          </p>
-                        );
-                      })()}
-                      <div className="st-stack" role="img"
-                        aria-label={SOURCES.map((s) => `${s.label} : ${data.par_source[s.key]}`).join(', ')}>
-                        {SOURCES.map(({ key }) => data.par_source[key] > 0 && (
-                          <i key={key} className={`is-${key}`} style={{ flexGrow: data.par_source[key] }} />
-                        ))}
-                      </div>
-                      <ul className="st-legend">
-                        {SOURCES.map(({ key, label }) => {
-                          const count = data.par_source[key];
-                          return (
-                            <li key={key} className={count ? undefined : 'is-zero'}>
-                              <i className={`is-${key}`} />{label}
-                              <b>{count}</b><small>{Math.round((count / data.total) * 100)} %</small>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                    <div>
-                      <h2>Dernières visites</h2>
-                      <ul className="st-recent">
-                        {data.derniers.slice(0, 6).map((scan, i) => {
-                          const source = SOURCES.find((s) => s.key === scan.source) ?? SOURCES[1];
-                          return (
-                            <li key={`${scan.created_at}-${i}`}>
-                              <span className={`st-src is-${scan.source}`}><DbIcon name={source.icon} /></span>
-                              <span className="st-recent-tx">{source.label}{scan.event && <em> · {scan.event}</em>}</span>
-                              <time dateTime={scan.created_at} title={formatDateTime(scan.created_at)}>{ago(scan.created_at)}</time>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
+                    <Provenance stats={data} />
+                    <Recent scans={data.derniers} />
                   </div>
                 </>
               )}
