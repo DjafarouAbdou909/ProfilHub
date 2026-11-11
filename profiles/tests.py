@@ -154,6 +154,12 @@ class PagePubliqueTests(TestCase):
         self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}{self.url}"/>', html=False)
         self.assertContains(response, 'linkedin.com/in/owner<')
 
+    def test_school_is_shown_next_to_the_title(self):
+        self.owner.profile.poste = 'AI Student'
+        self.owner.profile.ecole = 'ESATIC'
+        self.owner.profile.save()
+        self.assertContains(self.client.get(self.url), '<p class="pp-role">AI Student · ESATIC</p>', html=False)
+
     def test_phone_number_adds_a_call_button(self):
         self.owner.profile.telephone_contact = '+225 07 01 02 03 04'
         self.owner.profile.save()

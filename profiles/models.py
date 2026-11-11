@@ -24,6 +24,7 @@ class Profile(models.Model):
     email_contact = models.EmailField('Email de contact', blank=True)
     telephone_contact = models.CharField('Téléphone de contact', max_length=20, blank=True, validators=[phone_validator])
     poste = models.CharField('Poste / Titre', max_length=100, blank=True)
+    ecole = models.CharField('École ou université', max_length=100, blank=True)
     localisation = models.CharField('Localisation', max_length=100, blank=True)
     photo = models.CharField('Photo de profil', blank=True, null=True, max_length=500)
     cv = models.CharField('CV (PDF)', blank=True, null=True, max_length=500)

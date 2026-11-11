@@ -38,6 +38,7 @@ curl -H "Authorization: Api-Key phk_xxxxxxxx_..." \
   "initials": "AK",
   "title": "Développeuse Full Stack",
   "location": "Abidjan, Côte d'Ivoire",
+  "school": "",
   "bio": "...",
   "photo_url": "https://res.cloudinary.com/...",
   "cv_url": "https://profilhub.onrender.com/u/alice/cv/",

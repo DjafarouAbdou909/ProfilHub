@@ -12,9 +12,9 @@ import { isEmail, isPhone, MAX_CV, MAX_PHOTO, MAX_PHOTO_SOURCE, parseUrl, PHOTO_
 import './profile.css';
 
 const TEXT_KEYS: (keyof ProfileFields)[] = [
-  'full_name', 'poste', 'localisation', 'email_contact', 'telephone_contact', 'bio', 'linkedin', 'github', 'portfolio',
+  'full_name', 'poste', 'ecole', 'localisation', 'email_contact', 'telephone_contact', 'bio', 'linkedin', 'github', 'portfolio',
 ];
-const IDENTITY_KEYS: (keyof ProfileFields)[] = ['full_name', 'poste', 'localisation', 'email_contact', 'telephone_contact', 'bio'];
+const IDENTITY_KEYS: (keyof ProfileFields)[] = ['full_name', 'poste', 'ecole', 'localisation', 'email_contact', 'telephone_contact', 'bio'];
 const LINK_KEYS: (keyof ProfileFields)[] = ['linkedin', 'github', 'portfolio'];
 
 const SECTIONS = [

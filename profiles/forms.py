@@ -48,7 +48,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = [
-            'full_name', 'poste', 'localisation',
+            'full_name', 'poste', 'ecole', 'localisation',
             'bio', 'email_contact', 'telephone_contact',
             'linkedin', 'github', 'portfolio',
         ]
@@ -90,6 +90,7 @@ class ProfileForm(forms.ModelForm):
         labels = {
             'full_name': 'Nom complet',
             'poste': 'Poste / Titre',
+            'ecole': 'École ou université',
             'localisation': 'Localisation',
             'bio': 'Bio',
             'email_contact': 'Email de contact',

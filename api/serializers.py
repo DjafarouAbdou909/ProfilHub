@@ -24,6 +24,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     initials = serializers.CharField(source='get_initiales')
     title = serializers.CharField(source='poste')
     location = serializers.CharField(source='localisation')
+    school = serializers.CharField(source='ecole')
     photo_url = serializers.SerializerMethodField()
     cv_url = serializers.SerializerMethodField()
     contact_email = serializers.EmailField(source='email_contact')
@@ -35,7 +36,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = [
-            'username', 'display_name', 'initials', 'title', 'location', 'bio',
+            'username', 'display_name', 'initials', 'title', 'school', 'location', 'bio',
             'photo_url', 'cv_url', 'contact_email', 'contact_phone', 'links',
             'profile_url', 'qr_code', 'updated_at',
         ]

@@ -164,15 +164,17 @@ function drawDetails(ctx: CanvasRenderingContext2D, me: Me) {
     ctx.fillStyle = C.ink700;
     ctx.fillText(fit(ctx, p.poste, max), left, y);
   }
-  if (p.localisation) {
+  // The school when there is one, the city otherwise.
+  const place = p.ecole.trim() || p.localisation.trim();
+  if (place) {
     y += 32;
     ctx.fillStyle = C.blue;
     ctx.beginPath();
     ctx.arc(left + 5, y - 6, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = `500 18px ${BODY}`;
-    ctx.fillStyle = C.ink500;
-    ctx.fillText(fit(ctx, p.localisation, max - 18), left + 18, y);
+    ctx.font = `${p.ecole.trim() ? 600 : 500} 18px ${BODY}`;
+    ctx.fillStyle = p.ecole.trim() ? C.ink700 : C.ink500;
+    ctx.fillText(fit(ctx, place, max - 18), left + 18, y);
   }
 
   y = Math.max(y + 34, 336);

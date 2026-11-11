@@ -51,7 +51,7 @@ export function LivePreview({ me, values, photo, hasCv }: {
   hasCv: boolean;
 }) {
   const name = values.full_name.trim() || me.username;
-  const role = [values.poste, values.localisation].map((v) => v.trim()).filter(Boolean).join(' · ');
+  const role = [values.poste, values.ecole, values.localisation].map((v) => v.trim()).filter(Boolean).join(' · ');
   const links = [
     parseUrl(values.linkedin) && 'LinkedIn',
     parseUrl(values.github) && 'GitHub',

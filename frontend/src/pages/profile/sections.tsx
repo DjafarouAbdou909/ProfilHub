@@ -57,6 +57,10 @@ export function IdentityFields({ values, set, errors }: IdentityProps) {
       <Field id="poste" label="Poste ou titre" icon={<DbIcon name="briefcase" />} value={values.poste}
         onChange={(v) => set('poste', v)} maxLength={TEXT_MAX} placeholder="Ex. Analyste de données" autoComplete="organization-title"
         valid={values.poste.trim().length > 1} message={serverMessage(errors, 'poste')} />
+      <Field id="ecole" label="École ou université" icon={<DbIcon name="school" />} value={values.ecole}
+        onChange={(v) => set('ecole', v)} maxLength={TEXT_MAX} placeholder="Ex. ESATIC, INP-HB, Université FHB"
+        valid={values.ecole.trim().length > 1} message={serverMessage(errors, 'ecole')
+          ?? (values.ecole ? null : { tone: 'help', text: 'Affichée sur votre page et sur votre carte ProfilHub.' })} />
       <Field id="localisation" label="Localisation" icon={<DbIcon name="pin" />} value={values.localisation}
         onChange={(v) => set('localisation', v)} maxLength={TEXT_MAX} placeholder="Ex. Abidjan, Côte d'Ivoire"
         valid={values.localisation.trim().length > 1} message={serverMessage(errors, 'localisation')} />

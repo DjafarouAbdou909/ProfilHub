@@ -1,6 +1,7 @@
 export interface Profile {
   full_name: string;
   poste: string;
+  ecole: string;
   localisation: string;
   bio: string;
   email_contact: string;
@@ -19,7 +20,7 @@ export interface Profile {
 
 export type ProfileFields = Pick<
   Profile,
-  'full_name' | 'poste' | 'localisation' | 'bio' | 'email_contact' | 'telephone_contact' | 'linkedin' | 'github' | 'portfolio'
+  'full_name' | 'poste' | 'ecole' | 'localisation' | 'bio' | 'email_contact' | 'telephone_contact' | 'linkedin' | 'github' | 'portfolio'
 >;
 
 export interface Me {

@@ -36,7 +36,7 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
     return () => cancelAnimationFrame(frame);
   }, [pct]);
 
-  const role = [profile.poste, profile.localisation].filter(Boolean).join(' · ');
+  const role = [profile.poste, profile.ecole, profile.localisation].filter(Boolean).join(' · ');
   const editUrl = (key: string) => `/app/profil#${key}`;
 
   return (

@@ -91,7 +91,7 @@
           {% endif %}
         </div>
         <h1 id="pp-name">{{ profile.get_display_name }}{% if verified %}<svg class="pp-verified" role="img" aria-label="Compte vérifié"><title>Compte vérifié</title><use href="#i-verified"/></svg>{% endif %}</h1>
-        {% if profile.poste %}<p class="pp-role">{{ profile.poste }}</p>{% endif %}
+        {% if profile.poste or profile.ecole %}<p class="pp-role">{{ profile.poste }}{% if profile.poste and profile.ecole %} · {% endif %}{{ profile.ecole }}</p>{% endif %}
         {% if profile.localisation %}
           <p class="pp-loc"><svg class="pp-ic"><use href="#i-pin"/></svg>{{ profile.localisation }}</p>
         {% endif %}

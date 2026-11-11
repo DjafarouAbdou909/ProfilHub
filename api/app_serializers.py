@@ -18,7 +18,7 @@ class OwnerProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = [
-            'full_name', 'poste', 'localisation', 'bio', 'email_contact', 'telephone_contact',
+            'full_name', 'poste', 'ecole', 'localisation', 'bio', 'email_contact', 'telephone_contact',
             'linkedin', 'github', 'portfolio',
             'display_name', 'initials', 'completion_percent',
             'photo_url', 'has_cv', 'cv_url', 'updated_at',

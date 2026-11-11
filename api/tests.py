@@ -34,6 +34,7 @@ class PublicProfileApiTests(TestCase):
         data = self.get().json()
         self.assertEqual(data['display_name'], 'Alice Kouassi')
         self.assertEqual(data['title'], 'Développeuse')
+        self.assertEqual(data['school'], '')
         self.assertEqual(data['cv_url'], 'http://testserver/u/alice/cv/')
         self.assertEqual(data['qr_code']['target_url'], 'https://profilhub.example/u/alice/?src=qr')
         self.assertEqual(data['qr_code']['png_url'], 'http://testserver/api/v1/profiles/alice/qr.png')
