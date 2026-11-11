@@ -127,7 +127,8 @@ function PasswordCard() {
   );
 }
 
-const DELETED = ['Profil et page publique', 'Photo et CV', 'QR code', 'Statistiques', 'Visiteurs', 'Notifications'];
+const STOPPED = ['Page publique hors ligne', 'QR code inactif', 'Connexion impossible', 'Plus d’alertes'];
+const KEPT = ['Profil', 'Photo et CV', 'Statistiques', 'Visiteurs'];
 
 function DangerZone() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -151,10 +152,10 @@ function DangerZone() {
     setBusy(true);
     setError(null);
     try {
-      await api.deleteAccount(password);
+      await api.deactivateAccount(password);
       window.location.assign('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Suppression impossible.');
+      setError(err instanceof Error ? err.message : 'Désactivation impossible.');
       setBusy(false);
     }
   };
@@ -162,26 +163,29 @@ function DangerZone() {
   return (
     <section className="dh-card ac-danger" aria-labelledby="ac-t-danger">
       <div className="ac-danger-tx">
-        <h2 id="ac-t-danger">Supprimer mon compte</h2>
-        <p>Toutes vos données sont effacées définitivement. Votre lien public et vos QR codes imprimés cesseront de fonctionner.</p>
+        <h2 id="ac-t-danger">Désactiver mon compte</h2>
+        <p>Votre page publique et vos QR codes imprimés cesseront de fonctionner. Vos données sont conservées.</p>
       </div>
       <button type="button" className="ac-btn-danger" onClick={() => dialog.current?.showModal()}>
-        <Icon name="trash" size={16} />Supprimer mon compte
+        Désactiver mon compte
       </button>
 
       <dialog ref={dialog} className="ac-dialog" aria-labelledby="ac-del-t"
         onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         <form onSubmit={onSubmit}>
           <span className="ac-dialog-i"><Icon name="alert" size={22} /></span>
-          <h3 id="ac-del-t">Supprimer définitivement votre compte ?</h3>
-          <p>Cette action est irréversible. Seront supprimés :</p>
-          <ul className="ac-chips">{DELETED.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h3 id="ac-del-t">Désactiver votre compte ?</h3>
+          <p>Vous serez déconnecté et ne pourrez plus vous connecter.</p>
+          <ul className="ac-chips">{STOPPED.map((item) => <li key={item}>{item}</li>)}</ul>
+          <p className="ac-kept-l">Conservé :</p>
+          <ul className="ac-chips is-kept">{KEPT.map((item) => <li key={item}>{item}</li>)}</ul>
+          <p className="ac-note">Pour réactiver votre compte plus tard, contactez l’équipe ProfilHub.</p>
           <PasswordInput name="delete_password" label="Confirmez avec votre mot de passe" value={password}
             onChange={(v) => { setPassword(v); setError(null); }} error={error ?? undefined} autoComplete="current-password" />
           <div className="ac-dialog-f">
             <button type="button" className="dh-btn dh-btn-secondary" onClick={() => dialog.current?.close()}>Annuler</button>
             <button type="submit" className="ac-btn-danger is-solid" disabled={busy || !password}>
-              {busy ? 'Suppression…' : 'Supprimer définitivement'}
+              {busy ? 'Désactivation…' : 'Désactiver mon compte'}
             </button>
           </div>
         </form>

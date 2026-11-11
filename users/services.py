@@ -1,11 +1,9 @@
 """Account business logic shared by the Django views and the API."""
 import logging
-import shutil
 import uuid
 from datetime import timedelta
 from urllib.parse import urlsplit
 
-import cloudinary.uploader
 from django.conf import settings
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -27,8 +25,8 @@ logger = logging.getLogger(__name__)
 HOUR = timedelta(hours=1)
 RESEND_COOLDOWN = timedelta(minutes=1)
 RESEND_HOURLY_LIMIT = 5
-DELETE_ATTEMPT_LIMIT = 5
-DELETE_ATTEMPT_WINDOW = timedelta(minutes=15)
+ACCOUNT_ATTEMPT_LIMIT = 5
+ACCOUNT_ATTEMPT_WINDOW = timedelta(minutes=15)
 
 
 class AccountError(Exception):
@@ -56,33 +54,15 @@ def resend_verification(request):
     return 'Un nouvel email de vérification a été envoyé !'
 
 
-def _delete_uploaded_files(username):
-    """Best-effort removal of the user's uploaded photo and CV."""
-    if settings.LOCAL_MEDIA:
-        root = (settings.MEDIA_ROOT / 'profiles').resolve()
-        folder = (root / username).resolve()
-        if folder.parent == root:  # a username such as '..' must not reach other folders
-            shutil.rmtree(folder, ignore_errors=True)
-        return
-    for public_id, resource_type in (
-        (f'profiles/{username}/avatar', 'image'),
-        (f'profiles/{username}/cv.pdf', 'raw'),
-    ):
-        try:
-            cloudinary.uploader.destroy(public_id, resource_type=resource_type, invalidate=True)
-        except Exception:
-            logger.exception('Failed to delete Cloudinary asset %s', public_id)
-
-
 def change_password(request, data):
     """Change the logged-in user's password. Return None, or form errors as JSON data.
 
-    Wrong current passwords are throttled like account deletion, the session
+    Wrong current passwords are throttled like account deactivation, the session
     stays valid, and the owner is told by email.
     """
     user = request.user
     key = f'change-password:{user.pk}'
-    if throttle.is_limited(key, DELETE_ATTEMPT_LIMIT, DELETE_ATTEMPT_WINDOW):
+    if throttle.is_limited(key, ACCOUNT_ATTEMPT_LIMIT, ACCOUNT_ATTEMPT_WINDOW):
         raise AccountError('Trop de tentatives. Réessayez dans 15 minutes.')
     form = PasswordChangeForm(user, {
         key_: str(data.get(key_) or '') for key_ in ('old_password', 'new_password1', 'new_password2')
@@ -103,22 +83,26 @@ def change_password(request, data):
     return None
 
 
-def delete_account(request, password):
-    """Delete the logged-in user's account after checking the password."""
+def deactivate_account(request, password):
+    """Close the logged-in user's account after checking the password.
+
+    The account is deactivated, not deleted: the user can no longer log in and
+    the public page, QR code and API return 404, but all data is kept and an
+    administrator can reactivate it.
+    """
     user = request.user
     if user.is_superuser:
-        raise AccountError('Un compte administrateur ne peut pas être supprimé ici.')
-    key = f'delete-account:{user.pk}'
-    if throttle.is_limited(key, DELETE_ATTEMPT_LIMIT, DELETE_ATTEMPT_WINDOW):
+        raise AccountError('Un compte administrateur ne peut pas être désactivé ici.')
+    key = f'deactivate-account:{user.pk}'
+    if throttle.is_limited(key, ACCOUNT_ATTEMPT_LIMIT, ACCOUNT_ATTEMPT_WINDOW):
         raise AccountError('Trop de tentatives. Réessayez dans 15 minutes.')
     if not user.check_password(password or ''):
         throttle.record(key)
         raise AccountError('Mot de passe incorrect.')
 
-    username = user.username
+    user.is_active = False
+    user.save(update_fields=['is_active'])
     logout(request)
-    user.delete()
-    _delete_uploaded_files(username)
 
 
 SIGNUP_LIMIT = 5

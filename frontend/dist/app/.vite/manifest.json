@@ -6,8 +6,8 @@
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
-  "_api-Di_nsmo6.js": {
-    "file": "assets/api-Di_nsmo6.js",
+  "_api-m4B__ngD.js": {
+    "file": "assets/api-m4B__ngD.js",
     "name": "api"
   },
   "_fields-DBmzQH0j.js": {
@@ -37,13 +37,13 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-BnKAieoH.js",
+    "file": "assets/main-BJZblFgy.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_live-CMrr3wxp.js"
     ],
     "dynamicImports": [
@@ -69,21 +69,21 @@
     ]
   },
   "src/pages/AccountPage.tsx": {
-    "file": "assets/AccountPage-BVqxE8FZ.js",
+    "file": "assets/AccountPage-LymPggTY.js",
     "name": "AccountPage",
     "src": "src/pages/AccountPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_api-Di_nsmo6.js"
+      "_api-m4B__ngD.js"
     ],
     "css": [
-      "assets/AccountPage-1iYmdJWp.css"
+      "assets/AccountPage-C6ienHR_.css"
     ]
   },
   "src/pages/NotFound.tsx": {
-    "file": "assets/NotFound-BeIREabG.js",
+    "file": "assets/NotFound-CcKWycbR.js",
     "name": "NotFound",
     "src": "src/pages/NotFound.tsx",
     "isDynamicEntry": true,
@@ -93,18 +93,18 @@
     ]
   },
   "src/pages/NotificationsPage.tsx": {
-    "file": "assets/NotificationsPage-Bx4xC-OP.js",
+    "file": "assets/NotificationsPage-fjDO_ImR.js",
     "name": "NotificationsPage",
     "src": "src/pages/NotificationsPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "src/main.tsx"
     ]
   },
   "src/pages/QRCodePage.tsx": {
-    "file": "assets/QRCodePage-CQjHG05d.js",
+    "file": "assets/QRCodePage-DcxzwKzn.js",
     "name": "QRCodePage",
     "src": "src/pages/QRCodePage.tsx",
     "isDynamicEntry": true,
@@ -114,53 +114,53 @@
     ]
   },
   "src/pages/StatsPage.tsx": {
-    "file": "assets/StatsPage-D9f8wkC3.js",
+    "file": "assets/StatsPage-DaPql_4V.js",
     "name": "StatsPage",
     "src": "src/pages/StatsPage.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_BarChart-Djh1YhlH.js",
       "src/main.tsx",
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
   "src/pages/VisitorsPage.tsx": {
-    "file": "assets/VisitorsPage-bceObBxr.js",
+    "file": "assets/VisitorsPage-Jxp659Mo.js",
     "name": "VisitorsPage",
     "src": "src/pages/VisitorsPage.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "src/main.tsx",
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
   "src/pages/admin/AdminOverview.tsx": {
-    "file": "assets/AdminOverview-CQ_rEE5N.js",
+    "file": "assets/AdminOverview-Cb1DqHIL.js",
     "name": "AdminOverview",
     "src": "src/pages/admin/AdminOverview.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_BarChart-Djh1YhlH.js",
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
   "src/pages/admin/AdminUserDetail.tsx": {
-    "file": "assets/AdminUserDetail-CIFUHxS0.js",
+    "file": "assets/AdminUserDetail-B4sYrxpw.js",
     "name": "AdminUserDetail",
     "src": "src/pages/admin/AdminUserDetail.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
   "src/pages/auth/AuthLayout.tsx": {
-    "file": "assets/AuthLayout-CGUI2tDd.js",
+    "file": "assets/AuthLayout-MFsIoDeX.js",
     "name": "AuthLayout",
     "src": "src/pages/auth/AuthLayout.tsx",
     "isDynamicEntry": true,
@@ -174,33 +174,33 @@
     ]
   },
   "src/pages/auth/ForgotPassword.tsx": {
-    "file": "assets/ForgotPassword-DpCBz2n2.js",
+    "file": "assets/ForgotPassword-Dd55pUR_.js",
     "name": "ForgotPassword",
     "src": "src/pages/auth/ForgotPassword.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_fields-DBmzQH0j.js",
       "_icons-BWPVfjam.js"
     ]
   },
   "src/pages/auth/Login.tsx": {
-    "file": "assets/Login-BPc7NDla.js",
+    "file": "assets/Login-72tZ-8UY.js",
     "name": "Login",
     "src": "src/pages/auth/Login.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_fields-DBmzQH0j.js",
       "_icons-BWPVfjam.js"
     ]
   },
   "src/pages/auth/ResetComplete.tsx": {
-    "file": "assets/ResetComplete-44-28wCa.js",
+    "file": "assets/ResetComplete-BYvimgIU.js",
     "name": "ResetComplete",
     "src": "src/pages/auth/ResetComplete.tsx",
     "isDynamicEntry": true,
@@ -211,46 +211,46 @@
     ]
   },
   "src/pages/auth/ResetPassword.tsx": {
-    "file": "assets/ResetPassword-JcyuQALD.js",
+    "file": "assets/ResetPassword-DJpvDe2P.js",
     "name": "ResetPassword",
     "src": "src/pages/auth/ResetPassword.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_fields-DBmzQH0j.js",
       "_icons-BWPVfjam.js"
     ]
   },
   "src/pages/auth/Signup.tsx": {
-    "file": "assets/Signup-BhNrrHS8.js",
+    "file": "assets/Signup-C83--XYa.js",
     "name": "Signup",
     "src": "src/pages/auth/Signup.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
-      "_api-Di_nsmo6.js",
+      "_api-m4B__ngD.js",
       "_fields-DBmzQH0j.js",
       "_icons-BWPVfjam.js"
     ]
   },
   "src/pages/profile/EditProfile.tsx": {
-    "file": "assets/EditProfile-D5dn6OOV.js",
+    "file": "assets/EditProfile-DbauoDLZ.js",
     "name": "EditProfile",
     "src": "src/pages/profile/EditProfile.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_api-Di_nsmo6.js"
+      "_api-m4B__ngD.js"
     ],
     "css": [
       "assets/EditProfile-DhyrsZ7_.css"
     ]
   },
   "src/pages/public/Landing.tsx": {
-    "file": "assets/Landing-BabhoIov.js",
+    "file": "assets/Landing-CpGPi_XD.js",
     "name": "Landing",
     "src": "src/pages/public/Landing.tsx",
     "isDynamicEntry": true,

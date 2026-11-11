@@ -105,7 +105,7 @@ export const api = {
   notifications: () => request<{ results: Notification[] }>('/notifications/'),
   markNotificationsRead: () => post<void>('/notifications/read/'),
   resendVerification: () => post<{ detail: string }>('/account/resend-verification/'),
-  deleteAccount: (password: string) => post<void>('/account/delete/', { password }),
+  deactivateAccount: (password: string) => post<void>('/account/deactivate/', { password }),
   changePassword: (body: { old_password: string; new_password1: string; new_password2: string }) =>
     post<void>('/account/password/', body),
 

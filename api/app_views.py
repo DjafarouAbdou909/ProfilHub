@@ -25,7 +25,7 @@ from profiles.models import Profile
 from profiles.services import UploadError, is_request_too_large, save_profile_form
 from qr.utils import build_profile_qr_url
 from users.models import is_email_verified
-from users.services import AccountError, change_password, delete_account, resend_verification
+from users.services import AccountError, change_password, deactivate_account, resend_verification
 
 from .app_serializers import (
     NotificationSerializer, OwnerProfileSerializer, ScanSerializer, VisiteurSerializer,
@@ -154,10 +154,10 @@ class ChangePasswordView(AppAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class DeleteAccountView(AppAPIView):
+class DeactivateAccountView(AppAPIView):
     def post(self, request):
         try:
-            delete_account(request, request.data.get('password', ''))
+            deactivate_account(request, request.data.get('password', ''))
         except AccountError as exc:
             return _error(str(exc))
         return Response(status=status.HTTP_204_NO_CONTENT)

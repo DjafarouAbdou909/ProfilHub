@@ -1,6 +1,5 @@
 import json
 import re
-from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -42,12 +41,11 @@ class DeconnexionTests(TestCase):
         self.assertEqual(client.post(self.url).status_code, 403)
 
 
-@override_settings(LOCAL_MEDIA=False)
-class SupprimerCompteTests(TestCase):
+class DesactiverCompteTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('alice', password='s3cret-pass')
         self.client.force_login(self.user)
-        self.url = reverse('api:app:delete-account')
+        self.url = reverse('api:app:deactivate-account')
 
     def delete(self, password):
         return self.client.post(self.url, {'password': password}, content_type='application/json')
@@ -55,26 +53,30 @@ class SupprimerCompteTests(TestCase):
     def test_wrong_password_keeps_account(self):
         response = self.delete('wrong')
         self.assertEqual(response.json()['detail'], 'Mot de passe incorrect.')
-        self.assertTrue(User.objects.filter(username='alice').exists())
+        self.assertTrue(User.objects.get(username='alice').is_active)
 
     def test_wrong_passwords_are_throttled(self):
         for _ in range(5):
             self.delete('wrong')
         self.assertIn('Trop de tentatives', self.delete('s3cret-pass').json()['detail'])
-        self.assertTrue(User.objects.filter(username='alice').exists())
+        self.assertTrue(User.objects.get(username='alice').is_active)
 
-    @mock.patch('users.services.cloudinary.uploader.destroy')
-    def test_correct_password_deletes_account_and_files(self, destroy):
+    def test_correct_password_deactivates_and_keeps_data(self):
+        self.user.profile.cv = 'https://res.cloudinary.com/demo/raw/upload/cv.pdf'
+        self.user.profile.save()
         self.assertEqual(self.delete('s3cret-pass').status_code, 204)
-        self.assertFalse(User.objects.filter(username='alice').exists())
-        self.assertEqual(destroy.call_count, 2)
         self.assertNotIn('_auth_user_id', self.client.session)
+        user = User.objects.get(username='alice')
+        self.assertFalse(user.is_active)
+        self.assertEqual(user.profile.cv, 'https://res.cloudinary.com/demo/raw/upload/cv.pdf')
+        self.assertFalse(self.client.login(username='alice', password='s3cret-pass'))
+        self.assertEqual(self.client.get(reverse('profiles:page_publique', args=['alice'])).status_code, 404)
 
     def test_superuser_cannot_self_delete(self):
         admin = User.objects.create_superuser('root', 'root@example.com', 'pw')
         self.client.force_login(admin)
         self.delete('pw')
-        self.assertTrue(User.objects.filter(username='root').exists())
+        self.assertTrue(User.objects.get(username='root').is_active)
 
     def test_old_page_redirects_to_app(self):
         self.assertRedirects(self.client.get('/auth/supprimer-compte/'), '/app/compte', fetch_redirect_response=False)

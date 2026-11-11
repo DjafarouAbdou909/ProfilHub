@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from analytics.models import Scan, Visiteur
 from notifications.models import Notification
-from users.models import EmailVerificationToken
+from profiles.models import Profile
 
 
 @override_settings(LOCAL_MEDIA=False)
@@ -115,15 +115,12 @@ class AppApiTests(TestCase):
         self.assertEqual(self.client.post(self.url('resend-verification')).status_code, 200)
         self.assertEqual(self.client.post(self.url('resend-verification')).status_code, 429)
 
-    @mock.patch('users.services.cloudinary.uploader.destroy')
-    def test_delete_account(self, destroy):
-        response = self.client.post(self.url('delete-account'), {'password': 'wrong'}, content_type='application/json')
-        self.assertEqual(response.status_code, 400)
-        response = self.client.post(self.url('delete-account'), {'password': 's3cret-pass'},
-                                    content_type='application/json')
-        self.assertEqual(response.status_code, 204)
-        self.assertFalse(User.objects.filter(username='alice').exists())
-        self.assertFalse(EmailVerificationToken.objects.exists())
+    def test_deactivate_account(self):
+        url = self.url('deactivate-account')
+        self.assertEqual(self.client.post(url, {'password': 'wrong'}, content_type='application/json').status_code, 400)
+        self.assertEqual(self.client.post(url, {'password': 's3cret-pass'}, content_type='application/json').status_code, 204)
+        self.assertFalse(User.objects.get(username='alice').is_active)
+        self.assertTrue(Profile.objects.filter(user__username='alice').exists())
 
     def test_internal_api_is_not_in_public_schema(self):
         self.assertNotIn('/api/app/', self.client.get(reverse('api:schema')).content.decode())
@@ -163,21 +160,3 @@ class ChangePasswordTests(TestCase):
         for _ in range(5):
             self.post('wrong', 'N3w-pass-456')
         self.assertEqual(self.post('Old-pass-123', 'N3w-pass-456').status_code, 429)
-
-
-class DeleteUploadedFilesTests(TestCase):
-    def test_local_folder_is_removed_but_never_outside_profiles(self):
-        import tempfile
-        from pathlib import Path
-
-        from users.services import _delete_uploaded_files
-
-        with tempfile.TemporaryDirectory() as media, override_settings(LOCAL_MEDIA=True, MEDIA_ROOT=Path(media)):
-            (Path(media) / 'profiles/alice').mkdir(parents=True)
-            (Path(media) / 'profiles/alice/cv.pdf').write_bytes(b'%PDF')
-            (Path(media) / 'qrcodes').mkdir()
-            _delete_uploaded_files('alice')
-            _delete_uploaded_files('..')
-            self.assertFalse((Path(media) / 'profiles/alice').exists())
-            self.assertTrue((Path(media) / 'qrcodes').exists())
-            self.assertTrue((Path(media) / 'profiles').exists())
