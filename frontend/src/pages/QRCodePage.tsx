@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { api } from '../api';
 import { DbIcon } from '../components/layout/icons';
 import { VerifyBanner } from '../components/VerifyBanner';
 import { useApp, useMe } from '../context';
 import { downloadIdCard } from '../idCard';
-import { useAsync } from '../useAsync';
 import './dashboard.css';
 import './flat.css';
 import './qrcode.css';
@@ -36,7 +34,6 @@ function useDebounced<T>(value: T, delay: number) {
 export default function QRCodePage() {
   const me = useMe();
   const { notify } = useApp();
-  const stats = useAsync(api.stats, [], { live: true });
   const [mode, setMode] = useState<'general' | 'event'>('general');
   const [eventName, setEventName] = useState('');
 
@@ -68,9 +65,6 @@ export default function QRCodePage() {
     }
   };
 
-  const qrScans = stats.data ? stats.data.par_source.qr + stats.data.par_source.event : null;
-  const week = stats.data ? stats.data.qr_par_jour.slice(-7).reduce((sum, d) => sum + d.count, 0) : null;
-  const lastScan = stats.data?.derniers.find((s) => s.source !== 'direct');
 
   return (
     <div className="dh qp">
@@ -92,15 +86,6 @@ export default function QRCodePage() {
         </div>
       ) : (
         <>
-          <div className="fl-stats">
-            <div className="fl-stat"><b>{qrScans ?? '–'}</b><span>scans au total</span></div>
-            <div className="fl-stat"><b>{week ?? '–'}</b><span>ces 7 derniers jours</span></div>
-            <div className="fl-stat">
-              <b className="qp-last">{lastScan ? new Date(lastScan.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '–'}</b>
-              <span>dernier scan{lastScan?.event ? ` · ${lastScan.event}` : ''}</span>
-            </div>
-          </div>
-
           <div className="fl-surface qp-main">
             <div className="qp-stage">
               <div className="qp-frame">

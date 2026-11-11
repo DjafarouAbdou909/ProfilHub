@@ -25,7 +25,6 @@
 .qp-tips { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; }
 .qp-tips li { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.5; color: var(--ink-500); }
 .qp-tips .db-ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--mint-500, #12b886); }
-.qp-last { font-size: 22px !important; line-height: 1.5 !important; }
 .qp-locked { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 14px; background: var(--blue-50); color: var(--blue-600); }
 .qp-locked .db-ic { width: 24px; height: 24px; }
 

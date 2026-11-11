@@ -43,7 +43,6 @@
   .fl-stat { min-width: 0; padding: 0 12px; }
   .fl-stat b { font-size: 24px; }
   .fl-stat span { font-size: 12.5px; line-height: 1.35; }
-  .fl-stat .qp-last { font-size: 18px !important; line-height: 1.35 !important; white-space: nowrap; }
   .vs-row { grid-template-columns: 36px minmax(0, 1fr); }
   .vs-av { width: 36px; height: 36px; }
   .vs-actions { grid-column: 2; }
