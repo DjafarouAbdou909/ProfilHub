@@ -1,6 +1,7 @@
 import io
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -89,6 +90,30 @@ class PagePubliqueTests(TestCase):
         self.client.force_login(self.owner)
         self.client.get(self.url)
         self.assertFalse(Scan.objects.exists())
+
+    def test_owner_sees_edit_link_and_no_contact_form(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Modifier mon profil')
+        self.assertNotContains(response, 'id="pp-contact"')
+
+    def test_visitor_sees_contact_form_and_share_metadata(self):
+        self.owner.profile.bio = 'Ingénieure  data.\nPassionnée.'
+        self.owner.profile.linkedin = 'https://www.linkedin.com/in/owner/'
+        self.owner.profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'id="pp-contact"')
+        self.assertContains(response, '<meta property="og:description" content="Ingénieure data. Passionnée."/>', html=False)
+        self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}{self.url}"/>', html=False)
+        self.assertContains(response, 'linkedin.com/in/owner<')
+
+    def test_logged_in_visitor_prefill_uses_real_name_only(self):
+        visitor = User.objects.create_user('visitor42', email='v@example.com')
+        self.client.force_login(visitor)
+        self.assertEqual(self.client.get(self.url).context['visitor_prefill'], {'nom': '', 'email': 'v@example.com'})
+        visitor.first_name, visitor.last_name = 'Awa', 'Traoré'
+        visitor.save()
+        self.assertEqual(self.client.get(self.url).context['visitor_prefill']['nom'], 'Awa Traoré')
 
 
 class VcardTests(TestCase):

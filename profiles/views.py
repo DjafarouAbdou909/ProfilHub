@@ -1,9 +1,12 @@
 import logging
 import re
+from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 
 from .models import Profile
 from analytics.models import Scan
@@ -34,7 +37,48 @@ def page_publique(request, username):
     return render(request, 'profiles/page_publique.html', {
         'profile': profile,
         'user_profil': user,
+        'is_owner': request.user == user,
+        'first_name': profile.get_display_name().split()[0],
+        'canonical_url': f'{settings.SITE_URL}{profile.get_absolute_url()}',
+        'share_description': _share_description(profile),
+        'share_image': profile.photo if (profile.photo or '').startswith('https://')
+        else f'{settings.SITE_URL}{static("image.png")}',
+        'links': _public_links(profile),
+        'visitor_prefill': _visitor_prefill(request.user, user),
     })
+
+
+def _share_description(profile):
+    """Text shown in link previews (WhatsApp, LinkedIn...)."""
+    if profile.bio:
+        bio = ' '.join(profile.bio.split())
+        return bio if len(bio) <= 160 else bio[:157].rstrip() + '…'
+    role = ' · '.join(filter(None, [profile.poste, profile.localisation]))
+    return f'{role}. CV et liens professionnels sur ProfilHub.' if role else 'CV et liens professionnels sur ProfilHub.'
+
+
+def _public_links(profile):
+    links = []
+    for kind, label, url in (
+        ('linkedin', 'LinkedIn', profile.linkedin),
+        ('github', 'GitHub', profile.github),
+        ('portfolio', 'Portfolio', profile.portfolio),
+    ):
+        if url:
+            parts = urlsplit(url)
+            shown = (parts.netloc.removeprefix('www.') + parts.path).rstrip('/')
+            links.append({'kind': kind, 'label': label, 'url': url, 'shown': shown})
+    return links
+
+
+def _visitor_prefill(viewer, owner):
+    """Name and email to prefill the contact form for a logged-in visitor."""
+    if not viewer.is_authenticated or viewer == owner:
+        return {}
+    profile = getattr(viewer, 'profile', None)
+    # Real names only: a username would not pass the visitor name validation.
+    nom = (profile.full_name if profile else '') or viewer.get_full_name()
+    return {'nom': nom.strip(), 'email': viewer.email}
 
 
 def telecharger_cv(request, username):
