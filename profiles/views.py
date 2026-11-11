@@ -4,7 +4,7 @@ from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 
@@ -117,49 +117,3 @@ def telecharger_cv(request, username):
     if not (cv_url.startswith('https://') or is_local_media_url(cv_url)):
         raise Http404('Aucun CV disponible.')
     return redirect(cv_url)
-
-
-def _vcard_escape(value):
-    """Escape a text value per RFC 6350 section 3.4."""
-    return (
-        str(value)
-        .replace('\\', '\\\\')
-        .replace('\r\n', '\n')
-        .replace('\r', '\n')
-        .replace('\n', '\\n')
-        .replace(',', '\\,')
-        .replace(';', '\\;')
-    )
-
-
-def telecharger_vcard(request, username):
-    user = _visible_owner(request, username)
-    profile = get_object_or_404(Profile, user=user)
-    display_name = profile.get_display_name()
-    nom_parts = display_name.split(' ', 1)
-    prenom = nom_parts[0]
-    nom = nom_parts[1] if len(nom_parts) > 1 else ''
-    e = _vcard_escape
-    lines = [
-        'BEGIN:VCARD',
-        'VERSION:3.0',
-        f'FN:{e(display_name)}',
-        f'N:{e(nom)};{e(prenom)};;;',
-    ]
-    if profile.poste:
-        lines.append(f'TITLE:{e(profile.poste)}')
-    if profile.telephone_contact:
-        lines.append(f'TEL;TYPE=CELL,VOICE:{e(profile.tel_uri())}')
-    if profile.email_contact:
-        lines.append(f'EMAIL;TYPE=INTERNET:{e(profile.email_contact)}')
-    if profile.localisation:
-        lines.append(f'ADR:;;{e(profile.localisation)};;;;')
-    for url in (profile.linkedin, profile.github, profile.portfolio):
-        if url:
-            lines.append(f'URL:{url}')
-    lines.append(f'URL:{request.build_absolute_uri(profile.get_absolute_url())}')
-    lines.append('END:VCARD')
-    vcf = '\r\n'.join(lines) + '\r\n'
-    response = HttpResponse(vcf, content_type='text/vcard; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{user.username}.vcf"'
-    return response

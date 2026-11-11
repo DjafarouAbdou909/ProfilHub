@@ -45,7 +45,6 @@ curl -H "Authorization: Api-Key phk_xxxxxxxx_..." \
   "contact_phone": "",
   "links": {"linkedin": "...", "github": "", "portfolio": ""},
   "profile_url": "https://profilhub.onrender.com/u/alice/",
-  "vcard_url": "https://profilhub.onrender.com/u/alice/vcard/",
   "qr_code": {
     "target_url": "https://profilhub.onrender.com/u/alice/?src=qr",
     "png_url": "https://profilhub.onrender.com/api/v1/profiles/alice/qr.png",

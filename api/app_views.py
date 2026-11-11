@@ -65,7 +65,6 @@ def me_payload(request):
             'qr_image': reverse('qr:image'),
             'qr_png': reverse('qr:dl_png'),
             'qr_svg': reverse('qr:dl_svg'),
-            'vcard': reverse('profiles:telecharger_vcard', args=[user.username]),
         },
         'profile': OwnerProfileSerializer(profile).data,
     }

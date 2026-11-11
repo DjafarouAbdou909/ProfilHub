@@ -18,7 +18,6 @@ from users.models import EmailVerificationToken
 from users.testing import verify
 
 from .forms import ProfileForm
-from .views import _vcard_escape
 
 
 @override_settings(LOCAL_MEDIA=False)
@@ -155,13 +154,10 @@ class PagePubliqueTests(TestCase):
         self.assertContains(response, f'<link rel="canonical" href="{settings.SITE_URL}{self.url}"/>', html=False)
         self.assertContains(response, 'linkedin.com/in/owner<')
 
-    def test_phone_number_adds_a_call_button_and_a_vcard_entry(self):
+    def test_phone_number_adds_a_call_button(self):
         self.owner.profile.telephone_contact = '+225 07 01 02 03 04'
         self.owner.profile.save()
-        response = self.client.get(self.url)
-        self.assertContains(response, 'href="tel:+2250701020304"')
-        vcard = self.client.get(reverse('profiles:telecharger_vcard', args=['owner'])).content.decode()
-        self.assertIn('TEL;TYPE=CELL,VOICE:+2250701020304', vcard)
+        self.assertContains(self.client.get(self.url), 'href="tel:+2250701020304"')
 
     def test_contact_offers_web_mail_services(self):
         self.owner.profile.email_contact = 'owner@example.com'
@@ -179,25 +175,13 @@ class PagePubliqueTests(TestCase):
         self.assertEqual(self.client.get(self.url).context['visitor_prefill']['nom'], 'Awa Traoré')
 
 
-class VcardTests(TestCase):
-    def test_escapes_special_characters(self):
-        self.assertEqual(_vcard_escape('Abidjan, CI; a\\b\nc'), r'Abidjan\, CI\; a\\b\nc')
-
-    def test_download(self):
-        user = verify(User.objects.create_user('bob'))
-        user.profile.localisation = 'Abidjan, CI'
-        user.profile.save()
-        response = self.client.get(reverse('profiles:telecharger_vcard', args=['bob']))
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('ADR:;;Abidjan\\, CI;;;;', response.content.decode())
-
-
 class ProfileCreationTests(TestCase):
     def test_account_email_is_not_published_by_default(self):
         user = User.objects.create_user('dave', email='dave@example.com')
         self.assertEqual(user.profile.email_contact, '')
-        response = self.client.get(reverse('profiles:telecharger_vcard', args=['dave']))
-        self.assertNotIn('dave@example.com', response.content.decode())
+        verify(user)
+        response = self.client.get(reverse('profiles:page_publique', args=['dave']))
+        self.assertNotContains(response, 'dave@example.com')
 
 
 class CompletionTests(TestCase):
@@ -213,7 +197,7 @@ class CompletionTests(TestCase):
 class InactiveUserTests(TestCase):
     def test_deactivated_profile_is_not_public(self):
         user = User.objects.create_user('eve', is_active=False)
-        for name in ('page_publique', 'telecharger_cv', 'telecharger_vcard'):
+        for name in ('page_publique', 'telecharger_cv'):
             self.assertEqual(self.client.get(reverse(f'profiles:{name}', args=[user.username])).status_code, 404)
         url = reverse('analytics:enregistrer_visiteur', args=[user.username])
         self.assertEqual(self.client.post(url, '{}', content_type='application/json').status_code, 404)
@@ -264,15 +248,13 @@ class UnverifiedAccountTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, "pas encore activé", status_code=404)
         self.assertFalse(Scan.objects.exists())
-        for name in ('telecharger_cv', 'telecharger_vcard'):
-            self.assertEqual(self.client.get(reverse(f'profiles:{name}', args=['nina'])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('profiles:telecharger_cv', args=['nina'])).status_code, 404)
 
     def test_owner_gets_a_private_preview(self):
         self.client.force_login(self.user)
         response = self.client.get(self.page)
         self.assertContains(response, 'Aperçu privé')
         self.assertNotContains(response, 'Compte vérifié')
-        self.assertEqual(self.client.get(reverse('profiles:telecharger_vcard', args=['nina'])).status_code, 200)
 
     def test_qr_code_is_locked(self):
         self.client.force_login(self.user)

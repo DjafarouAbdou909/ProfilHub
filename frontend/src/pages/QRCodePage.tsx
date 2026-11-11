@@ -64,9 +64,6 @@ export default function QRCodePage() {
               </li>
             ))}
           </ul>
-          <a className="btn btn-ghost btn-block" href={me.urls.vcard}>
-            <Icon name="user" size={16} /> Télécharger ma vCard
-          </a>
         </Card>
       </div>
     </>

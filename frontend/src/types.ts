@@ -35,7 +35,6 @@ export interface Me {
     qr_image: string;
     qr_png: string;
     qr_svg: string;
-    vcard: string;
   };
   profile: Profile;
 }

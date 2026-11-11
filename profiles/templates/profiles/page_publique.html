@@ -25,7 +25,6 @@
   <symbol id="i-pin" viewBox="0 0 20 20" fill="none"><path d="M10 17.5s5.5-4.6 5.5-9a5.5 5.5 0 0 0-11 0c0 4.4 5.5 9 5.5 9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="8.5" r="2" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20" fill="none"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mail" viewBox="0 0 20 20" fill="none"><rect x="2.8" y="4.5" width="14.4" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="m3.5 6 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-contact" viewBox="0 0 20 20" fill="none"><circle cx="8" cy="7" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 16c.6-2.8 2.7-4.2 5.5-4.2s4.9 1.4 5.5 4.2M15.5 6v5M13 8.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 20 20" fill="none"><path d="M10 12.5V3.5M6.5 7 10 3.5 13.5 7M5 10.5H4.5A1.5 1.5 0 0 0 3 12v3.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-eye" viewBox="0 0 20 20" fill="none"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-ext" viewBox="0 0 20 20" fill="none"><path d="M7 13 14 6M8 6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -113,9 +112,6 @@
               <svg class="pp-ic"><use href="#i-mail"/></svg>Me contacter
             </a>
           {% endif %}
-          <a class="pp-btn pp-btn-ghost" href="{% url 'profiles:telecharger_vcard' user_profil.username %}" id="pp-vcard">
-            <svg class="pp-ic"><use href="#i-contact"/></svg>Ajouter aux contacts
-          </a>
         </div>
       </div>
     </div>
@@ -376,15 +372,6 @@
       setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
     }));
   }
-
-  /* vCard: iPhone shows the contact card directly; elsewhere the file is downloaded, so say what to do. */
-  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  $('pp-vcard').addEventListener('click', () => {
-    if (iOS) return;
-    toast(handheld
-      ? 'Fiche téléchargée : touchez-la dans la notification pour l’ajouter à vos contacts.'
-      : 'Fiche contact téléchargée : ouvrez-la pour l’ajouter à vos contacts.');
-  });
 
   /* Visitor contact form. */
   const dialog = $('pp-contact');

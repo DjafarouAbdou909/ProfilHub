@@ -30,7 +30,6 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     contact_phone = serializers.CharField(source='telephone_contact')
     links = serializers.SerializerMethodField()
     profile_url = serializers.SerializerMethodField()
-    vcard_url = serializers.SerializerMethodField()
     qr_code = serializers.SerializerMethodField()
 
     class Meta:
@@ -38,7 +37,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
         fields = [
             'username', 'display_name', 'initials', 'title', 'location', 'bio',
             'photo_url', 'cv_url', 'contact_email', 'contact_phone', 'links',
-            'profile_url', 'vcard_url', 'qr_code', 'updated_at',
+            'profile_url', 'qr_code', 'updated_at',
         ]
 
     def _absolute(self, viewname, username):
@@ -61,9 +60,6 @@ class PublicProfileSerializer(serializers.ModelSerializer):
 
     def get_profile_url(self, profile) -> str:
         return self._absolute('profiles:page_publique', profile.user.username)
-
-    def get_vcard_url(self, profile) -> str:
-        return self._absolute('profiles:telecharger_vcard', profile.user.username)
 
     def get_qr_code(self, profile) -> QRCodeSerializer:
         from qr.utils import build_profile_qr_url
