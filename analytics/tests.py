@@ -13,6 +13,11 @@ from .utils import get_client_ip, get_stats
 
 @override_settings(CLIENT_IP_HEADER='CF-Connecting-IP')
 class ClientIpTests(TestCase):
+    @override_settings(CLIENT_IP_HEADER='')
+    def test_default_ignores_proxy_headers(self):
+        request = RequestFactory().get('/', HTTP_CF_CONNECTING_IP='1.2.3.4', REMOTE_ADDR='10.0.0.1')
+        self.assertEqual(get_client_ip(request), '10.0.0.1')
+
     def test_ignores_spoofable_forwarded_for(self):
         request = RequestFactory().get('/', HTTP_X_FORWARDED_FOR='1.2.3.4', REMOTE_ADDR='10.0.0.1')
         self.assertEqual(get_client_ip(request), '10.0.0.1')

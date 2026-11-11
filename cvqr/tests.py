@@ -1,7 +1,7 @@
 import re
 
 from django.contrib.auth.models import User
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 
 from .email_backend import render_html
 
@@ -84,3 +84,15 @@ class SpaTests(TestCase):
 
     def test_private_data_requires_login(self):
         self.assertEqual(self.client.get('/api/app/me/').status_code, 403)
+
+
+class RedirectToCanonicalOriginTests(TestCase):
+    @override_settings(REDIRECT_TO='https://profilhub.example')
+    def test_redirects_every_path_permanently(self):
+        # The middleware reads the setting when the handler is built, hence a fresh client.
+        response = Client().get('/u/alice/?src=qr')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://profilhub.example/u/alice/?src=qr')
+
+    def test_disabled_by_default(self):
+        self.assertEqual(self.client.get('/u/nobody/').status_code, 404)

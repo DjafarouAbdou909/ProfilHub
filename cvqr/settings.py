@@ -36,10 +36,19 @@ CSRF_TRUSTED_ORIGINS = config(
 # Public base URL, used where no request is available (signals, emails, QR codes).
 SITE_URL = config('SITE_URL', default='https://profilhub.onrender.com').rstrip('/')
 
-# Header carrying the real client IP, set by the edge proxy and not spoofable
-# by clients. Render sits behind Cloudflare, which always overwrites
-# CF-Connecting-IP. Set to an empty string to use REMOTE_ADDR only.
-CLIENT_IP_HEADER = config('CLIENT_IP_HEADER', default='' if DEBUG else 'CF-Connecting-IP')
+# Header carrying the real client IP, set by a trusted reverse proxy. Empty
+# means the connection address. Render (which sets RENDER=true) runs behind
+# Cloudflare, which always overwrites CF-Connecting-IP; elsewhere set it only
+# when such a proxy is in front of the app.
+CLIENT_IP_HEADER = config(
+    'CLIENT_IP_HEADER',
+    default='CF-Connecting-IP' if config('RENDER', default=False, cast=bool) else '',
+)
+
+# When set (e.g. on a retired deployment), every request is permanently
+# redirected to this origin with the same path, so printed QR codes that
+# encode the old address keep working.
+REDIRECT_TO = config('REDIRECT_TO', default='').rstrip('/')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -65,6 +74,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'cvqr.middleware.RedirectToCanonicalOrigin',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -185,12 +195,24 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': required_in_production('CLOUDINARY_API_SECRET'),
 }
 
-RESEND_API_KEY = required_in_production('RESEND_API_KEY')
-# Without a Resend key (local development), emails are printed to the console.
-EMAIL_BACKEND = (
-    'cvqr.email_backend.ResendEmailBackend' if RESEND_API_KEY
-    else 'django.core.mail.backends.console.EmailBackend'
-)
+# Email: Resend when RESEND_API_KEY is set, otherwise SMTP when EMAIL_HOST is
+# set (e.g. Gmail or Brevo, which work without owning a domain), otherwise the
+# console in development. Production requires one of the two.
+RESEND_API_KEY = config('RESEND_API_KEY', default='')
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_TIMEOUT = 15
+if RESEND_API_KEY:
+    EMAIL_BACKEND = 'cvqr.email_backend.ResendEmailBackend'
+elif EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+elif DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    raise ImproperlyConfigured('Set RESEND_API_KEY or EMAIL_HOST to send emails.')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ProfilHub <onboarding@resend.dev>')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

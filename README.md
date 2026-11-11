@@ -34,14 +34,16 @@ python manage.py runserver
 |---|---|---|
 | `SECRET_KEY` | yes, unless `DEBUG` | |
 | `DATABASE_URL` | no | `sqlite:///db.sqlite3` |
-| `RESEND_API_KEY` | yes, unless `DEBUG` | emails printed to the console when unset |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes, unless `DEBUG` | |
-| `DEBUG` | no | `False` |
+| `RESEND_API_KEY` or `EMAIL_HOST` | one of them, unless `DEBUG` | emails printed to the console |
+| `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_HOST` | `587`, empty, empty, `True` |
 | `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |
+| `DEBUG` | no | `False` |
 | `SITE_URL` | no | `https://profilhub.onrender.com` |
 | `ALLOWED_HOSTS` | no | `127.0.0.1,localhost,profilhub.onrender.com` |
 | `CSRF_TRUSTED_ORIGINS` | no | `https://profilhub.onrender.com` |
-| `CLIENT_IP_HEADER` | no | `CF-Connecting-IP` (empty when `DEBUG`) |
+| `CLIENT_IP_HEADER` | no | `CF-Connecting-IP` on Render, otherwise empty (connection address) |
+| `REDIRECT_TO` | no | empty; set on a retired deployment to redirect to the new origin |
 | `SECURE_HSTS_SECONDS` | no | `86400` |
 
 ## Frontend
@@ -70,15 +72,8 @@ npm --prefix frontend run typecheck
 
 ## Deployment
 
-The build step runs:
-
-```bash
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py collectstatic --noinput
-```
-
-The start command is `gunicorn cvqr.wsgi`.
+- cPanel / Passenger (OuiHeberg): [docs/DEPLOY_OUIHEBERG.md](docs/DEPLOY_OUIHEBERG.md). Entry point: `passenger_wsgi.py`.
+- Render: build `pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput`, start `gunicorn cvqr.wsgi`.
 
 ## Partner API
 
