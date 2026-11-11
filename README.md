@@ -38,7 +38,7 @@ python manage.py runserver
 | `LOCAL_MEDIA` | no, `DEBUG` only | `True` in `DEBUG` without Cloudinary keys; stores uploads in `media/` |
 | `RESEND_API_KEY` or `EMAIL_HOST` | one of them, unless `DEBUG` | emails printed to the console |
 | `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_HOST` | `587`, empty, empty, `True` |
-| `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |
+| `DEFAULT_FROM_EMAIL` | no | `ProfilHub <EMAIL_HOST_USER>` with SMTP, otherwise `ProfilHub <onboarding@resend.dev>` |
 | `DEBUG` | no | `False` |
 | `SITE_URL` | no | `https://profilhub.onrender.com` |
 | `ALLOWED_HOSTS` | no | `127.0.0.1,localhost,profilhub.onrender.com` |

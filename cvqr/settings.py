@@ -221,7 +221,12 @@ elif DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 else:
     raise ImproperlyConfigured('Set RESEND_API_KEY or EMAIL_HOST to send emails.')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='ProfilHub <onboarding@resend.dev>')
+# SMTP providers such as Gmail only send from the authenticated address.
+DEFAULT_FROM_EMAIL = config(
+    'DEFAULT_FROM_EMAIL',
+    default=f'ProfilHub <{EMAIL_HOST_USER}>' if EMAIL_HOST and not RESEND_API_KEY and EMAIL_HOST_USER
+    else 'ProfilHub <onboarding@resend.dev>',
+)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
