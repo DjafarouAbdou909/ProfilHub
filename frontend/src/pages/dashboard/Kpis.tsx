@@ -67,17 +67,14 @@ interface KpiProps {
 function Kpi({ label, icon, value, series, hint, empty, hero, index }: KpiProps) {
   const shown = useCountUp(value);
   return (
-    <article className={`dh-kpi dh-rise${hero ? ' is-hero' : ''}`} style={rise(index)}>
-      <div className="dh-kpi-top">
-        <span className="dh-kpi-l">{label}</span>
-        <span className="dh-kpi-i"><DbIcon name={icon} /></span>
-      </div>
+    <div className={`dh-kpi dh-rise${hero ? ' is-hero' : ''}`} style={rise(index)}>
+      <span className="dh-kpi-l"><DbIcon name={icon} />{label}</span>
       <div className="dh-kpi-v">{shown.toLocaleString('fr-FR')}</div>
       <div className="dh-kpi-f">
         <Sparkline series={series} />
         <small>{value > 0 ? hint : empty}</small>
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -87,7 +84,7 @@ export function Kpis({ stats, startIndex }: { stats: Stats | null; startIndex: n
   const daily = stats ? counts(stats.scans_par_jour) : [];
   const kpis: Omit<KpiProps, 'index'>[] = [
     { label: 'Vues totales', icon: 'eye', value: stats?.total ?? 0, series: daily,
-      hint: 'Depuis la création du profil', empty: "Aucune vue pour l'instant", hero: true },
+      hint: 'Depuis la création du profil · 30 jours', empty: "Aucune vue pour l'instant", hero: true },
     { label: "Aujourd'hui", icon: 'cal', value: stats?.aujourd_hui ?? 0, series: [],
       hint: 'Visites du jour', empty: "Aucune visite aujourd'hui" },
     { label: '7 derniers jours', icon: 'trend', value: stats?.semaine ?? 0, series: daily.slice(-7),
