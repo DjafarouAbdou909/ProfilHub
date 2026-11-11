@@ -1,10 +1,10 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.templatetags.static import static as static_url
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
+from .media import local_media
 from .spa import spa
 
 
@@ -25,4 +25,7 @@ urlpatterns = [
     path('auth/password-reset/done/', spa, name='password_reset_done'),
     path('auth/password-reset-confirm/<uidb64>/<token>/', spa, name='password_reset_confirm'),
     path('auth/password-reset-complete/', spa, name='password_reset_complete'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
+
+if settings.DEBUG:
+    urlpatterns.append(re_path(r'^media/(?P<path>.+)$', local_media))

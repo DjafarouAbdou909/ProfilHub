@@ -35,6 +35,7 @@ python manage.py runserver
 | `SECRET_KEY` | yes, unless `DEBUG` | |
 | `DATABASE_URL` | no | `sqlite:///db.sqlite3` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes, unless `DEBUG` | |
+| `LOCAL_MEDIA` | no, `DEBUG` only | `True` in `DEBUG` without Cloudinary keys; stores uploads in `media/` |
 | `RESEND_API_KEY` or `EMAIL_HOST` | one of them, unless `DEBUG` | emails printed to the console |
 | `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_HOST` | `587`, empty, empty, `True` |
 | `DEFAULT_FROM_EMAIL` | no | `ProfilHub <onboarding@resend.dev>` |

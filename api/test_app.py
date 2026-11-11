@@ -11,6 +11,7 @@ from notifications.models import Notification
 from users.models import EmailVerificationToken
 
 
+@override_settings(LOCAL_MEDIA=False)
 class AppApiTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('alice', email='alice@example.com', password='s3cret-pass')

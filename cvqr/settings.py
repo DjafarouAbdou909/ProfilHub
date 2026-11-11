@@ -195,6 +195,14 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': required_in_production('CLOUDINARY_API_SECRET'),
 }
 
+# Development only: store uploaded photos and CVs in MEDIA_ROOT instead of
+# Cloudinary. On by default in DEBUG when Cloudinary is not configured.
+LOCAL_MEDIA = config('LOCAL_MEDIA', default=DEBUG and not all(CLOUDINARY_STORAGE.values()), cast=bool)
+if LOCAL_MEDIA and not DEBUG:
+    raise ImproperlyConfigured('LOCAL_MEDIA requires DEBUG: local uploads are not served in production.')
+if LOCAL_MEDIA:
+    SECURE_CSP['frame-src'].append(CSP.SELF)  # CV preview of a local PDF
+
 # Email: Resend when RESEND_API_KEY is set, otherwise SMTP when EMAIL_HOST is
 # set (e.g. Gmail or Brevo, which work without owning a domain), otherwise the
 # console in development. Production requires one of the two.

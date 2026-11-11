@@ -132,7 +132,7 @@
       </div>
       <div class="pp-cv-frame" id="pp-cv-frame" hidden>
         <iframe title="Aperçu du CV de {{ profile.get_display_name }}" loading="lazy"
-                data-src="https://docs.google.com/viewer?url={{ profile.cv|urlencode:'' }}&amp;embedded=true"></iframe>
+                data-src="{{ cv_preview_url }}"></iframe>
       </div>
     </section>
     {% endif %}

@@ -1,4 +1,6 @@
 import io
+import tempfile
+from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
@@ -8,6 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
 from django.urls import reverse
+from PIL import Image
 
 from analytics.models import Scan
 from notifications.models import Notification
@@ -17,6 +20,7 @@ from .forms import ProfileForm
 from .views import _vcard_escape
 
 
+@override_settings(LOCAL_MEDIA=False)
 class ModifierProfilTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('alice', password='pw')
@@ -54,6 +58,49 @@ class ModifierProfilTests(TestCase):
         profile.refresh_from_db()
         self.assertEqual(profile.cv, 'https://res.cloudinary.com/demo/raw/upload/cv.pdf')
         self.assertEqual(profile.photo, 'https://res.cloudinary.com/demo/image/upload/avatar.png')
+
+
+class LocalMediaTests(TestCase):
+    """Development uploads stored in MEDIA_ROOT instead of Cloudinary."""
+
+    def setUp(self):
+        self.media = tempfile.TemporaryDirectory()
+        self.addCleanup(self.media.cleanup)
+        self.enterContext(override_settings(LOCAL_MEDIA=True, MEDIA_ROOT=self.media.name))
+        self.user = User.objects.create_user('alice')
+        self.client.force_login(self.user)
+
+    def upload(self, **files):
+        return self.client.patch(
+            reverse('api:app:profile'), encode_multipart(BOUNDARY, files), content_type=MULTIPART_CONTENT,
+        )
+
+    def png(self, color):
+        buffer = io.BytesIO()
+        Image.new('RGB', (8, 8), color).save(buffer, format='PNG')
+        return SimpleUploadedFile('me.png', buffer.getvalue(), content_type='image/png')
+
+    def test_photo_and_cv_are_stored_on_disk(self):
+        cv = SimpleUploadedFile('mon cv.pdf', b'%PDF-1.4 test', content_type='application/pdf')
+        self.assertEqual(self.upload(photo=self.png('red'), cv=cv).status_code, 200)
+        profile = self.user.profile
+        profile.refresh_from_db()
+        self.assertRegex(profile.photo, r'^/media/profiles/alice/avatar\.png\?v=\d+$')
+        self.assertRegex(profile.cv, r'^/media/profiles/alice/cv\.pdf\?v=\d+$')
+        self.assertEqual((Path(self.media.name) / 'profiles/alice/cv.pdf').read_bytes(), b'%PDF-1.4 test')
+        response = self.client.get(reverse('profiles:telecharger_cv', args=['alice']))
+        self.assertRedirects(response, profile.cv, fetch_redirect_response=False)
+
+    def test_new_photo_replaces_the_previous_file(self):
+        self.upload(photo=self.png('red'))
+        self.upload(photo=self.png('blue'))
+        self.assertEqual(sorted(p.name for p in (Path(self.media.name) / 'profiles/alice').iterdir()), ['avatar.png'])
+
+    def test_public_page_previews_the_local_cv(self):
+        self.upload(cv=SimpleUploadedFile('cv.pdf', b'%PDF-1.4 test', content_type='application/pdf'))
+        self.user.profile.refresh_from_db()
+        response = self.client.get(reverse('profiles:page_publique', args=['alice']))
+        self.assertEqual(response.context['cv_preview_url'], self.user.profile.cv)
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')

@@ -1,6 +1,6 @@
 import logging
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 
 from .models import Profile
+from .services import is_local_media_url
 from analytics.models import Scan
 from analytics.utils import enregistrer_scan
 from notifications.utils import envoyer_notification_scan
@@ -44,6 +45,7 @@ def page_publique(request, username):
         'share_image': profile.photo if (profile.photo or '').startswith('https://')
         else f'{settings.SITE_URL}{static("image.png")}',
         'links': _public_links(profile),
+        'cv_preview_url': _cv_preview_url(profile.cv),
         'visitor_prefill': _visitor_prefill(request.user, user),
     })
 
@@ -71,6 +73,12 @@ def _public_links(profile):
     return links
 
 
+def _cv_preview_url(cv):
+    if is_local_media_url(cv):
+        return cv
+    return f'https://docs.google.com/viewer?{urlencode({"url": cv, "embedded": "true"})}' if cv else ''
+
+
 def _visitor_prefill(viewer, owner):
     """Name and email to prefill the contact form for a logged-in visitor."""
     if not viewer.is_authenticated or viewer == owner:
@@ -85,7 +93,7 @@ def telecharger_cv(request, username):
     user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
     cv_url = str(profile.cv or '')
-    if not cv_url.startswith('https://'):
+    if not (cv_url.startswith('https://') or is_local_media_url(cv_url)):
         raise Http404('Aucun CV disponible.')
     return redirect(cv_url)
 
