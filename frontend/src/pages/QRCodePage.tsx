@@ -4,6 +4,7 @@ import { api } from '../api';
 import { DbIcon } from '../components/layout/icons';
 import { VerifyBanner } from '../components/VerifyBanner';
 import { useApp, useMe } from '../context';
+import { downloadIdCard } from '../idCard';
 import { useAsync } from '../useAsync';
 import './dashboard.css';
 import './flat.css';
@@ -45,6 +46,18 @@ export default function QRCodePage() {
   const previewEvent = useDebounced(event, 350);
   const blocked = mode === 'event' && !eventValid;
   const target = event ? `${me.qr_target_url}&event=${encodeURIComponent(event).replace(/%20/g, '+')}` : me.qr_target_url;
+
+  const [cardBusy, setCardBusy] = useState(false);
+  const downloadCard = async () => {
+    setCardBusy(true);
+    try {
+      await downloadIdCard(me, withEvent(me.urls.qr_image, event), event ? `-${event.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}` : '');
+    } catch {
+      notify('Téléchargement impossible. Réessayez.', 'error');
+    } finally {
+      setCardBusy(false);
+    }
+  };
 
   const copyLink = async () => {
     try {
@@ -127,8 +140,8 @@ export default function QRCodePage() {
                     aria-disabled={blocked}><DbIcon name="down" />PNG</a>
                   <a className={`dh-btn dh-btn-secondary${blocked ? ' is-off' : ''}`} href={withEvent(me.urls.qr_svg, event)} download
                     aria-disabled={blocked}><DbIcon name="down" />SVG</a>
-                  <button type="button" className="dh-btn dh-btn-secondary" onClick={() => window.print()} disabled={blocked}>
-                    <DbIcon name="printer" />Imprimer une carte
+                  <button type="button" className="dh-btn dh-btn-secondary" disabled={blocked || cardBusy} onClick={downloadCard}>
+                    <DbIcon name="user" />{cardBusy ? 'Préparation…' : 'Ma carte ProfilHub'}
                   </button>
                 </div>
               </div>
@@ -139,18 +152,6 @@ export default function QRCodePage() {
             </div>
           </div>
 
-          {/* Printed instead of the page: a business card sized for cutting out. */}
-          <div className="qp-print" aria-hidden="true">
-            <div className="qp-card">
-              <img src={withEvent(me.urls.qr_image, event)} alt="" />
-              <div>
-                <strong>{me.profile.display_name}</strong>
-                {me.profile.poste && <span>{me.profile.poste}</span>}
-                <em>Scannez pour voir mon profil</em>
-                <small>{me.profile_url.replace(/^https?:\/\//, '')}</small>
-              </div>
-            </div>
-          </div>
         </>
       )}
     </div>

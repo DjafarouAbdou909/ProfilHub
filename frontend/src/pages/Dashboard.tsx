@@ -8,9 +8,8 @@ import { useMe } from '../context';
 import { useAsync } from '../useAsync';
 import { Kpis } from './dashboard/Kpis';
 import { ProfileCard } from './dashboard/ProfileCard';
-import { QrCard } from './dashboard/QrCard';
 import { rise } from './dashboard/rise';
-import { ShareCard } from './dashboard/ShareCard';
+import { ShareHub } from './dashboard/ShareHub';
 import './dashboard.css';
 
 function todayLabel(now: Date) {
@@ -47,8 +46,7 @@ export default function Dashboard() {
 
       <div className="dh-grid">
         <ProfileCard me={me} index={6} />
-        <QrCard me={me} index={7} />
-        {me.email_verified && <ShareCard me={me} index={8} />}
+        <ShareHub me={me} index={7} />
       </div>
     </div>
   );
