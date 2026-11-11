@@ -15,6 +15,9 @@ const ITEMS: { key: 'photo' | 'bio' | 'cv' | 'email_contact' | 'linkedin'; icon:
 
 const CIRCUMFERENCE = 2 * Math.PI * 41;
 
+export const profileComplete = ({ profile }: Me) =>
+  Boolean(profile.photo_url && profile.bio && profile.has_cv && profile.email_contact && profile.linkedin);
+
 export function ProfileCard({ me, index }: { me: Me; index: number }) {
   const { profile } = me;
   const filled = {
@@ -39,12 +42,28 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
   const role = [profile.poste, profile.ecole, profile.localisation].filter(Boolean).join(' · ');
   const editUrl = (key: string) => `/app/profil#${key}`;
 
+  if (!next) {
+    return (
+      <section className="dh-card dh-c12 dh-strip dh-rise" style={rise(index)} aria-label="Mon profil">
+        <DbAvatar photoUrl={profile.photo_url} initials={profile.initials} size={52} />
+        <div className="dh-strip-tx">
+          <b>{profile.display_name}</b>
+          <span>{role || `@${me.username}`}</span>
+        </div>
+        <span className="dh-strip-ok"><DbIcon name="check" />Profil complet</span>
+        <Link className="dh-btn dh-btn-secondary dh-btn-sm" to="/app/profil">Modifier</Link>
+      </section>
+    );
+  }
+
   return (
-    <section className="dh-card dh-c7 dh-rise" style={rise(index)} aria-labelledby="dh-t-profil">
+    <section className="dh-card dh-c12 dh-profile dh-rise" style={rise(index)} aria-labelledby="dh-t-profil">
       <div className="dh-card-h">
         <h2 id="dh-t-profil">Mon profil</h2>
         <Link className="dh-lnk" to="/app/profil">Modifier<DbIcon name="arrow" /></Link>
       </div>
+      <div className="dh-profile-body">
+      <div className="dh-profile-main">
       <div className="dh-who">
         <div className="dh-ring">
           <svg viewBox="0 0 88 88" aria-hidden="true">
@@ -75,7 +94,9 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
         </div>
       </div>
 
-      {next ? (
+      </div>
+      <div className="dh-profile-side">
+      {next && (
         <div className="dh-next">
           <span className="dh-next-i"><DbIcon name={next.icon} /></span>
           <span className="dh-next-tx">
@@ -85,8 +106,6 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
           </span>
           <Link className="dh-btn dh-btn-primary dh-btn-sm" to={editUrl(next.key)}>Ajouter<DbIcon name="arrow" /></Link>
         </div>
-      ) : (
-        <p className="dh-finished">Votre profil est complet. Il est prêt à être partagé.</p>
       )}
 
       {rest.length > 0 && (
@@ -105,6 +124,8 @@ export function ProfileCard({ me, index }: { me: Me; index: number }) {
           </ul>
         </>
       )}
+      </div>
+      </div>
     </section>
   );
 }

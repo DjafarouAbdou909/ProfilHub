@@ -51,19 +51,21 @@ export function ShareHub({ me, index }: { me: Me; index: number }) {
   };
 
   return (
-    <section className="dh-card dh-c5 dh-hub dh-rise" style={rise(index)} aria-labelledby="dh-t-hub">
+    <section className="dh-card dh-c12 dh-hub dh-rise" style={rise(index)} aria-labelledby="dh-t-hub">
       <div className="dh-card-h">
         <h2 id="dh-t-hub">Ma carte ProfilHub</h2>
         <Link className="dh-lnk" to="/app/qrcode">QR code<DbIcon name="arrow" /></Link>
       </div>
 
       {me.email_verified ? (
-        <>
+        <div className="dh-hub-body">
           <div className="dh-hub-card">
             {preview
               ? <img src={preview} alt={`Carte ProfilHub de ${me.profile.display_name}, avec son QR code`} />
               : <span className="dh-hub-ph" aria-label="Préparation de la carte" />}
           </div>
+          <div className="dh-hub-side">
+          <p className="dh-hub-intro">Votre carte de visite numérique, avec votre QR code : à imprimer, à glisser dans un badge ou à envoyer.</p>
           <button type="button" className="dh-btn dh-btn-primary dh-hub-main" onClick={download} disabled={busy}>
             <DbIcon name="down" />{busy ? 'Préparation…' : 'Télécharger ma carte'}
           </button>
@@ -83,7 +85,8 @@ export function ShareHub({ me, index }: { me: Me; index: number }) {
             <a className="dh-hub-soc" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn" title="LinkedIn"
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}><LinkedInIcon className="is-li" /></a>
           </div>
-        </>
+          </div>
+        </div>
       ) : (
         <div className="dh-hub-locked">
           <span className="dh-qr-lock"><DbIcon name="lock" /></span>
