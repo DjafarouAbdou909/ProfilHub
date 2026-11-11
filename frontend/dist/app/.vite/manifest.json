@@ -1,6 +1,6 @@
 {
-  "_BarChart-Djh1YhlH.js": {
-    "file": "assets/BarChart-Djh1YhlH.js",
+  "_BarChart-DN7Qu_NA.js": {
+    "file": "assets/BarChart-DN7Qu_NA.js",
     "name": "BarChart",
     "imports": [
       "_jsx-runtime-DyZJNswf.js"
@@ -41,7 +41,7 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-F0arLNaP.js",
+    "file": "assets/main-eNjCtP-b.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
@@ -73,7 +73,7 @@
     ]
   },
   "src/pages/AccountPage.tsx": {
-    "file": "assets/AccountPage-5wEO18y6.js",
+    "file": "assets/AccountPage-BZ7PTia1.js",
     "name": "AccountPage",
     "src": "src/pages/AccountPage.tsx",
     "isDynamicEntry": true,
@@ -87,7 +87,7 @@
     ]
   },
   "src/pages/NotFound.tsx": {
-    "file": "assets/NotFound-3WHsf7Gj.js",
+    "file": "assets/NotFound-Ls8PRN9V.js",
     "name": "NotFound",
     "src": "src/pages/NotFound.tsx",
     "isDynamicEntry": true,
@@ -97,7 +97,7 @@
     ]
   },
   "src/pages/NotificationsPage.tsx": {
-    "file": "assets/NotificationsPage-Dwe5nsdo.js",
+    "file": "assets/NotificationsPage-BWcAsK4N.js",
     "name": "NotificationsPage",
     "src": "src/pages/NotificationsPage.tsx",
     "isDynamicEntry": true,
@@ -108,7 +108,7 @@
     ]
   },
   "src/pages/QRCodePage.tsx": {
-    "file": "assets/QRCodePage-Bd9B5BZj.js",
+    "file": "assets/QRCodePage-C4212l_x.js",
     "name": "QRCodePage",
     "src": "src/pages/QRCodePage.tsx",
     "isDynamicEntry": true,
@@ -123,19 +123,23 @@
     ]
   },
   "src/pages/StatsPage.tsx": {
-    "file": "assets/StatsPage-BMQCEOnw.js",
+    "file": "assets/StatsPage-BlSJoiDo.js",
     "name": "StatsPage",
     "src": "src/pages/StatsPage.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_api-m4B__ngD.js",
-      "_BarChart-Djh1YhlH.js",
+      "_jsx-runtime-DyZJNswf.js",
       "src/main.tsx",
-      "_jsx-runtime-DyZJNswf.js"
+      "_api-m4B__ngD.js",
+      "_BarChart-DN7Qu_NA.js"
+    ],
+    "css": [
+      "assets/StatsPage-C23GlGE5.css",
+      "assets/flat-BAYMrA1m.css"
     ]
   },
   "src/pages/VisitorsPage.tsx": {
-    "file": "assets/VisitorsPage-DJ3knjg8.js",
+    "file": "assets/VisitorsPage-GFZdnTAF.js",
     "name": "VisitorsPage",
     "src": "src/pages/VisitorsPage.tsx",
     "isDynamicEntry": true,
@@ -149,19 +153,19 @@
     ]
   },
   "src/pages/admin/AdminOverview.tsx": {
-    "file": "assets/AdminOverview-uo8aebm8.js",
+    "file": "assets/AdminOverview-DqTr5aUq.js",
     "name": "AdminOverview",
     "src": "src/pages/admin/AdminOverview.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
       "_api-m4B__ngD.js",
-      "_BarChart-Djh1YhlH.js",
+      "_BarChart-DN7Qu_NA.js",
       "_jsx-runtime-DyZJNswf.js"
     ]
   },
   "src/pages/admin/AdminUserDetail.tsx": {
-    "file": "assets/AdminUserDetail-DoQcBaLz.js",
+    "file": "assets/AdminUserDetail-DyFQ9NqT.js",
     "name": "AdminUserDetail",
     "src": "src/pages/admin/AdminUserDetail.tsx",
     "isDynamicEntry": true,
@@ -172,7 +176,7 @@
     ]
   },
   "src/pages/auth/AuthLayout.tsx": {
-    "file": "assets/AuthLayout-BFdBdUzK.js",
+    "file": "assets/AuthLayout-DbnFNFYE.js",
     "name": "AuthLayout",
     "src": "src/pages/auth/AuthLayout.tsx",
     "isDynamicEntry": true,
@@ -186,7 +190,7 @@
     ]
   },
   "src/pages/auth/ForgotPassword.tsx": {
-    "file": "assets/ForgotPassword-DGdU76y7.js",
+    "file": "assets/ForgotPassword-Chd3CUus.js",
     "name": "ForgotPassword",
     "src": "src/pages/auth/ForgotPassword.tsx",
     "isDynamicEntry": true,
@@ -199,7 +203,7 @@
     ]
   },
   "src/pages/auth/Login.tsx": {
-    "file": "assets/Login-Dl0HqZ5a.js",
+    "file": "assets/Login-D4-C8xZ_.js",
     "name": "Login",
     "src": "src/pages/auth/Login.tsx",
     "isDynamicEntry": true,
@@ -212,7 +216,7 @@
     ]
   },
   "src/pages/auth/ResetComplete.tsx": {
-    "file": "assets/ResetComplete-Cheac17h.js",
+    "file": "assets/ResetComplete-ByltjOZm.js",
     "name": "ResetComplete",
     "src": "src/pages/auth/ResetComplete.tsx",
     "isDynamicEntry": true,
@@ -223,7 +227,7 @@
     ]
   },
   "src/pages/auth/ResetPassword.tsx": {
-    "file": "assets/ResetPassword-DhTuUUrk.js",
+    "file": "assets/ResetPassword-o3jbWCiC.js",
     "name": "ResetPassword",
     "src": "src/pages/auth/ResetPassword.tsx",
     "isDynamicEntry": true,
@@ -248,7 +252,7 @@
     ]
   },
   "src/pages/profile/EditProfile.tsx": {
-    "file": "assets/EditProfile-B_Zvk4Zk.js",
+    "file": "assets/EditProfile-BUHCIabS.js",
     "name": "EditProfile",
     "src": "src/pages/profile/EditProfile.tsx",
     "isDynamicEntry": true,
@@ -262,7 +266,7 @@
     ]
   },
   "src/pages/public/Landing.tsx": {
-    "file": "assets/Landing-BpK2ihIA.js",
+    "file": "assets/Landing-C97ssqTv.js",
     "name": "Landing",
     "src": "src/pages/public/Landing.tsx",
     "isDynamicEntry": true,
