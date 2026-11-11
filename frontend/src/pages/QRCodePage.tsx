@@ -1,5 +1,7 @@
 import { Icon } from '../components/Icon';
 import { Card, CopyButton, PageHeader } from '../components/ui';
+import { VerifyBanner } from '../components/VerifyBanner';
+import { DbIcon } from '../components/layout/icons';
 import { useMe } from '../context';
 
 const TIPS = [
@@ -27,8 +29,9 @@ export default function QRCodePage() {
   return (
     <>
       <PageHeader title="Mon QR code" subtitle="Partagez-le sur vos badges, cartes de visite et CV papier." />
+      <VerifyBanner />
       <div className="grid-2">
-        <Card className="qr-card">
+        {me.email_verified ? <Card className="qr-card">
           <span className="pill pill-green"><span className="dot" /> QR actif</span>
           <img className="qr-large" src={me.urls.qr_image} alt="Mon QR code" width={240} height={240} />
           <div className="qr-target">
@@ -42,7 +45,13 @@ export default function QRCodePage() {
               <Icon name="printer" size={16} /> Imprimer
             </button>
           </div>
-        </Card>
+        </Card> : (
+          <Card className="qr-card qr-card-locked">
+            <span className="qr-lock-art" aria-hidden="true"><DbIcon name="lock" /></span>
+            <span className="pill pill-amber">QR verrouillé</span>
+            <p className="qr-locked">Votre QR code s'activera dès que votre adresse email sera confirmée. Il mènera alors vers votre page publique.</p>
+          </Card>
+        )}
         <Card title="Comment l'utiliser">
           <ul className="tips">
             {TIPS.map((tip) => (

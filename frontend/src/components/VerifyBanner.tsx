@@ -36,8 +36,8 @@ export function VerifyBanner({ style }: { style?: CSSProperties }) {
     <section className={`dh-verify dh-rise${state === 'sent' ? ' is-ok' : ''}`} style={style} aria-label="Vérification de l'adresse email">
       <span className="dh-verify-i"><DbIcon name="mail" /></span>
       <div className="dh-verify-tx">
-        <b>Vérifiez votre adresse email</b>
-        <p>Pour recevoir les alertes de visite, confirmez <em>{me.email}</em>.</p>
+        <b>Votre page n'est pas encore publiée</b>
+        <p>Confirmez <em>{me.email}</em> pour rendre votre page visible, activer votre QR code et recevoir les alertes de visite.</p>
       </div>
       <button type="button" className={`dh-btn dh-btn-sm ${state === 'sent' ? 'is-done' : 'dh-btn-secondary'}`}
         onClick={resend} disabled={state === 'sending'}>

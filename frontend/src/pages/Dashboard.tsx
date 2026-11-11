@@ -35,7 +35,7 @@ export default function Dashboard() {
         </div>
         <div className="dh-head-actions">
           <a className="dh-btn dh-btn-secondary" href={me.profile_url} target="_blank" rel="noopener">
-            <DbIcon name="eye" />Voir ma page
+            <DbIcon name="eye" />{me.email_verified ? 'Voir ma page' : 'Aperçu de ma page'}
           </a>
           <Link className="dh-btn dh-btn-primary" to="/app/profil">Modifier mon profil</Link>
         </div>
@@ -48,7 +48,7 @@ export default function Dashboard() {
       <div className="dh-grid">
         <ProfileCard me={me} index={6} />
         <QrCard me={me} index={7} />
-        <ShareCard me={me} index={8} />
+        {me.email_verified && <ShareCard me={me} index={8} />}
       </div>
     </div>
   );

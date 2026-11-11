@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from cvqr.emails import first_name, send_email
 from notifications.models import Notification
+from users.models import VERIFIED
 from notifications.utils import creer_notification, peut_recevoir_email
 
 from .forms import VisiteurForm
@@ -36,7 +37,7 @@ def _error(message, status):
 
 @require_POST
 def enregistrer_visiteur(request, username):
-    user = User.objects.filter(username=username, is_active=True).first()
+    user = User.objects.filter(username=username, is_active=True, **VERIFIED).first()
     if user is None:
         return _error('Profil introuvable.', 404)
 

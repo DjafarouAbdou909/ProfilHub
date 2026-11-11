@@ -3,6 +3,8 @@ import re
 from django.contrib.auth.models import User
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 
+from users.testing import verify
+
 from .email_backend import render_html
 
 
@@ -28,7 +30,7 @@ class StrictCspTests(TestCase):
     ADMIN_PAGES = ['/mypanel/']
 
     def setUp(self):
-        self.owner = User.objects.create_user('owner')
+        self.owner = verify(User.objects.create_user('owner'))
         self.visitor = User.objects.create_user('visitor')
         self.admin = User.objects.create_superuser('root', 'root@example.com', 'pw')
 

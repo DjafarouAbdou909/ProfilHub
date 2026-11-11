@@ -2,11 +2,13 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from users.testing import verify
+
 
 @override_settings(SITE_URL='https://profilhub.example')
 class QRCodeTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user('alice')
+        self.user = verify(User.objects.create_user('alice'))
 
     def test_signal_encodes_valid_tagged_url(self):
         self.assertEqual(self.user.qrcode.url_cible, 'https://profilhub.example/u/alice/?src=qr')

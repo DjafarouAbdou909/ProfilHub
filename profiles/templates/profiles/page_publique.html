@@ -31,6 +31,8 @@
   <symbol id="i-ext" viewBox="0 0 20 20" fill="none"><path d="M7 13 14 6M8 6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 8.2 14l7.3-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="8.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.2l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z"/><path d="M8 12.3l2.7 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 20 20" fill="none"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-hand" viewBox="0 0 20 20" fill="none"><path d="M16.5 10.5V7a1.5 1.5 0 0 0-3 0v-2a1.5 1.5 0 0 0-3 0V4a1.5 1.5 0 0 0-3 0v6.5L6 9a1.6 1.6 0 0 0-2.4 2l3 4.3A5 5 0 0 0 10.7 17h.8a5 5 0 0 0 5-5v-1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="i-globe" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5Z" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -53,7 +55,15 @@
   </div>
 </header>
 
-{% if is_owner %}
+{% if is_owner and not verified %}
+<div class="pp-owner is-pending" role="status">
+  <div class="pp-wrap">
+    <svg class="pp-ic"><use href="#i-lock"/></svg>
+    <span>Aperçu privé : votre page n'est pas encore visible. Confirmez votre adresse email pour la publier.</span>
+    <a href="/app/">Activer ma page</a>
+  </div>
+</div>
+{% elif is_owner %}
 <div class="pp-owner">
   <div class="pp-wrap">
     <svg class="pp-ic"><use href="#i-eye"/></svg>
@@ -66,10 +76,12 @@
   <section class="pp-hero" aria-labelledby="pp-name">
     <div class="pp-wrap">
       <div class="pp-card">
+        {% if verified %}
         <button type="button" class="pp-share" id="pp-share" data-url="{{ canonical_url }}"
                 data-title="{{ profile.get_display_name }}" aria-label="Partager ce profil" title="Partager ce profil">
           <svg class="pp-ic"><use href="#i-share"/></svg>
         </button>
+        {% endif %}
         <div class="pp-avatar">
           {% if profile.has_photo %}
             <img src="{{ profile.photo }}" alt="" width="112" height="112"/>
@@ -77,7 +89,7 @@
             <span>{{ profile.get_initiales }}</span>
           {% endif %}
         </div>
-        <h1 id="pp-name">{{ profile.get_display_name }}</h1>
+        <h1 id="pp-name">{{ profile.get_display_name }}{% if verified %}<svg class="pp-verified" role="img" aria-label="Compte vérifié"><title>Compte vérifié</title><use href="#i-verified"/></svg>{% endif %}</h1>
         {% if profile.poste %}<p class="pp-role">{{ profile.poste }}</p>{% endif %}
         {% if profile.localisation %}
           <p class="pp-loc"><svg class="pp-ic"><use href="#i-pin"/></svg>{{ profile.localisation }}</p>
@@ -255,7 +267,7 @@
 
   /* Share: native sheet on mobile, copy the link elsewhere. */
   const share = $('pp-share');
-  share.addEventListener('click', async () => {
+  share?.addEventListener('click', async () => {
     const data = { title: share.dataset.title, url: share.dataset.url };
     if (navigator.share) {
       try { await navigator.share(data); } catch (_) { /* dismissed */ }

@@ -75,10 +75,11 @@ class VisiteurEndpointTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('nom', response.json()['errors'])
 
-    def test_unverified_owner_gets_no_email(self):
+    def test_unverified_owner_cannot_be_contacted(self):
         self.owner.email_token.verified = False
         self.owner.email_token.save()
-        self.assertEqual(self.post({'nom': 'Jean', 'telephone': '0700000000'}).status_code, 200)
+        self.assertEqual(self.post({'nom': 'Jean', 'telephone': '0700000000'}).status_code, 404)
+        self.assertFalse(Visiteur.objects.exists())
         self.assertEqual(len(mail.outbox), 0)
 
     def test_unknown_profile_returns_404(self):

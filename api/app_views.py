@@ -24,7 +24,7 @@ from profiles.forms import MAX_PROFILE_REQUEST_SIZE, ProfileForm
 from profiles.models import Profile
 from profiles.services import UploadError, is_request_too_large, save_profile_form
 from qr.utils import build_profile_qr_url
-from users.models import EmailVerificationToken
+from users.models import is_email_verified
 from users.services import AccountError, delete_account, resend_verification
 
 from .app_serializers import (
@@ -54,7 +54,7 @@ def me_payload(request):
     return {
         'username': user.username,
         'email': user.email,
-        'email_verified': EmailVerificationToken.objects.filter(user=user, verified=True).exists(),
+        'email_verified': is_email_verified(user),
         'is_superuser': user.is_superuser,
         'date_joined': user.date_joined,
         'unread_notifications': Notification.objects.filter(user=user, lu=False).count(),

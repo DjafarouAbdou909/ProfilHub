@@ -15,6 +15,7 @@ from PIL import Image
 from analytics.models import Scan
 from notifications.models import Notification
 from users.models import EmailVerificationToken
+from users.testing import verify
 
 from .forms import ProfileForm
 from .views import _vcard_escape
@@ -168,7 +169,7 @@ class VcardTests(TestCase):
         self.assertEqual(_vcard_escape('Abidjan, CI; a\\b\nc'), r'Abidjan\, CI\; a\\b\nc')
 
     def test_download(self):
-        user = User.objects.create_user('bob')
+        user = verify(User.objects.create_user('bob'))
         user.profile.localisation = 'Abidjan, CI'
         user.profile.save()
         response = self.client.get(reverse('profiles:telecharger_vcard', args=['bob']))
@@ -233,3 +234,39 @@ class PhotoUploadTests(TestCase):
             content_type=MULTIPART_CONTENT, CONTENT_LENGTH=str(20 * 1024 * 1024),
         )
         self.assertEqual(response.status_code, 413)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class UnverifiedAccountTests(TestCase):
+    """An unverified account keeps a private profile until the email is confirmed."""
+
+    def setUp(self):
+        self.user = User.objects.create_user('nina', email='nina@example.com')
+        self.page = reverse('profiles:page_publique', args=['nina'])
+
+    def test_visitors_see_an_inactive_page_and_no_visit_is_recorded(self):
+        response = self.client.get(self.page)
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "pas encore activé", status_code=404)
+        self.assertFalse(Scan.objects.exists())
+        for name in ('telecharger_cv', 'telecharger_vcard'):
+            self.assertEqual(self.client.get(reverse(f'profiles:{name}', args=['nina'])).status_code, 404)
+
+    def test_owner_gets_a_private_preview(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.page)
+        self.assertContains(response, 'Aperçu privé')
+        self.assertNotContains(response, 'Compte vérifié')
+        self.assertEqual(self.client.get(reverse('profiles:telecharger_vcard', args=['nina'])).status_code, 200)
+
+    def test_qr_code_is_locked(self):
+        self.client.force_login(self.user)
+        for name in ('image', 'dl_png', 'dl_svg'):
+            self.assertEqual(self.client.get(reverse(f'qr:{name}')).status_code, 403)
+
+    def test_verification_publishes_the_profile_with_a_badge(self):
+        verify(self.user)
+        response = self.client.get(self.page)
+        self.assertContains(response, 'Compte vérifié')
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse('qr:dl_png')).status_code, 200)

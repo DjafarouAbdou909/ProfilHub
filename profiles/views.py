@@ -8,6 +8,8 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 
+from users.models import VERIFIED, is_email_verified
+
 from .models import Profile
 from .services import is_local_media_url
 from analytics.models import Scan
@@ -20,11 +22,25 @@ logger = logging.getLogger(__name__)
 EVENT_RE = re.compile(r'[\w -]{1,40}')
 
 
+def _visible_owner(request, username):
+    """The profile owner, if their profile is published or they are the viewer."""
+    if request.user.is_authenticated and request.user.username == username and request.user.is_active:
+        return request.user
+    return get_object_or_404(User, username=username, is_active=True, **VERIFIED)
+
+
 def page_publique(request, username):
     user = get_object_or_404(User, username=username, is_active=True)
     profile = get_object_or_404(Profile, user=user)
+    is_owner = request.user == user
+    verified = is_email_verified(user)
 
-    if request.user != user:
+    if not verified and not is_owner:
+        response = render(request, 'profiles/profil_inactif.html', status=404)
+        response['X-Robots-Tag'] = 'noindex'
+        return response
+
+    if not is_owner:
         event = request.GET.get('event', '').strip()
         if not EVENT_RE.fullmatch(event):
             event = ''
@@ -38,7 +54,8 @@ def page_publique(request, username):
     return render(request, 'profiles/page_publique.html', {
         'profile': profile,
         'user_profil': user,
-        'is_owner': request.user == user,
+        'is_owner': is_owner,
+        'verified': verified,
         'first_name': profile.get_display_name().split()[0],
         'canonical_url': f'{settings.SITE_URL}{profile.get_absolute_url()}',
         'share_description': _share_description(profile),
@@ -90,7 +107,7 @@ def _visitor_prefill(viewer, owner):
 
 
 def telecharger_cv(request, username):
-    user = get_object_or_404(User, username=username, is_active=True)
+    user = _visible_owner(request, username)
     profile = get_object_or_404(Profile, user=user)
     cv_url = str(profile.cv or '')
     if not (cv_url.startswith('https://') or is_local_media_url(cv_url)):
@@ -112,7 +129,7 @@ def _vcard_escape(value):
 
 
 def telecharger_vcard(request, username):
-    user = get_object_or_404(User, username=username, is_active=True)
+    user = _visible_owner(request, username)
     profile = get_object_or_404(Profile, user=user)
     display_name = profile.get_display_name()
     nom_parts = display_name.split(' ', 1)

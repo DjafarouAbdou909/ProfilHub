@@ -73,6 +73,14 @@ img { display: block; }
 .pp-loc .pp-ic { width: 15px; height: 15px; color: var(--blue-600); }
 .pp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 
+.pp-verified { display: inline-block; width: 0.72em; height: 0.72em; margin-left: 0.22em; vertical-align: 0.02em; color: var(--blue-600); }
+.pp-owner.is-pending { border-bottom-color: #f6dfb0; background: #fff7e8; color: #8a4b06; }
+.pp-owner.is-pending a { margin-left: auto; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pp-inactive { padding-top: 40px; }
+.pp-inactive-i { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto; border-radius: 16px; background: var(--blue-50); color: var(--blue-600); }
+.pp-inactive-i svg { width: 28px; height: 28px; }
+.pp-inactive p { max-width: 380px; margin: 10px auto 0; color: var(--ink-500); }
+
 /* ---------- Content ---------- */
 .pp-body { display: flex; flex-direction: column; gap: 16px; padding-block: 16px 40px; }
 .pp-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
@@ -158,6 +166,8 @@ img { display: block; }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 560px) {
+  .pp-owner.is-pending .pp-wrap { flex-wrap: wrap; }
+  .pp-owner.is-pending a { margin-left: 28px; }
   .pp-wrap { padding-inline: 14px; }
   .pp-hero { padding-top: 92px; }
   .pp-hero::before { height: 180px; }

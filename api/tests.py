@@ -8,13 +8,15 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from users.testing import verify
+
 from .models import PartnerApiKey
 
 
 @override_settings(SITE_URL='https://profilhub.example')
 class PublicProfileApiTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user('alice', email='alice@example.com')
+        self.user = verify(User.objects.create_user('alice', email='alice@example.com'))
         profile = self.user.profile
         profile.full_name = 'Alice Kouassi'
         profile.poste = 'Développeuse'
@@ -35,6 +37,12 @@ class PublicProfileApiTests(TestCase):
         self.assertEqual(data['cv_url'], 'http://testserver/u/alice/cv/')
         self.assertEqual(data['qr_code']['target_url'], 'https://profilhub.example/u/alice/?src=qr')
         self.assertEqual(data['qr_code']['png_url'], 'http://testserver/api/v1/profiles/alice/qr.png')
+
+    def test_unverified_profile_is_not_exposed(self):
+        self.user.email_token.verified = False
+        self.user.email_token.save()
+        self.assertEqual(self.get().status_code, 404)
+        self.assertEqual(self.client.get(reverse('api:v1:profile-qr-png', args=['alice'])).status_code, 404)
 
     def test_does_not_expose_private_data(self):
         body = self.get().content.decode()
@@ -69,7 +77,7 @@ class PublicProfileApiTests(TestCase):
 
 class QRCodeApiTests(TestCase):
     def setUp(self):
-        User.objects.create_user('alice')
+        verify(User.objects.create_user('alice'))
 
     def test_png_is_public_cacheable_and_resizable(self):
         response = self.client.get(reverse('api:v1:profile-qr-png', args=['alice']), {'size': 5000})

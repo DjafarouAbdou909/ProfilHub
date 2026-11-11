@@ -116,6 +116,10 @@
 .dh-qr-stage:hover .tr { transform: translate(3px, -3px); }
 .dh-qr-stage:hover .bl { transform: translate(-3px, 3px); }
 .dh-qr-stage:hover .br { transform: translate(3px, 3px); }
+.dh-qr-stage.is-locked .dh-qr-frame { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #f7f9fc 0 8px, #fff 8px 16px); }
+.dh-qr-lock { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--blue-50); color: var(--blue-600); }
+.dh-qr-lock svg { width: 26px; height: 26px; }
+.dh-qr-stage.is-locked .dh-corner { opacity: 0.35; }
 .dh-qr-txt { margin: 18px 0 16px; font-size: 14.5px; color: var(--ink-500); }
 .dh-qr-txt b { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 600; color: var(--ink-900); }
 .dh-qr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }

@@ -5,6 +5,15 @@ from django.utils import timezone
 from datetime import timedelta
 
 
+# Lookup for users whose email address is confirmed, e.g. User.objects.filter(**VERIFIED).
+VERIFIED = {'email_token__verified': True}
+
+
+def is_email_verified(user):
+    """Unverified accounts keep a private profile: no public page, QR code or API."""
+    return bool(getattr(user, 'pk', None)) and EmailVerificationToken.objects.filter(user=user, verified=True).exists()
+
+
 class EmailVerificationToken(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='email_token')
     token = models.UUIDField(default=uuid.uuid4, unique=True)

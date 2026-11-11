@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="robots" content="noindex"/>
+  <title>Profil pas encore activé | ProfilHub</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'app/favicon.svg' %}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/public-profile.css' %}"/>
+</head>
+<body>
+<header class="pp-top">
+  <div class="pp-wrap pp-top-in">
+    <a class="pp-logo" href="{% url 'profiles:accueil' %}" aria-label="ProfilHub, accueil">
+      <span class="pp-logo-mark"><svg viewBox="0 0 16 16" fill="none"><path d="M4 13V3h4.2a3 3 0 0 1 0 6H4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ProfilHub
+    </a>
+    {% if request.user.is_authenticated %}
+      <a class="pp-btn pp-btn-ghost pp-btn-sm" href="/app/">Mon espace</a>
+    {% else %}
+      <a class="pp-btn pp-btn-ghost pp-btn-sm" href="{% url 'users:inscription' %}">Créer mon profil</a>
+    {% endif %}
+  </div>
+</header>
+<main class="pp-hero">
+  <div class="pp-wrap">
+    <div class="pp-card pp-inactive">
+      <span class="pp-inactive-i" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <h1>Ce profil n'est pas encore activé</h1>
+      <p>Son propriétaire doit d'abord confirmer son adresse email. Revenez un peu plus tard.</p>
+      <div class="pp-actions">
+        <a class="pp-btn pp-btn-primary" href="{% url 'profiles:accueil' %}">Découvrir ProfilHub</a>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

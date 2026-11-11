@@ -73,7 +73,7 @@ can be embedded directly:
 | Status | Meaning |
 |---|---|
 | 401 | Missing, invalid or revoked API key |
-| 404 | Unknown or deactivated user |
+| 404 | Unknown or deactivated user, or email address not yet confirmed |
 | 429 | Rate limit exceeded (per key per hour; QR images: 300 per IP per hour) |
 
 Errors are JSON: `{"detail": "..."}`.

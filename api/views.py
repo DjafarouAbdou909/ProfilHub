@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from profiles.models import Profile
 from qr.utils import build_profile_qr_url, generer_qr_png_bytes, generer_qr_svg_bytes
+from users.models import VERIFIED
 
 from .authentication import PartnerApiKeyAuthentication
 from .permissions import HasPartnerApiKey
@@ -23,7 +24,7 @@ QR_CACHE_SECONDS = 24 * 60 * 60
 
 
 def _active_user(username):
-    return get_object_or_404(User, username=username, is_active=True)
+    return get_object_or_404(User, username=username, is_active=True, **VERIFIED)
 
 
 @extend_schema_view(get=extend_schema(
