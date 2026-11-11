@@ -112,3 +112,21 @@ class ResendVerificationTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 405)
         self.client.post(url)
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_resent_link_is_fresh_and_works_after_the_first_one_expired(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from .models import EmailVerificationToken
+
+        user = User.objects.create_user('dan', email='dan@example.com')
+        old = EmailVerificationToken.objects.create(user=user)
+        EmailVerificationToken.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=2))
+        self.client.force_login(user)
+        self.client.post(reverse('api:app:resend-verification'))
+
+        link = re.search(r'https?://\S+/auth/verifier/\S+/', mail.outbox[0].body).group(0)
+        self.assertNotIn(str(old.token), link)
+        self.client.get(link)
+        self.assertTrue(EmailVerificationToken.objects.get(user=user).verified)

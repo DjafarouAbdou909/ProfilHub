@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import { api } from '../api';
 import { useApp, useMe } from '../context';
@@ -7,8 +7,17 @@ import { DbIcon } from './layout/icons';
 /** Email verification banner, shown until the address is confirmed. */
 export function VerifyBanner({ style }: { style?: CSSProperties }) {
   const me = useMe();
-  const { notify } = useApp();
+  const { notify, refreshMe } = useApp();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+
+  // The link is usually opened in another tab or on a phone: recheck when the user comes back.
+  useEffect(() => {
+    if (me.email_verified) return;
+    const recheck = () => { if (document.visibilityState === 'visible') void refreshMe(); };
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
+  }, [me.email_verified, refreshMe]);
+
   if (me.email_verified) return null;
 
   const resend = async () => {
