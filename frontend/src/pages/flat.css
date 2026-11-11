@@ -48,3 +48,57 @@
   .vs-actions { grid-column: 2; }
 }
 .fl-foot { margin: 10px 2px 0; font-size: 13px; color: var(--ink-400); }
+
+/* ---------- Visitors: empty state ---------- */
+.vs-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: 32px; overflow: hidden; padding: clamp(28px, 4vw, 48px); border-radius: 20px; background: radial-gradient(520px 300px at 88% 0, rgba(47, 107, 255, 0.42), transparent 70%), var(--navy-900, #0a1428); color: #fff; }
+.vs-hero-art { position: absolute; top: 0; right: 0; z-index: -1; width: auto; height: 100%; opacity: 0.55; mask-image: linear-gradient(90deg, transparent, #000 55%); }
+.vs-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb0ff; }
+.vs-kicker i { width: 8px; height: 8px; border-radius: 2px; background: #5c8dff; animation: vs-pulse 1.8s ease-in-out infinite; }
+.vs-hero h2 { margin: 12px 0 0; font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 40px); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.vs-hero-tx > p { max-width: 520px; margin: 12px 0 0; font-size: 15.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.7); }
+.vs-hero-note { padding: 10px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff !important; }
+.vs-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.vs-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s; }
+.vs-btn:active { transform: translateY(1px); }
+.vs-btn .db-ic { width: 18px; height: 18px; }
+.vs-btn.is-light { background: #fff; color: var(--navy-900, #0a1428); }
+.vs-btn.is-light:hover { background: #e4ecff; }
+.vs-btn.is-wa { background: #1faa59; color: #fff; }
+.vs-btn.is-wa:hover { background: #17924b; }
+.vs-wa-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); font-family: var(--font-display); font-size: 12px; font-weight: 800; }
+.vs-btn.is-ghost { border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+.vs-btn.is-ghost:hover { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.06); }
+
+.vs-preview { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; background: rgba(10, 20, 40, 0.55); backdrop-filter: blur(6px); }
+.vs-preview-tag { position: absolute; top: -10px; left: 16px; padding: 2px 9px; border-radius: 6px; background: #1f5bf2; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.vs-ghost { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); animation: vs-in 0.7s var(--ease) both; animation-delay: var(--d); }
+.vs-ghost.is-new { background: #fff; box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.6); animation: vs-in 0.7s var(--ease) both, vs-float 5s ease-in-out 1s infinite; }
+.vs-ghost-av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.vs-ghost.is-new .vs-ghost-av { background: linear-gradient(135deg, #2f6bff, #6e4bff); }
+.vs-ghost-lines { display: flex; flex: 1; flex-direction: column; gap: 6px; }
+.vs-ghost-lines i { display: block; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.16); }
+.vs-ghost-lines i:first-child { width: 62%; }
+.vs-ghost-lines i:last-child { width: 40%; }
+.vs-ghost.is-new .vs-ghost-lines i { background: #e3e8f0; }
+.vs-ghost.is-new .vs-ghost-lines i:first-child { background: #c9d1de; }
+.vs-ghost-acts { display: flex; gap: 6px; }
+.vs-ghost-acts i { width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
+.vs-ghost-new { padding: 3px 9px; border-radius: 99px; background: #ddf7ee; font-size: 11.5px; font-weight: 700; color: #0a7b59; }
+
+.vs-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: none; }
+.vs-steps li { display: flex; gap: 12px; padding-top: 14px; border-top: 2px solid var(--line); font-size: 14.5px; line-height: 1.5; color: var(--ink-700); }
+.vs-steps li:first-child { border-top-color: var(--blue-600); }
+.vs-steps b { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--blue-600); }
+
+@keyframes vs-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vs-float { 50% { transform: translateY(-4px); } }
+@keyframes vs-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .vs-ghost, .vs-ghost.is-new, .vs-kicker i { animation: none; } }
+@media (max-width: 900px) {
+  .vs-hero { grid-template-columns: 1fr; }
+  .vs-hero-art { width: 100%; height: auto; opacity: 0.3; mask-image: linear-gradient(#000, transparent 70%); }
+  .vs-steps { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 480px) {
+  .vs-hero-actions .vs-btn { flex: 1 1 100%; justify-content: center; }
+}
