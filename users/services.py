@@ -2,8 +2,10 @@
 import logging
 import uuid
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 import cloudinary.uploader
+from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
@@ -132,7 +134,9 @@ def request_password_reset(request, form):
         return
     for key, _ in keys:
         throttle.record(key)
-    form.save(request=request, use_https=request.is_secure())
+    # Links point to the public address, not to whatever host served the request.
+    site = urlsplit(settings.SITE_URL)
+    form.save(request=request, domain_override=site.netloc, use_https=site.scheme == 'https')
 
 
 def user_from_reset_link(uidb64, token):

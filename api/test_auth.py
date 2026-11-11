@@ -134,6 +134,11 @@ class PasswordResetTests(TestCase):
         self.assertFalse(self.client.post(url('password-reset-validate'), {'uid': uid, 'token': token},
                                           content_type='application/json').json()['valid'])
 
+    @override_settings(SITE_URL='https://profilhub.example')
+    def test_reset_link_uses_public_address(self):
+        self.request_reset()
+        self.assertIn('https://profilhub.example/auth/password-reset-confirm/', mail.outbox[0].body)
+
     def test_invalid_link(self):
         response = self.client.post(url('password-reset-confirm'), {
             'uid': 'xx', 'token': 'bad', 'new_password1': 'N3w-pass-456', 'new_password2': 'N3w-pass-456',
