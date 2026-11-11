@@ -11,10 +11,10 @@ import './dashboard.css';
 import './flat.css';
 import './stats.css';
 
-const SOURCES: { key: ScanSource; label: string; icon: DbIconName }[] = [
-  { key: 'qr', label: 'QR code', icon: 'qr' },
-  { key: 'direct', label: 'Lien direct', icon: 'link' },
-  { key: 'event', label: 'Événement', icon: 'cal' },
+const SOURCES: { key: ScanSource; label: string; icon: DbIconName; from: string }[] = [
+  { key: 'qr', label: 'QR code', icon: 'qr', from: 'de votre QR code' },
+  { key: 'direct', label: 'Lien direct', icon: 'link', from: "d'un lien direct" },
+  { key: 'event', label: 'Événement', icon: 'cal', from: "d'un QR d'événement" },
 ];
 
 const sum = (days: Stats['scans_par_jour']) => days.reduce((total, d) => total + d.count, 0);
@@ -93,6 +93,15 @@ export default function StatsPage() {
                   <div className="st-split">
                     <div>
                       <h2>Provenance</h2>
+                      {(() => {
+                        const top = SOURCES.reduce((a, b) => (data.par_source[b.key] > data.par_source[a.key] ? b : a));
+                        const share = Math.round((data.par_source[top.key] / data.total) * 100);
+                        return (
+                          <p className="st-insight">
+                            {share === 100 ? 'Toutes vos visites viennent' : `${share} % de vos visites viennent`} <b>{top.from}</b>.
+                          </p>
+                        );
+                      })()}
                       <div className="st-stack" role="img"
                         aria-label={SOURCES.map((s) => `${s.label} : ${data.par_source[s.key]}`).join(', ')}>
                         {SOURCES.map(({ key }) => data.par_source[key] > 0 && (
@@ -103,7 +112,7 @@ export default function StatsPage() {
                         {SOURCES.map(({ key, label }) => {
                           const count = data.par_source[key];
                           return (
-                            <li key={key}>
+                            <li key={key} className={count ? undefined : 'is-zero'}>
                               <i className={`is-${key}`} />{label}
                               <b>{count}</b><small>{Math.round((count / data.total) * 100)} %</small>
                             </li>
