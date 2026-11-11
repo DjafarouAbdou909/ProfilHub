@@ -15,6 +15,26 @@ import { WhatsAppIcon } from '../components/BrandIcons';
 
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+const SEARCH_FROM = 6;
+const NEW_FOR_MS = 48 * 3600 * 1000;
+const AVATAR_TONES = [['#2f6bff', '#6e4bff'], ['#0ea5e9', '#2563eb'], ['#12b886', '#0a7b59'], ['#f59e0b', '#ea580c'], ['#ec4899', '#8b5cf6']];
+const RELATIVE = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+
+function tone(name: string) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [a, b] = AVATAR_TONES[h % AVATAR_TONES.length];
+  return `linear-gradient(135deg, ${a}, ${b})`;
+}
+
+function ago(iso: string) {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return 'à l’instant';
+  if (minutes < 60) return RELATIVE.format(-minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return RELATIVE.format(-hours, 'hour');
+  return RELATIVE.format(-Math.round(hours / 24), 'day');
+}
 
 /** CSV for spreadsheets (Excel reads the BOM as UTF-8). */
 function exportCsv(visitors: Visitor[]) {
@@ -33,7 +53,7 @@ function exportCsv(visitors: Visitor[]) {
 
 const STEPS = [
   'Un recruteur ouvre votre page ou scanne votre QR code.',
-  'Il laisse son nom et son téléphone en quelques secondes.',
+  'Il laisse son nom et son téléphone ou son email en quelques secondes.',
   'Vous êtes prévenu et le rappelez, par exemple sur WhatsApp.',
 ];
 
@@ -111,8 +131,19 @@ export default function VisitorsPage() {
         <div>
           <span className="dh-eyebrow">Audience</span>
           <h1>Visiteurs</h1>
-          <p>Les personnes qui vous ont laissé leurs coordonnées.</p>
+          <p>
+            {data && data.results.length > 0
+              ? <>{plural(data.counts.total, 'contact', 'contacts')} à rappeler{data.counts.semaine > 0 && <>, dont <b className="vs-hl">{data.counts.semaine} cette semaine</b></>}.</>
+              : 'Les personnes qui vous ont laissé leurs coordonnées.'}
+          </p>
         </div>
+        {data && data.results.length > 0 && (
+          <div className="dh-head-actions">
+            <button type="button" className="dh-btn dh-btn-secondary" onClick={() => exportCsv(shown)}>
+              <DbIcon name="down" />Exporter{query ? ` (${shown.length})` : ''}
+            </button>
+          </div>
+        )}
       </div>
 
       {loading && <Spinner />}
@@ -120,44 +151,48 @@ export default function VisitorsPage() {
       {data && data.results.length === 0 && <><VerifyBanner /><EmptyVisitors onCopy={copyLink} /></>}
       {data && data.results.length > 0 && (
         <>
-          <div className="fl-stats">
-            <div className="fl-stat"><b>{data.counts.total}</b><span>{data.counts.total > 1 ? 'visiteurs' : 'visiteur'} au total</span></div>
-            <div className="fl-stat"><b>{data.counts.semaine}</b><span>cette semaine</span></div>
-            <div className="fl-stat"><b>{data.counts.avec_email}</b><span>avec email</span></div>
-          </div>
-
           <div className="fl-surface">
-            <div className="fl-bar">
-              <label className="fl-search">
-                <DbIcon name="search" />
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Rechercher un nom, un numéro, un email" aria-label="Rechercher un visiteur" />
-              </label>
-              <button type="button" className="dh-btn dh-btn-secondary" onClick={() => exportCsv(shown)}>
-                <DbIcon name="down" />Exporter{query ? ` (${shown.length})` : ''}
-              </button>
-            </div>
+            {data.results.length >= SEARCH_FROM && (
+              <div className="fl-bar">
+                <label className="fl-search">
+                  <DbIcon name="search" />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Rechercher un nom, un numéro, un email" aria-label="Rechercher un visiteur" />
+                </label>
+              </div>
+            )}
             {shown.length === 0 ? (
               <p className="vs-none">Aucun visiteur ne correspond à « {query} ».</p>
             ) : (
               <ul className="vs-list">
                 {shown.map((v) => (
                   <li key={v.id} className="vs-row">
-                    <span className="vs-av" aria-hidden="true">{initials(v.nom)}</span>
+                    <span className="vs-av" aria-hidden="true" style={{ background: tone(v.nom) }}>{initials(v.nom)}</span>
                     <div className="vs-main">
-                      <div className="vs-name"><b>{v.nom}</b><time dateTime={v.created_at}>{formatDateTime(v.created_at)}</time></div>
-                      <div className="vs-contact">{[v.telephone, v.email].filter(Boolean).join(' · ')}</div>
+                      <div className="vs-name">
+                        <b>{v.nom}</b>
+                        {Date.now() - new Date(v.created_at).getTime() < NEW_FOR_MS && <span className="vs-new">Nouveau</span>}
+                        <time dateTime={v.created_at} title={formatDateTime(v.created_at)}>{ago(v.created_at)}</time>
+                      </div>
+                      <div className="vs-contact">
+                        {v.telephone && <a href={`tel:${v.telephone.replace(/[^\d+]/g, '')}`}><DbIcon name="phone" />{v.telephone}</a>}
+                        {v.email && <a href={`mailto:${v.email}`}><DbIcon name="mail" />{v.email}</a>}
+                      </div>
                       {v.message && <p className="vs-msg">{v.message}</p>}
                     </div>
                     <div className="vs-actions">
-                      {v.telephone_wa && (
-                        <a className="vs-act is-wa" href={`https://wa.me/${v.telephone_wa}`} target="_blank" rel="noopener"
-                          aria-label={`Écrire à ${v.nom} sur WhatsApp`} title="WhatsApp"><WhatsAppIcon /></a>
+                      {v.telephone_wa ? (
+                        <a className="vs-wa-btn" href={`https://wa.me/${v.telephone_wa}`} target="_blank" rel="noopener"
+                          aria-label={`Écrire à ${v.nom} sur WhatsApp`}><WhatsAppIcon />WhatsApp</a>
+                      ) : v.email && (
+                        <a className="vs-wa-btn is-mail" href={`mailto:${v.email}`} aria-label={`Écrire à ${v.nom}`}><DbIcon name="mail" />Écrire</a>
                       )}
-                      <a className="vs-act" href={`tel:${v.telephone.replace(/[^\d+]/g, '')}`} aria-label={`Appeler ${v.nom}`} title="Appeler">
-                        <DbIcon name="phone" />
-                      </a>
-                      {v.email && (
+                      {v.telephone && (
+                        <a className="vs-act" href={`tel:${v.telephone.replace(/[^\d+]/g, '')}`} aria-label={`Appeler ${v.nom}`} title="Appeler">
+                          <DbIcon name="phone" />
+                        </a>
+                      )}
+                      {v.email && v.telephone_wa && (
                         <a className="vs-act" href={`mailto:${v.email}`} aria-label={`Écrire à ${v.nom}`} title="Email"><DbIcon name="mail" /></a>
                       )}
                     </div>
