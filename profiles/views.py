@@ -1,5 +1,4 @@
 import logging
-import re
 from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
@@ -13,14 +12,10 @@ from users.models import VERIFIED, is_email_verified
 from .models import Profile
 from .services import is_local_media_url
 from analytics.models import Scan
-from analytics.utils import enregistrer_scan
+from analytics.utils import EVENT_RE, enregistrer_scan
 from notifications.utils import envoyer_notification_scan
 
 logger = logging.getLogger(__name__)
-
-# Event labels end up in notification emails: allow a short slug only.
-EVENT_RE = re.compile(r'[\w -]{1,40}')
-
 
 def _visible_owner(request, username):
     """The profile owner, if their profile is published or they are the viewer."""

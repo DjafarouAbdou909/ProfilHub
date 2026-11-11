@@ -29,3 +29,13 @@ class QRCodeTests(TestCase):
         svg = self.client.get(reverse('qr:dl_svg'))
         self.assertTrue(png.content.startswith(b'\x89PNG'))
         self.assertIn(b'<svg', svg.content)
+
+    def test_event_qr_codes_are_tagged(self):
+        from unittest import mock
+
+        self.client.force_login(self.user)
+        with mock.patch('qr.views.generer_qr_png_bytes', return_value=b'png') as render:
+            response = self.client.get(reverse('qr:dl_png'), {'event': 'Salon Tech  2026'})
+        render.assert_called_once_with('https://profilhub.example/u/alice/?src=qr&event=Salon+Tech+2026')
+        self.assertIn('qr-alice-salon-tech-2026.png', response['Content-Disposition'])
+        self.assertEqual(self.client.get(reverse('qr:image'), {'event': '<script>'}).status_code, 400)

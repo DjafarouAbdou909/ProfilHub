@@ -1,5 +1,5 @@
 import ipaddress
-
+import re
 from datetime import timedelta
 
 from django.conf import settings
@@ -8,6 +8,9 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from .models import Scan
+
+# Event labels end up in notification emails and QR links: a short slug only.
+EVENT_RE = re.compile(r'[\w -]{1,40}')
 
 
 def enregistrer_scan(request, user, source=Scan.SOURCE_DIRECT, event=''):
