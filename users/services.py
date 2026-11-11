@@ -136,7 +136,12 @@ def request_password_reset(request, form):
         throttle.record(key)
     # Links point to the public address, not to whatever host served the request.
     site = urlsplit(settings.SITE_URL)
-    form.save(request=request, domain_override=site.netloc, use_https=site.scheme == 'https')
+    form.save(
+        request=request, domain_override=site.netloc, use_https=site.scheme == 'https',
+        subject_template_name='emails/password_reset_subject.txt',
+        email_template_name='emails/password_reset.txt',
+        html_email_template_name='emails/password_reset.html',
+    )
 
 
 def user_from_reset_link(uidb64, token):

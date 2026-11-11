@@ -1,10 +1,10 @@
 import logging
 import uuid
 
-from django.core.mail import send_mail
-from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
+
+from cvqr.emails import first_name, send_email
 
 from .models import EmailVerificationToken
 
@@ -24,28 +24,10 @@ def envoyer_email_verification(request, user):
         reverse('users:verifier_email', kwargs={'token': str(token_obj.token)})
     )
 
-    sujet = 'Vérifiez votre compte ProfilHub'
-    message = f"""Bonjour {user.username},
-
-Merci de vous être inscrit sur ProfilHub !
-
-Cliquez sur le lien ci-dessous pour vérifier votre compte.
-Ce lien expire dans 1 heure.
-
-{lien}
-
-Si vous n'avez pas créé de compte, ignorez cet email.
-
-L'équipe ProfilHub"""
-
     try:
-        send_mail(
-            sujet,
-            message,
-            settings.DEFAULT_FROM_EMAIL,
-            [user.email],
-            fail_silently=False,
-        )
+        send_email('verification', user.email, 'Confirmez votre adresse email', {
+            'name': first_name(user), 'link': lien,
+        })
         logger.info('Verification email sent to user %s', user.pk)
         return True
     except Exception:

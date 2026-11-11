@@ -96,3 +96,33 @@ class RedirectToCanonicalOriginTests(TestCase):
 
     def test_disabled_by_default(self):
         self.assertEqual(self.client.get('/u/nobody/').status_code, 404)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', SITE_URL='https://profilhub.example')
+class TransactionalEmailTests(TestCase):
+    def test_emails_have_text_and_html_with_escaped_user_content(self):
+        from django.contrib.auth.models import User
+        from django.core import mail
+
+        from .emails import send_email
+
+        user = User.objects.create_user('amy', email='amy@example.com')
+        visitor = type('Visitor', (), {'nom': '<b>Eve</b>', 'telephone': '+225 07', 'email': '', 'message': ''})
+        send_email('visitor', user.email, 'Test', {'name': 'Amy', 'visitor': visitor, 'link': 'https://profilhub.example/app/visiteurs'})
+        message = mail.outbox[0]
+        html = message.alternatives[0][0]
+        self.assertIn('<b>Eve</b>', message.body)
+        self.assertIn('&lt;b&gt;Eve&lt;/b&gt;', html)
+        self.assertNotIn('<b>Eve</b>', html)
+        self.assertIn('href="https://profilhub.example/app/visiteurs"', html)
+        self.assertIn('href="tel:+22507"', html)
+
+    def test_greeting_prefers_the_profile_first_name(self):
+        from django.contrib.auth.models import User
+
+        from .emails import first_name
+
+        user = User.objects.create_user('amy99')
+        self.assertEqual(first_name(user), 'amy99')
+        user.profile.full_name = 'Amy Kouassi'
+        self.assertEqual(first_name(user), 'Amy')

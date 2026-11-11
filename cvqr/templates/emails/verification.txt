@@ -1,0 +1,12 @@
+{% autoescape off %}Bonjour {{ name }},
+
+Merci d'avoir créé votre compte ProfilHub. Confirmez votre adresse pour être prévenu à chaque visite de votre profil et à chaque scan de votre QR code :
+
+{{ link }}
+
+Ce lien est valable 1 heure. Passé ce délai, demandez-en un nouveau depuis votre tableau de bord.
+
+Vous n'êtes pas à l'origine de cette inscription ? Ignorez cet email, l'adresse ne sera pas confirmée.
+
+L'équipe ProfilHub
+{% endautoescape %}

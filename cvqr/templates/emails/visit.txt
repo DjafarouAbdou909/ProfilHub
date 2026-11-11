@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ name }},
+
+{{ message }}
+Provenance : {{ source_label }}
+
+Voir vos statistiques :
+{{ link }}
+
+L'équipe ProfilHub
+{% endautoescape %}

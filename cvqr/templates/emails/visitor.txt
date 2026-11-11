@@ -1,0 +1,15 @@
+{% autoescape off %}Bonjour {{ name }},
+
+{{ visitor.nom }} a consulté votre profil et vous a laissé ses coordonnées.
+
+Nom : {{ visitor.nom }}
+Téléphone : {{ visitor.telephone }}
+Email : {{ visitor.email|default:"Non fourni" }}
+{% if visitor.message %}
+Ce visiteur vous a aussi laissé un message, à lire dans votre espace.
+{% endif %}
+Voir vos visiteurs :
+{{ link }}
+
+L'équipe ProfilHub
+{% endautoescape %}

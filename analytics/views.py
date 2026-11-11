@@ -4,12 +4,11 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.mail import send_mail
 from django.http import JsonResponse
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from cvqr.emails import first_name, send_email
 from notifications.models import Notification
 from notifications.utils import creer_notification, peut_recevoir_email
 
@@ -76,20 +75,10 @@ def _notifier_proprietaire(user, visiteur):
 
     if not peut_recevoir_email(user):
         return
-    lien = f"{settings.SITE_URL}{reverse('analytics:mes_visiteurs')}"
+    lien = f'{settings.SITE_URL}/app/visiteurs'
     try:
-        send_mail(
-            subject='ProfilHub - Nouveau visiteur identifié',
-            message=(
-                f'Bonjour {user.username},\n\n'
-                f'{visiteur.nom} a consulté votre profil.\n\n'
-                f'Téléphone : {visiteur.telephone}\n'
-                f"Email : {visiteur.email or 'Non fourni'}\n\n"
-                f'Voir vos visiteurs :\n{lien}\n\n'
-                "L'équipe ProfilHub"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-        )
+        send_email('visitor', user.email, f'{visiteur.nom} a laissé ses coordonnées', {
+            'name': first_name(user), 'visitor': visiteur, 'link': lien,
+        })
     except Exception:
         logger.exception('Failed to send visitor email to %s', user.username)

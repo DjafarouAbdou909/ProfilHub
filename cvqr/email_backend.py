@@ -51,7 +51,10 @@ class ResendEmailBackend(BaseEmailBackend):
                 'to': message.to,
                 'subject': message.subject,
                 'text': message.body,
-                'html': render_html(message.body),
+                'html': next(
+                    (content for content, mimetype in getattr(message, 'alternatives', []) if mimetype == 'text/html'),
+                    None,
+                ) or render_html(message.body),
             }
             if message.cc:
                 params['cc'] = message.cc

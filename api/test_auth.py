@@ -138,6 +138,9 @@ class PasswordResetTests(TestCase):
     def test_reset_link_uses_public_address(self):
         self.request_reset()
         self.assertIn('https://profilhub.example/auth/password-reset-confirm/', mail.outbox[0].body)
+        html, mimetype = mail.outbox[0].alternatives[0]
+        self.assertEqual(mimetype, 'text/html')
+        self.assertIn('href="https://profilhub.example/auth/password-reset-confirm/', html)
 
     def test_invalid_link(self):
         response = self.client.post(url('password-reset-confirm'), {

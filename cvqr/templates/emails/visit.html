@@ -1,0 +1,15 @@
+{% extends 'emails/base.html' %}
+{% block preheader %}{{ message }}{% endblock %}
+{% block content %}
+{% include 'emails/_heading.html' with text='Nouvelle visite sur votre profil' %}
+<p style="margin:0 0 12px;">Bonjour {{ name }},</p>
+<p style="margin:0 0 20px;">{{ message }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6fa;border-radius:12px;">
+  <tr><td style="padding:16px 18px;font-size:14px;line-height:1.5;">
+    <span style="display:block;font-size:12px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#818a9b;">Provenance</span>
+    <span style="display:block;margin-top:2px;font-weight:600;color:#0b1220;">{{ source_label }}</span>
+  </td></tr>
+</table>
+{% include 'emails/_button.html' with url=link label='Voir mes statistiques' %}
+{% endblock %}
+{% block footer %}Vous recevez cet email car votre adresse est confirmée sur ProfilHub. 10 alertes au plus par heure.{% endblock %}

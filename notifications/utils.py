@@ -2,8 +2,8 @@ import logging
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 
+from cvqr.emails import first_name, send_email
 from users import throttle
 from users.models import EmailVerificationToken
 
@@ -43,13 +43,12 @@ def creer_notification(user, type, message):
 def envoyer_notification_scan(user, source='direct', event=''):
     """Crée une notif dashboard + envoie un email pour chaque scan."""
 
-    # Message selon la source
     if source == 'qr':
-        msg = "Quelqu'un a scanné votre QR code et consulté votre profil."
+        msg, source_label = "Quelqu'un a scanné votre QR code et consulté votre profil.", 'Scan du QR code'
     elif source == 'event' and event:
-        msg = f"Quelqu'un a visité votre profil via l'événement « {event} »."
+        msg, source_label = f"Quelqu'un a visité votre profil via l'événement « {event} ».", f'Événement « {event} »'
     else:
-        msg = "Quelqu'un a visité votre profil via un lien direct."
+        msg, source_label = "Quelqu'un a visité votre profil via un lien direct.", 'Lien direct'
 
     # 1. Notification dashboard
     creer_notification(user, Notification.TYPE_SCAN, msg)
@@ -58,16 +57,10 @@ def envoyer_notification_scan(user, source='direct', event=''):
     if not peut_recevoir_email(user):
         return
     try:
-        send_mail(
-            subject='ProfilHub — Nouvelle visite sur votre profil',
-            message=(
-                f'Bonjour {user.username},\n\n{msg}\n\n'
-                f'Connectez-vous pour voir vos statistiques :\n{settings.SITE_URL}/dashboard/\n\n'
-                "L'équipe ProfilHub"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-        )
+        send_email('visit', user.email, 'Nouvelle visite sur votre profil', {
+            'name': first_name(user), 'message': msg, 'source_label': source_label,
+            'link': f'{settings.SITE_URL}/app/statistiques',
+        })
     except Exception:
         logger.exception('Failed to send visit email to user %s', user.pk)
 

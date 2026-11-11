@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<style>
+  @media (max-width: 480px) { .pp-card { padding: 28px 22px 24px !important; } .pp-outer { padding: 20px 12px 32px !important; } }
+</style>
+<title>{% block title %}{{ subject }}{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f6fa;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">{% block preheader %}{% endblock %}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6fa;">
+<tr><td align="center" class="pp-outer" style="padding:32px 16px 40px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <tr><td style="padding:0 4px 20px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;background:#1f5bf2;border-radius:8px;color:#ffffff;font-size:16px;font-weight:700;line-height:30px;">P</td>
+        <td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-0.3px;color:#0a1428;">ProfilHub</td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="pp-card" style="background:#ffffff;border:1px solid #e3e8f0;border-radius:16px;padding:36px 36px 32px;color:#364154;font-size:15px;line-height:1.6;">
+      {% block content %}{% endblock %}
+    </td></tr>
+    <tr><td style="padding:22px 12px 0;text-align:center;font-size:12.5px;line-height:1.6;color:#818a9b;">
+      {% block footer %}{% endblock %}
+      <p style="margin:10px 0 0;">ProfilHub · Votre CV en ligne et votre QR code</p>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

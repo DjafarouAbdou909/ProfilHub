@@ -61,7 +61,7 @@ class VisiteurEndpointTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Visiteur.objects.get().telephone_wa, '22507000000')
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn('/dashboard/stats/visiteurs/', mail.outbox[0].body)
+        self.assertIn('/app/visiteurs', mail.outbox[0].body)
 
     def test_invalid_payloads_are_rejected(self):
         self.assertEqual(self.post({'nom': 'x' * 200, 'telephone': 'abc'}).status_code, 400)
